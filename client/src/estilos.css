@@ -594,3 +594,15 @@ p.aviso-mapa { margin: 0; }
 .origen-ficha { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px 20px; }
 .origen-ficha dt { font-weight: 600; }
 .origen-ficha dd { margin: 0; }
+
+.corriente-rio {
+  animation: corriente-rio 2.2s linear infinite;
+}
+
+@keyframes corriente-rio {
+  to { stroke-dashoffset: -24; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .corriente-rio { animation: none; }
+}
