@@ -44,7 +44,9 @@ async function geocodificar(consulta) {
   return valor;
 }
 
-app.get('/api/mapa', (req, res) => res.json({
+app.get('/api/mapa', (req, res) => res.set(
+  'Netlify-CDN-Cache-Control', 'public, durable, s-maxage=86400',
+).json({
   origen: ORIGEN,
   destino: DESTINO,
   origenes: [{ ...ORIGEN, id: 'los-bronces', destino: DESTINO.nombre }],
@@ -83,9 +85,13 @@ app.get('/api/consulta-territorial', async (req, res) => {
 });
 
 app.get('/api/riego-osm', async (req, res) => {
+  res.set('Netlify-Vary', 'query');
   try {
     const vista = validarVistaRiego(req.query);
-    return res.json(await consultarRiegoOSM(vista, app.locals.tiempoConsultaRiego));
+    const datos = await consultarRiegoOSM(vista, app.locals.tiempoConsultaRiego);
+    return res.set(
+      'Netlify-CDN-Cache-Control', 'public, durable, s-maxage=900',
+    ).json(datos);
   } catch (error) {
     const estado = error instanceof TypeError || error instanceof RangeError ? 400 : 503;
     return res.status(estado).json({ error: error.message });
