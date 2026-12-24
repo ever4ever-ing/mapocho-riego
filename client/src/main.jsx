@@ -48,7 +48,7 @@ function PaginaAporte() {
             <div><dt>Banco</dt><dd>BancoEstado</dd></div>
             <div><dt>Cuenta RUT</dt><dd>19479129-1</dd></div>
           </dl>
-          <p className="nota-aporte">Confirma los datos del destinatario con tu banco antes de transferir.</p>
+          <p className="nota-aporte">Confirma los datos del destinatario con @deverlabs antes de transferir.</p>
           <a className="boton-volver" href="/">Volver al mapa</a>
         </div>
       </section>
