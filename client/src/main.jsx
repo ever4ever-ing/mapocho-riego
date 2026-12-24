@@ -396,46 +396,51 @@ function ResultadoTerritorial({ resultado, onTramo }) {
         };
   return (
     <section className={`resultado-territorial ${nivel.clase}`} aria-live="polite">
-      <div className="veredicto-visual">
-        <span className="veredicto-simbolo" aria-hidden="true">{nivel.simbolo}</span>
-        <div>
-          <span>{nivel.etiqueta}</span>
-          <strong>{nivel.respuesta}</strong>
-        </div>
-      </div>
-      <div className="semaforo" aria-label={`Nivel ${nivel.numero} de 3`}>
-        <span className={nivel.numero === '1' ? 'activo' : ''} />
-        <span className={nivel.numero === '2' ? 'activo' : ''} />
-        <span className={nivel.numero === '3' ? 'activo' : ''} />
-      </div>
-      <div className="resultado-titulo"><strong>{resultado.titulo}</strong></div>
-      <p>{resultado.detalle}</p>
-      {resultado.ubicacion && (
-        <div className="ubicacion-consulta">
-          <span>Zona localizada</span>
-          <strong>{resultado.ubicacion.nombre}</strong>
-          <small>{resultado.ubicacion.descripcion}</small>
-          {resultado.distanciaRiesgo ? (
-            <p><b>{numero(resultado.distanciaRiesgo.km)} km</b> al punto más cercano de <button onClick={() => onTramo(resultado.distanciaRiesgo.tramo.id)}>{resultado.distanciaRiesgo.tramo.nombre}</button>.</p>
-          ) : (
-            <small>No fue posible calcular la distancia a la red.</small>
+      <details>
+        <summary className="veredicto-visual">
+          <span className="veredicto-simbolo" aria-hidden="true">{nivel.simbolo}</span>
+          <span className="veredicto-texto">
+            <span>{nivel.etiqueta}</span>
+            <strong>{nivel.respuesta}</strong>
+          </span>
+          <span className="veredicto-desplegar" aria-hidden="true">⌄</span>
+        </summary>
+        <div className="detalle-consulta" role="region" aria-label="Detalle de la consulta" tabIndex={0}>
+          <div className="semaforo" aria-label={`Nivel ${nivel.numero} de 3`}>
+            <span className={nivel.numero === '1' ? 'activo' : ''} />
+            <span className={nivel.numero === '2' ? 'activo' : ''} />
+            <span className={nivel.numero === '3' ? 'activo' : ''} />
+          </div>
+          <div className="resultado-titulo"><strong>{resultado.titulo}</strong></div>
+          <p>{resultado.detalle}</p>
+          {resultado.ubicacion && (
+            <div className="ubicacion-consulta">
+              <span>Zona localizada</span>
+              <strong>{resultado.ubicacion.nombre}</strong>
+              <small>{resultado.ubicacion.descripcion}</small>
+              {resultado.distanciaRiesgo ? (
+                <p><b>{numero(resultado.distanciaRiesgo.km)} km</b> al punto más cercano de <button onClick={() => onTramo(resultado.distanciaRiesgo.tramo.id)}>{resultado.distanciaRiesgo.tramo.nombre}</button>.</p>
+              ) : (
+                <small>No fue posible calcular la distancia a la red.</small>
+              )}
+            </div>
           )}
+          {(resultado.avisoUbicacion || resultado.errorUbicacion) && <p className="aviso-ubicacion">{resultado.avisoUbicacion || resultado.errorUbicacion}</p>}
+          {resultado.tramos.length > 0 && (
+            <div className="tramos-vinculados">
+              <span>Tramos asociados a la consulta</span>
+              {resultado.tramos.map(tramo => (
+                <button key={tramo.id} onClick={() => onTramo(tramo.id)}>
+                  <i style={{ background: ESTADOS[tramo.estado].color }} />{tramo.nombre}
+                </button>
+              ))}
+            </div>
+          )}
+          <p>La consulta usa la comuna y la red hídrica disponible. El abastecimiento de cada predio sigue pendiente de verificación.</p>
+          <p className="recomendacion"><b>Qué hacer ahora:</b> {nivel.accion}</p>
+          <small>Confianza {resultado.confianza} · Este resultado orienta la verificación; no reemplaza análisis sanitario de agua, suelo o cultivo.</small>
         </div>
-      )}
-      {(resultado.avisoUbicacion || resultado.errorUbicacion) && <p className="aviso-ubicacion">{resultado.avisoUbicacion || resultado.errorUbicacion}</p>}
-      {resultado.tramos.length > 0 && (
-        <div className="tramos-vinculados">
-          <span>Tramos asociados a la consulta</span>
-          {resultado.tramos.map(tramo => (
-            <button key={tramo.id} onClick={() => onTramo(tramo.id)}>
-              <i style={{ background: ESTADOS[tramo.estado].color }} />{tramo.nombre}
-            </button>
-          ))}
-        </div>
-      )}
-      <p>La consulta usa la comuna y la red hídrica disponible. El abastecimiento de cada predio sigue pendiente de verificación.</p>
-      <p className="recomendacion"><b>Qué hacer ahora:</b> {nivel.accion}</p>
-      <small>Confianza {resultado.confianza} · Este resultado orienta la verificación; no reemplaza análisis sanitario de agua, suelo o cultivo.</small>
+      </details>
     </section>
   );
 }
@@ -521,7 +526,7 @@ function App() {
           </div>
           {errorConsulta && <p className="error-consulta" role="alert">{errorConsulta}</p>}
         </form>
-        {territorio && <div className="respuesta-consulta" tabIndex={0} role="region" aria-label="Resultado de la consulta de riego">
+        {territorio && <div className="respuesta-consulta" role="region" aria-label="Resultado de la consulta de riego">
           <ResultadoTerritorial resultado={territorio} onTramo={seleccionarTramo} />
         </div>}
       </section>
