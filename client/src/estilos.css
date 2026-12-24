@@ -192,8 +192,9 @@ main {
   border-left: 1px solid var(--borde);
 }
 .visor {
+  display: flex;
+  flex-direction: column;
   height: 100dvh;
-  grid-template-rows: 76px auto minmax(0, 1fr);
 }
 .consulta-principal {
   grid-column: 1 / -1;
@@ -211,11 +212,7 @@ main {
 .buscador svg { flex: none; }
 .buscador input { min-width: 0; }
 .contador-tramos { color: var(--muted); font-size: 12px; white-space: nowrap; }
-.visor .panel { grid-column: 1; grid-row: 3; }
-.visor .contenido-mapa { grid-column: 2; grid-row: 3; }
-.visor .detalle { grid-column: 3; grid-row: 3; }
 .panel .introduccion { margin-top: 20px; }
-.visor.con-detalle { grid-template-columns: clamp(290px, 25vw, 370px) minmax(0, 1fr) clamp(255px, 24vw, 350px); }
 .panel > :not(.lista) { flex-shrink: 0; }
 .panel, .detalle { scrollbar-width: thin; }
 :focus-visible { outline: 2px solid #177774; outline-offset: 2px; }
@@ -300,12 +297,11 @@ p.aviso-mapa { margin: 0; }
   .visor, .visor.con-detalle {
     height: auto;
     min-height: 100dvh;
-    grid-template: minmax(68px, auto) / minmax(0, 1fr);
     overflow: visible;
   }
   .cabecera { grid-column: 1; padding: 0 16px; }
-  .visor .panel { grid-row: auto; padding: clamp(14px, 4vw, 24px); overflow: visible; border-right: 0; }
-  .visor .contenido-mapa, .visor .detalle { grid-column: 1; grid-row: auto; }
+  .visor .cabecera { min-height: 68px; }
+  .visor .panel { padding: clamp(14px, 4vw, 24px); overflow: visible; border-right: 0; }
   .contenido-mapa { overflow: visible; }
   .lienzo-mapa { flex: none; height: clamp(300px, 62svh, 640px); }
   .lista { max-height: 260px; }
@@ -355,3 +351,75 @@ p.aviso-mapa { margin: 0; }
 .filtros button { flex-basis: 42%; }
 .estado { max-width: 105px; text-align: center; color: color-mix(in srgb, var(--estado) 56%, #183a3e); }
 .medicion-valores small { text-transform: none; }
+
+.pestanas-visor { display: flex; gap: 4px; }
+.pestanas-visor a {
+  display: grid;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 10px;
+  border-bottom: 2px solid transparent;
+  color: var(--verde);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.pestanas-visor a:hover { background: #edf6f4; }
+.pestanas-visor a[aria-current="page"] { border-bottom-color: var(--verde); }
+
+.noticias-mapocho { max-width: 860px; margin: auto; padding: clamp(32px, 7vw, 84px) 20px; }
+.noticias-mapocho h1 { margin: 0; font: 800 clamp(30px, 5vw, 50px)/1.1 'Manrope', sans-serif; }
+.noticias-mapocho p { color: #456267; line-height: 1.6; }
+.lista-noticias { display: grid; gap: 16px; margin: 32px 0 0; padding: 0; list-style: none; }
+.lista-noticias article {
+  padding: clamp(18px, 4vw, 32px);
+  background: #fcfefd;
+  border: 1px solid var(--borde);
+  border-left: 4px solid var(--verde);
+  border-radius: 12px;
+}
+.noticia-meta, .lista-noticias footer { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; }
+.noticia-meta { color: var(--verde); font-size: 13px; font-weight: 700; }
+.noticia-meta time { color: #526d70; font-weight: 400; }
+.lista-noticias h2 { margin: 10px 0 0; font: 800 clamp(20px, 3vw, 28px)/1.25 'Manrope', sans-serif; }
+.lista-noticias footer { justify-content: space-between; padding-top: 14px; border-top: 1px solid var(--borde); font-size: 13px; }
+.lista-noticias footer a { color: var(--verde); font-weight: 700; }
+
+@media (max-width: 680px) {
+  .visor .cabecera:has(.pestanas-visor) { flex-wrap: wrap; gap: 0 12px; padding-block: 8px; }
+  .visor .cabecera-acciones:has(.pestanas-visor) { gap: 8px; flex-wrap: wrap; }
+}
+
+.espacio-mapa { display: flex; flex-direction: column; min-width: 0; }
+
+@media (min-width: 901px) and (min-height: 571px) {
+  .visor .cabecera { flex: 0 0 60px; }
+  .consulta-principal {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding-block: 8px;
+  }
+  .consulta-principal .consulta-territorial { flex: 1 1 440px; min-width: 0; max-width: none; }
+  .consulta-principal .consulta-territorial {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 14px;
+  }
+  .consulta-principal label { margin: 0; }
+  .consulta-principal .consulta-campo { flex: 1 1 245px; }
+  .consulta-principal .error-consulta { flex-basis: 100%; }
+  .espacio-mapa .aviso-mapa { margin: 0; padding: 5px 12px; }
+  .espacio-mapa .mapa-barra { padding-block: 0; }
+  .respuesta-consulta { flex: 1 1 340px; min-width: 0; max-height: min(24vh, 190px); margin-top: 0; }
+  .espacio-mapa { flex: 1 1 auto; flex-direction: row; min-height: 0; }
+  .espacio-mapa .contenido-mapa { flex: 1 1 0; }
+  .espacio-mapa .panel {
+    flex: 0 0 clamp(230px, 19vw, 290px);
+    padding: 14px;
+    border-right: 0;
+    border-left: 1px solid var(--borde);
+  }
+  .espacio-mapa .detalle { flex: 0 0 clamp(225px, 20vw, 300px); }
+}

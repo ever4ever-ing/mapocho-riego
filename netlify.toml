@@ -24,3 +24,13 @@
   from = "/aporte/"
   to = "/index.html"
   status = 200
+
+[[redirects]]
+  from = "/noticias"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/noticias/"
+  to = "/index.html"
+  status = 200
