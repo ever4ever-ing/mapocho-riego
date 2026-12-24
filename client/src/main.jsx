@@ -2,12 +2,14 @@ import { CultivosVerificados, FormularioOrigen } from './origen-hortalizas.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { latLngBounds } from 'leaflet';
-import { CircleMarker, GeoJSON, LayersControl, MapContainer, Pane, ScaleControl, TileLayer, Tooltip, useMap } from 'react-leaflet';
+import { CircleMarker, GeoJSON, LayerGroup, LayersControl, MapContainer, Pane, Popup, ScaleControl, TileLayer, Tooltip, useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import './estilos.css';
 import { NavegacionVisor, NoticiasMapocho } from './noticias.jsx';
 import rioMapochoGeoJSON from './rio-mapocho.geojson?raw';
 import subcuencasMapocho from './subcuencas-mapocho.json';
+import cuencaMaipoGeoJSON from './cuenca-maipo.geojson?raw';
+import bocatomasMapocho from './bocatomas-mapocho.json';
 
 // Región Metropolitana y cuencas vecinas, con margen costero en ambas desembocaduras.
 const ZONA_MAPA = latLngBounds([-34.35, -72.05], [-32.4, -69.75]);
@@ -89,6 +91,8 @@ function Punto({ position, color, titulo, detalle }) {
 
 const rioMapocho = JSON.parse(rioMapochoGeoJSON);
 
+const cuencaMaipo = JSON.parse(cuencaMaipoGeoJSON);
+
 const formatoLongitud = new Intl.NumberFormat('es-CL', { maximumFractionDigits: 2 });
 const subcuencasPorCodigo = new Map(subcuencasMapocho.features.map(({ properties }) =>
   [properties.COD_SUBC, properties.nombre]
@@ -124,9 +128,23 @@ function agregarDetalleCauce(entidad, capa) {
   });
 }
 
+function agregarDetalleCuenca(entidad, capa) {
+  const { COD_CUEN, AREAKM2 } = entidad.properties;
+  capa.bindTooltip(`Cuenca del río Maipo · Código ${COD_CUEN} · ${formatoLongitud.format(AREAKM2)} km²`);
+}
+
 function CapasMapa() {
   return (
     <LayersControl position="topright">
+      <LayersControl.Overlay name="Límite de la cuenca del Maipo">
+        <GeoJSON
+          data={cuencaMaipo}
+          pane="cuenca-maipo"
+          onEachFeature={agregarDetalleCuenca}
+          attribution="Cuenca del Maipo · GeoJSON aportado"
+          style={{ color: '#715791', weight: 2.5, fill: false }}
+        />
+      </LayersControl.Overlay>
       <LayersControl.Overlay checked name="Subcuencas del Mapocho (DGA)">
         <GeoJSON
           data={subcuencasMapocho}
@@ -149,6 +167,29 @@ function CapasMapa() {
           attribution="Cauce del Mapocho · GeoJSON aportado"
           style={{ color: '#00778b', weight: 4, opacity: 0.85, smoothFactor: 0.3, className: 'cauce-mapocho' }}
         />
+      </LayersControl.Overlay>
+      <LayersControl.Overlay name="Bocatomas del Mapocho">
+        <LayerGroup>
+          {bocatomasMapocho.map(bocatoma => (
+            <CircleMarker
+              key={bocatoma.nombre}
+              center={[bocatoma.latitud, bocatoma.longitud]}
+              pane="bocatomas-mapocho"
+              radius={6}
+              pathOptions={{ color: '#fff', weight: 2, fillColor: '#954b25', fillOpacity: 1 }}
+              attribution="Bocatomas del Mapocho · CSV aportado"
+            >
+              <Tooltip>{bocatoma.nombre}</Tooltip>
+              <Popup>
+                <strong>{bocatoma.nombre}</strong>
+                <div>Sección {bocatoma.seccion}</div>
+                <div>Canales registrados: {bocatoma.canales}</div>
+                <div>Longitud registrada: {formatoLongitud.format(bocatoma.km)} km</div>
+                <div>Comunas: {bocatoma.comunas || 'Sin información'}</div>
+              </Popup>
+            </CircleMarker>
+          ))}
+        </LayerGroup>
       </LayersControl.Overlay>
     </LayersControl>
   );
@@ -506,6 +547,8 @@ function App() {
                 <div className="leyenda-mapa">
                   <span><i className="limite-subcuenca alto" />Mapocho Alto (DGA)</span>
                   <span><i className="limite-subcuenca bajo" />Mapocho Bajo (DGA)</span>
+                  <span><i className="limite-cuenca-maipo" />Cuenca del Maipo</span>
+                  <span><i className="punto-bocatoma" />Bocatoma</span>
                 </div>
               </details>
             </div>
@@ -514,6 +557,8 @@ function App() {
           <MapContainer center={[-33.50, -70.95]} zoom={10} minZoom={9} maxBounds={ZONA_MAPA} maxBoundsViscosity={1} className="mapa" zoomControl={true}>
             <ScaleControl position="bottomleft" imperial={false} maxWidth={120} />
             <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" maxZoom={19} bounds={ZONA_MAPA} noWrap keepBuffer={1} className="capa-mapa-limpio" attribution="© contribuidores de OpenStreetMap" />
+            <Pane name="cuenca-maipo" style={{ zIndex: 360 }} />
+            <Pane name="bocatomas-mapocho" style={{ zIndex: 410 }} />
             <Pane name="subcuencas" style={{ zIndex: 350 }} />
             <Pane name="cauce-mapocho" style={{ zIndex: 390 }} />
             <CapasMapa />
@@ -523,7 +568,7 @@ function App() {
             <Enfocar tramo={sel} territorio={territorio} seleccion={seleccion} />
           </MapContainer>
           </div>
-          <p className="aviso-mapa">El trazado azul corresponde al cauce del Mapocho según el GeoJSON aportado. Pasa el cursor sobre el cauce para ver los detalles de cada tramo. Los límites de las subcuencas provienen de la DGA.</p>
+          <p className="aviso-mapa">El trazado azul corresponde al cauce del Mapocho según el GeoJSON aportado. Pasa el cursor sobre el cauce para ver los detalles de cada tramo. Los límites de las subcuencas provienen de la DGA. Activa las bocatomas y el límite de la cuenca del Maipo en el selector de capas. Selecciona una bocatoma para ver su ficha.</p>
         </section>
         <Detalle tramo={sel} limites={datos.limites} onCerrar={() => setId(null)} />
       </div>
