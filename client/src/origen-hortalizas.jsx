@@ -42,7 +42,6 @@ export function FormularioOrigen() {
       <div className="origen-intro">
         <h1 id="origen-titulo">Origen de las hortalizas</h1>
         <p>Si vendes hortalizas, inscríbete y declara dónde se cultivaron para solicitar la certificación de su origen.</p>
-        <p>La declaración queda pendiente de revisión. El folio es un comprobante de recepción.</p>
         <a className="enlace-aporte" href="/cultivos-verificados">Ver empresas y cultivos verificados</a>
       </div>
       {folio ? (
