@@ -35,7 +35,7 @@ function PaginaAporte() {
   return (
     <main className="pagina-aporte">
       <header className="cabecera">
-        <a className="marca" href="/"><span><Icono tipo="agua" size={25} /></span><div><b>Vigía Hídrico</b><small>Cuenca del Mapocho · Prototipo</small></div></a>
+        <a className="marca" href="/"><span><Icono tipo="agua" size={25} /></span><div><b>Mapocho Riego</b><small>Cuenca del Mapocho · Prototipo</small></div></a>
         <a className="enlace-volver" href="/">Volver al mapa</a>
       </header>
       <section className="contenido-aporte">
@@ -509,7 +509,7 @@ function App() {
   return (
     <main className={sel ? "visor con-detalle" : "visor"}>
       <header className="cabecera">
-        <a className="marca" href="/"><span><Icono tipo="agua" size={25} /></span><div><b>Vigía Hídrico</b><small>Cuenca del Mapocho · Prototipo</small></div></a>
+        <a className="marca" href="/"><span><Icono tipo="agua" size={25} /></span><div><b>Mapocho Riego</b><small>Cuenca del Mapocho · Prototipo</small></div></a>
         <div className="cabecera-acciones">
           <NavegacionVisor pagina="mapa" />
           <div className="estado-sistema"><i />Actualizado {fecha(datos.ultimaMedicion)}</div>
@@ -597,7 +597,7 @@ function PaginaNoticias() {
   return (
     <main className="pagina-aporte pagina-noticias">
       <header className="cabecera">
-        <a className="marca" href="/"><span><Icono tipo="agua" size={25} /></span><div><b>Vigía Hídrico</b><small>Cuenca del Mapocho · Prototipo</small></div></a>
+        <a className="marca" href="/"><span><Icono tipo="agua" size={25} /></span><div><b>Mapocho Riego</b><small>Cuenca del Mapocho · Prototipo</small></div></a>
         <NavegacionVisor pagina="noticias" />
       </header>
       <NoticiasMapocho />
@@ -607,5 +607,5 @@ function PaginaNoticias() {
 
 const ruta = window.location.pathname.replace(/\/$/, '');
 const paginas = { '/aporte': <PaginaAporte />, '/noticias': <PaginaNoticias /> };
-if (ruta === '/noticias') document.title = 'Noticias de la causa Mapocho | Vigía Hídrico';
+if (ruta === '/noticias') document.title = 'Noticias de la causa Mapocho | Mapocho Riego';
 createRoot(document.getElementById('root')).render(paginas[ruta] ?? <App />);
