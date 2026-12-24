@@ -1,13 +1,16 @@
 import { CultivosVerificados, FormularioOrigen } from './origen-hortalizas.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { divIcon } from 'leaflet';
+import { divIcon, latLngBounds } from 'leaflet';
 import { CircleMarker, GeoJSON, LayerGroup, LayersControl, MapContainer, Marker, Pane, Polygon, Polyline, ScaleControl, TileLayer, Tooltip, useMap, useMapEvents } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import './estilos.css';
 import { NavegacionVisor, NoticiasMapocho } from './noticias.jsx';
 import rioMapochoGeoJSON from './rio-mapocho.geojson?raw';
 import subcuencasMapocho from './subcuencas-mapocho.json';
+
+// Región Metropolitana y cuencas vecinas, con margen costero en ambas desembocaduras.
+const ZONA_MAPA = latLngBounds([-34.35, -72.05], [-32.4, -69.75]);
 
 const ESTADOS = {
   rojo: { color: '#db3d3d', nombre: 'Excedencia medida' },
@@ -154,23 +157,20 @@ function CapaRiegoOSM({ onEstado }) {
         return;
       }
       const limites = map.getBounds();
-      const ancho = limites.getEast() - limites.getWest();
-      const alto = limites.getNorth() - limites.getSouth();
-      if (ancho > 2.5 || alto > 2.5) {
+      if (!limites.overlaps(ZONA_MAPA)) {
         controlador?.abort();
         ultimaVista = undefined;
-        onEstado({ tipo: 'info', texto: 'Acerca el mapa para consultar una zona más detallada.' });
+        onEstado({ tipo: 'info', texto: 'Desplaza el mapa hacia la zona de interés.' });
         return;
       }
       // Redondea hacia afuera para cubrir la vista y reutilizar consultas cercanas.
       const inferior = valor => Math.floor(valor * 20) / 20;
       const superior = valor => Math.ceil(valor * 20) / 20;
-      const redondear = ancho <= 2.4 && alto <= 2.4;
       const parametros = new URLSearchParams({
-        sur: redondear ? inferior(limites.getSouth()) : limites.getSouth(),
-        oeste: redondear ? inferior(limites.getWest()) : limites.getWest(),
-        norte: redondear ? superior(limites.getNorth()) : limites.getNorth(),
-        este: redondear ? superior(limites.getEast()) : limites.getEast(),
+        sur: Math.max(inferior(limites.getSouth()), ZONA_MAPA.getSouth()),
+        oeste: Math.max(inferior(limites.getWest()), ZONA_MAPA.getWest()),
+        norte: Math.min(superior(limites.getNorth()), ZONA_MAPA.getNorth()),
+        este: Math.min(superior(limites.getEast()), ZONA_MAPA.getEast()),
         zoom: 10,
       });
       const vista = parametros.toString();
@@ -638,10 +638,10 @@ function App() {
             </div>
           </div>
           <div className="lienzo-mapa">
-          <MapContainer center={[-33.50, -70.95]} zoom={10} className="mapa" zoomControl={true}>
+          <MapContainer center={[-33.50, -70.95]} zoom={10} minZoom={9} maxBounds={ZONA_MAPA} maxBoundsViscosity={1} className="mapa" zoomControl={true}>
             <ScaleControl position="bottomleft" imperial={false} maxWidth={120} />
             <SeguimientoZoom onCambio={setZoomMapa} />
-            <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" maxZoom={19} className="capa-mapa-limpio" attribution="© contribuidores de OpenStreetMap" />
+            <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" maxZoom={19} bounds={ZONA_MAPA} noWrap keepBuffer={1} className="capa-mapa-limpio" attribution="© contribuidores de OpenStreetMap" />
             <Pane name="subcuencas" style={{ zIndex: 350 }} />
             <Pane name="cauce-mapocho" style={{ zIndex: 390, pointerEvents: 'none' }} />
             <CapasMapa onEstado={setEstadoRiego} />
