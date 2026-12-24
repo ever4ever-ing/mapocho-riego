@@ -1,0 +1,21 @@
+CREATE TABLE "empresas_horticolas" (
+	"id" text PRIMARY KEY,
+	"vendedor" text NOT NULL,
+	"razon_social" text,
+	"predio" text,
+	"sector" text,
+	"comuna" text,
+	"region" text,
+	"regiones_declaradas" text,
+	"operacion" text,
+	"hortalizas" text NOT NULL,
+	"fuente_agua" text NOT NULL,
+	"cuenca" text,
+	"profundidad_pozo" text,
+	"analisis_agua" text,
+	"analisis_suelo" text,
+	"analisis_hortalizas" text,
+	"correo" text,
+	"instagram" text,
+	"observaciones" text
+);

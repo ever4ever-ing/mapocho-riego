@@ -1,3 +1,4 @@
+import { AccesoEmpresas, EditarFicha } from './edicion-empresa.jsx';
 import { useEffect, useState } from 'react';
 import { regionesChile } from '../../compartido/territorio-chile.js';
 
@@ -99,11 +100,32 @@ export function FormularioOrigen() {
   );
 }
 
-export function CultivosVerificados() {
+export function CultivosVerificados({ administracion = false }) {
   const [registros, setRegistros] = useState(null);
   const [error, setError] = useState(false);
+  const [autorizado, setAutorizado] = useState(false);
+  const [editando, setEditando] = useState(null);
+  const [guardado, setGuardado] = useState(false);
+
+  function cambiarAcceso(permitido) {
+    setAutorizado(permitido);
+    if (!permitido) setEditando(null);
+  }
+
+  function guardarFicha(ficha) {
+    setRegistros(actuales => actuales.map(registro => registro.id === ficha.id ? ficha : registro));
+    setEditando(null);
+    setGuardado(true);
+  }
 
   useEffect(() => {
+    if (administracion && !autorizado) {
+      setRegistros(null);
+      setError(false);
+      setGuardado(false);
+      return;
+    }
+
     const controlador = new AbortController();
 
     async function cargar() {
@@ -111,7 +133,7 @@ export function CultivosVerificados() {
         const respuesta = await fetch('/origenes-verificados', { signal: controlador.signal });
         if (!respuesta.ok) throw new Error('No se pudo cargar el listado.');
         const listado = await respuesta.json();
-        setRegistros(listado);
+        setRegistros(administracion ? listado.filter(registro => registro.id) : listado);
       } catch {
         if (!controlador.signal.aborted) setError(true);
       }
@@ -119,31 +141,66 @@ export function CultivosVerificados() {
 
     cargar();
     return () => controlador.abort();
-  }, []);
+  }, [administracion, autorizado]);
 
   return (
     <section className="origen-contenido" aria-labelledby="verificados-titulo">
       <div className="origen-intro">
-        <h1 id="verificados-titulo">Empresas y cultivos verificados</h1>
-        <p>Consulta las hortalizas cuyo origen fue verificado y dónde se cultivaron.</p>
-        <a className="boton-volver" href="/origen-hortalizas">Volver al formulario de origen</a>
+        <h1 id="verificados-titulo">{administracion ? 'Administración de empresas' : 'Empresas y cultivos verificados'}</h1>
+        {!administracion && (
+          <>
+            <p>Consulta las hortalizas y los datos de su lugar de cultivo.</p>
+            <a className="boton-volver" href="/origen-hortalizas">Volver al formulario de origen</a>
+          </>
+        )}
       </div>
-      <div className="origen-formulario">
+      {administracion && <AccesoEmpresas autorizado={autorizado} cambiarAcceso={cambiarAcceso} />}
+      {(!administracion || autorizado) && <div className="origen-formulario">
+        {guardado && <p role="status">Ficha guardada.</p>}
         {error && <p role="alert">No se pudo cargar el listado. Recarga la página para intentarlo de nuevo.</p>}
         {!error && registros === null && <p role="status">Cargando listado…</p>}
         {registros?.length === 0 && <p role="status">Aún no hay empresas ni cultivos verificados.</p>}
         {registros?.length > 0 && (
           <ul className="origen-listado">
-            {registros.map(({ vendedor, hortalizas, comuna, region }) => (
-              <li key={JSON.stringify([vendedor, hortalizas, comuna, region])}>
-                <h2>{vendedor}</h2>
-                <p>{hortalizas}</p>
-                <p className="origen-listado-ubicacion">{comuna} · {region}</p>
+            {registros.map((registro) => (
+              <li key={registro.id ?? JSON.stringify([registro.vendedor, registro.hortalizas, registro.comuna, registro.region])}>
+                <h2>{registro.vendedor}</h2>
+                {administracion && autorizado && registro.id && (
+                  editando === registro.id
+                    ? <EditarFicha registro={registro} guardar={guardarFicha} cancelar={() => setEditando(null)} />
+                    : <button type="button" onClick={() => {
+                      setGuardado(false);
+                      setEditando(registro.id);
+                    }}>Editar ficha</button>
+                )}
+                <p>{registro.hortalizas}</p>
+                <p className="origen-listado-ubicacion">
+                  {[registro.comuna, registro.region].filter(Boolean).join(' · ')}
+                </p>
+                {registro.id && (
+                  <details>
+                    <summary>Ver ficha de origen</summary>
+                    <dl className="origen-ficha">
+                      {[
+                        ['Nombre del predio o sector de cultivo', registro.predio],
+                        ['Comuna de cultivo', registro.comuna],
+                        ['Región de cultivo', registro.region],
+                        ['Correo electrónico', registro.correo],
+                        ['Instagram', registro.instagram],
+                      ].map(([etiqueta, valor]) => (
+                        <div key={etiqueta}>
+                          <dt>{etiqueta}</dt>
+                          <dd>{valor ?? 'Sin antecedentes confirmados'}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </details>
+                )}
               </li>
             ))}
           </ul>
         )}
-      </div>
+      </div>}
     </section>
   );
 }

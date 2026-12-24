@@ -670,8 +670,13 @@ function PaginaVisor({ pagina, children }) {
 const ruta = window.location.pathname.replace(/\/$/, '');
 const paginas = { '/aporte': <PaginaAporte />, '/noticias': <PaginaVisor pagina="noticias"><NoticiasMapocho /></PaginaVisor>,
   '/origen-hortalizas': <PaginaVisor pagina="origen"><FormularioOrigen /></PaginaVisor>,
-  '/cultivos-verificados': <PaginaVisor pagina="origen"><CultivosVerificados /></PaginaVisor> };
+  '/cultivos-verificados': <PaginaVisor pagina="origen"><CultivosVerificados /></PaginaVisor>,
+  '/admin': <PaginaVisor><CultivosVerificados administracion /></PaginaVisor> };
 if (ruta === '/noticias') document.title = 'Noticias de la causa Mapocho | Mapocho Riego';
 if (ruta === '/origen-hortalizas') document.title = 'Origen de las hortalizas | Mapocho Riego';
+if (ruta === '' && /(?:^#|&)(?:confirmation_token|recovery_token|invite_token)=/.test(window.location.hash)) {
+  window.location.replace('/admin' + window.location.hash);
+}
+if (ruta === '/admin') document.title = 'Administración de empresas | Mapocho Riego';
 if (ruta === '/cultivos-verificados') document.title = 'Empresas y cultivos verificados | Mapocho Riego';
 createRoot(document.getElementById('root')).render(paginas[ruta] ?? <App />);
