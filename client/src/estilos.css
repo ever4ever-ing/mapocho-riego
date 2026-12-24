@@ -609,3 +609,10 @@ p.aviso-mapa { margin: 0; }
 
 .leyenda-mapa .limite-cuenca-maipo { border-top-color: #715791; }
 .leyenda-mapa .punto-bocatoma { width: 10px; height: 10px; margin-inline: 6px; border: 0; border-radius: 50%; background: #954b25; }
+
+.leaflet-interactive.cauce-mapocho:hover,
+.leaflet-interactive.tramo-flujo:hover {
+  stroke-width: 8;
+  stroke-opacity: 1;
+  filter: drop-shadow(0 0 2px #fff8ed);
+}
