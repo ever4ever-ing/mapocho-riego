@@ -29,6 +29,30 @@ function Icono({ tipo = 'agua', size = 20 }) {
   return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={paths[tipo]} /></svg>;
 }
 
+function PaginaAporte() {
+  return (
+    <main className="pagina-aporte">
+      <header className="cabecera">
+        <a className="marca" href="/"><span><Icono tipo="agua" size={25} /></span><div><b>Vigía Hídrico</b><small>Cuenca del Mapocho · Prototipo</small></div></a>
+        <a className="enlace-volver" href="/">Volver al mapa</a>
+      </header>
+      <section className="contenido-aporte">
+        <div className="tarjeta-aporte">
+          <span className="eyebrow">Apoya el proyecto</span>
+          <h1>Aporte voluntario</h1>
+          <p>Si deseas apoyar este proyecto, puedes realizar una transferencia con los siguientes datos:</p>
+          <dl className="datos-aporte">
+            <div><dt>Banco</dt><dd>BancoEstado</dd></div>
+            <div><dt>Cuenta RUT</dt><dd>19479129-1</dd></div>
+          </dl>
+          <p className="nota-aporte">Confirma los datos del destinatario con tu banco antes de transferir.</p>
+          <a className="boton-volver" href="/">Volver al mapa</a>
+        </div>
+      </section>
+    </main>
+  );
+}
+
 function Enfocar({ tramo, territorio }) {
   const map = useMap();
   useEffect(() => {
@@ -107,6 +131,7 @@ function CapaRiegoOSM({ onEstado }) {
       clearTimeout(temporizador);
       controlador?.abort();
       map.off('moveend zoomend', programar);
+      onEstado(null);
     };
   }, [map, onEstado]);
 
@@ -379,7 +404,7 @@ function App() {
   const [consultando, setConsultando] = useState(false);
   const [errorConsulta, setErrorConsulta] = useState('');
   const [zoomMapa, setZoomMapa] = useState(10);
-  const [estadoRiego, setEstadoRiego] = useState({ tipo: 'info', texto: 'Capa regional lista; se carga bajo demanda.' });
+  const [estadoRiego, setEstadoRiego] = useState(null);
 
   useEffect(() => {
     fetch('/api/mapa').then(r => { if (!r.ok) throw new Error('API no disponible'); return r.json(); })
@@ -391,6 +416,13 @@ function App() {
     const coincideTexto = norm(`${t.nombre} ${t.comunas.join(' ')}`).includes(norm(texto));
     return coincideTexto && (filtro === 'todos' || t.estado === filtro);
   }) || [], [datos, texto, filtro]);
+
+  function seleccionarTramo(tramo) {
+    setId(tramo);
+    if (window.matchMedia('(max-width: 900px)').matches) {
+      document.getElementById('mapa')?.scrollIntoView({ block: 'start' });
+    }
+  }
 
   async function consultarTerritorio(evento) {
     evento.preventDefault();
@@ -425,14 +457,18 @@ function App() {
     <main>
       <header className="cabecera">
         <a className="marca" href="/"><span><Icono tipo="agua" size={25} /></span><div><b>Vigía Hídrico</b><small>Cuenca del Mapocho · Prototipo</small></div></a>
-        <div className="estado-sistema"><i />Actualizado {fecha(datos.ultimaMedicion)}</div>
+        <div className="cabecera-acciones">
+          <div className="estado-sistema"><i />Actualizado {fecha(datos.ultimaMedicion)}</div>
+          <a className="enlace-aporte" href="/aporte">Hacer un aporte</a>
+        </div>
       </header>
 
-      <aside className="panel">
+      <aside className="panel" id="red-hidrica">
         <section className="introduccion">
           <span className="eyebrow">Monitoreo territorial</span>
           <h1>Seguimiento de la red de agua</h1>
           <p>Mediciones disponibles y rutas potenciales de propagación desde el evento de origen.</p>
+          <a className="enlace-mapa" href="#mapa">Ir al mapa ↓</a>
         </section>
 
         <form className="consulta-territorial" onSubmit={consultarTerritorio}>
@@ -443,7 +479,7 @@ function App() {
           </div>
           {errorConsulta && <p className="error-consulta">{errorConsulta}</p>}
         </form>
-        <ResultadoTerritorial resultado={territorio} onTramo={tramo => { setId(tramo); setTerritorio(null); }} />
+        <ResultadoTerritorial resultado={territorio} onTramo={tramo => { seleccionarTramo(tramo); setTerritorio(null); }} />
 
         <section className="resumen" aria-label="Resumen de la red">
           <article><span>Tramos monitorizados</span><strong>{datos.tramos.length}</strong></article>
@@ -461,7 +497,7 @@ function App() {
           {lista.map(t => {
             const estado = ESTADOS[t.estado];
             return (
-              <button className="tramo" key={t.id} aria-pressed={t.id === id} onClick={() => setId(t.id)}>
+              <button className="tramo" key={t.id} aria-pressed={t.id === id} onClick={() => seleccionarTramo(t.id)}>
                 <span className="indicador" style={{ '--estado': estado.color }} />
                 <div><strong>{t.nombre}</strong><small>{t.tipo === 'canal' ? 'Canal' : t.tipo === 'estero' ? 'Estero' : 'Río'} · {t.comunas[0]}</small></div>
                 <span className="estado" style={{ '--estado': estado.color }}>{estado.corto}</span>
@@ -474,11 +510,18 @@ function App() {
         <section className="advertencia"><Icono tipo="alerta" size={18} /><p><strong>No es una evaluación sanitaria.</strong> Los trazados son aproximados y la ausencia de datos no implica seguridad.</p></section>
       </aside>
 
-      <section className="contenido-mapa">
-        <div className="mapa-titulo">
-          <div><span className="eyebrow">Vista territorial</span><h2>Dos eventos · Mapocho y Blanco–Aconcagua</h2></div>
-          <div className="leyenda-mapa"><span><i className="linea-medida" />Medición</span><span><i className="linea-potencial" />Propagación</span><span><i className="linea-estero" />Estero de contexto</span><span><b className="flecha-leyenda">➜</b>Dirección del flujo</span></div>
+      <section className="contenido-mapa" id="mapa" aria-labelledby="titulo-mapa">
+        <div className="mapa-barra">
+          <h2 id="titulo-mapa">Cuenca del Mapocho</h2>
+          <div className="mapa-acciones">
+            <a className="enlace-listado" href="#red-hidrica">Ver listado</a>
+            <details className="leyenda-desplegable">
+              <summary>Leyenda</summary>
+              <div className="leyenda-mapa"><span><i className="linea-medida" />Medición</span><span><i className="linea-potencial" />Propagación</span><span><i className="linea-estero" />Estero de contexto</span><span><b className="flecha-leyenda">➜</b>Dirección del flujo</span></div>
+            </details>
+          </div>
         </div>
+        <div className="lienzo-mapa">
         <MapContainer center={[-33.50, -70.95]} zoom={10} className="mapa" zoomControl={true}>
           <ScaleControl position="bottomleft" imperial={false} maxWidth={120} />
           <SeguimientoZoom onCambio={setZoomMapa} />
@@ -555,12 +598,14 @@ function App() {
           )}
           <Enfocar tramo={sel} territorio={territorio} />
         </MapContainer>
-        <div className="aviso-mapa"><Icono tipo="ruta" size={17} /><span>Dos redes independientes. Rojo indica incidente o excedencia registrada; naranja hacia aguas abajo representa conectividad potencial, <b>no contaminación confirmada</b>.</span></div>
-        <div className={`estado-riego ${estadoRiego.tipo}`}><i />{estadoRiego.texto}</div>
+        {estadoRiego && <div className={`estado-riego ${estadoRiego.tipo}`} role="status"><i />{estadoRiego.texto}</div>}
+        </div>
+        <div className="aviso-mapa"><Icono tipo="ruta" size={17} /><span>Rojo indica una excedencia registrada; naranja hacia aguas abajo representa conectividad potencial, <b>no contaminación confirmada</b>.</span></div>
         <Detalle tramo={sel} limites={datos.limites} onCerrar={() => setId(null)} />
       </section>
     </main>
   );
 }
 
-createRoot(document.getElementById('root')).render(<App />);
+const esPaginaAporte = window.location.pathname.replace(/\/$/, '') === '/aporte';
+createRoot(document.getElementById('root')).render(esPaginaAporte ? <PaginaAporte /> : <App />);

@@ -1,17 +1,19 @@
 import express from 'express';
-import { tramos, mediciones, INCIDENTES, ORIGEN, ORIGEN_ANDINA, DESTINO, DESTINO_ACONCAGUA } from './datos.js';
+import { tramos, mediciones, INCIDENTES, ORIGEN, DESTINO } from './datos.js';
 import { evaluar, evaluarTerritorio, recorrido, ubicarRiesgo, LIMITES } from './estado.js';
 import { consultarRiegoOSM, validarVistaRiego } from './osm-riego.js';
 
 export const app = express();
-const mapa = tramos.map(t => ({
+const tramosPublicados = tramos.filter(t => t.evento !== 'andina');
+const medicionesPublicadas = mediciones.filter(m => tramosPublicados.some(t => t.id === m.tramo));
+const mapa = tramosPublicados.map(t => ({
   ...t,
   evidencia: t.evidencia || 'sin medición',
-  estado: evaluar(tramos, mediciones, t.id),
-  ruta: recorrido(tramos, t.id).reverse().map(id => tramos.find(x => x.id === id).nombre),
-  desdeNombre: tramos.find(x => x.id === t.desde)?.nombre || null,
-  haciaNombres: tramos.filter(x => x.desde === t.id).map(x => x.nombre),
-  mediciones: mediciones.filter(m => m.tramo === t.id),
+  estado: evaluar(tramosPublicados, medicionesPublicadas, t.id),
+  ruta: recorrido(tramosPublicados, t.id).reverse().map(id => tramosPublicados.find(x => x.id === id).nombre),
+  desdeNombre: tramosPublicados.find(x => x.id === t.desde)?.nombre || null,
+  haciaNombres: tramosPublicados.filter(x => x.desde === t.id).map(x => x.nombre),
+  mediciones: medicionesPublicadas.filter(m => m.tramo === t.id),
   incidentes: INCIDENTES.filter(i => i.tramo === t.id),
 }));
 const resumen = mapa.reduce((total, tramo) => {
@@ -45,21 +47,18 @@ async function geocodificar(consulta) {
 app.get('/api/mapa', (req, res) => res.json({
   origen: ORIGEN,
   destino: DESTINO,
-  origenes: [
-    { ...ORIGEN, id: 'los-bronces', destino: DESTINO.nombre },
-    { ...ORIGEN_ANDINA, id: 'andina', destino: DESTINO_ACONCAGUA.nombre },
-  ],
-  destinos: [DESTINO, DESTINO_ACONCAGUA],
+  origenes: [{ ...ORIGEN, id: 'los-bronces', destino: DESTINO.nombre }],
+  destinos: [DESTINO],
   limites: LIMITES,
   resumen,
-  ultimaMedicion: mediciones.reduce((fecha, m) => m.fecha > fecha ? m.fecha : fecha, ''),
+  ultimaMedicion: medicionesPublicadas.reduce((fecha, m) => m.fecha > fecha ? m.fecha : fecha, ''),
   tramos: mapa,
 }));
 
 app.get('/api/salud', (req, res) => res.json({
   estado: 'ok',
   tramos: mapa.length,
-  mediciones: mediciones.length,
+  mediciones: medicionesPublicadas.length,
 }));
 
 app.get('/api/consulta-territorial', async (req, res) => {

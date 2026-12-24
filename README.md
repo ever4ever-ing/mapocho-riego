@@ -39,6 +39,8 @@ Sigue las indicaciones para crear o vincular el sitio. `--prod` publica directam
 
 La consulta de canales OSM tiene un máximo de 16 segundos por servidor Overpass (hasta tres intentos) para mantenerse dentro del límite de 60 segundos de Netlify. Una consulta lenta puede fallar; la caché de la función es temporal y no se comparte entre instancias.
 
+La página `/aporte` muestra los datos para realizar un aporte voluntario por transferencia.
+
 ## Datos y API
 
 - `server/datos.js`: tramos y mediciones (editar aquí).
@@ -56,7 +58,5 @@ Los perfiles longitudinales muestran cotas aproximadas obtenidas de Open-Meteo a
 La capa incluye Estero Yerba Loca, Estero Covarrubias, Quebrada El Manzano y Estero Lampa como esteros de contexto obtenidos de OpenStreetMap. Se muestran en gris discontinuo, sin flechas de flujo inferidas, y no se consideran conectados al evento mientras no exista una relación hidrológica verificable. Sus cotas y caudales quedan sin dato hasta contar con una fuente específica.
 
 Los canales principales San Carlos, Santa Marta, Huidobro, La Florida y Puangue se cargan desde OSM como capa fija de contexto. La Punta, Las Mercedes, Esperanza Alto y Mallarauco conservan su asociación modelada con la red afectada, pero ahora usan geometría OSM en lugar de trazado manual.
-
-El río Blanco se modela como una segunda red independiente desde Codelco División Andina hasta el Aconcagua y su desembocadura. El color rojo representa un incidente con relaves fiscalizado por la SMA, no una excedencia hídrica demostrada; el tramo aguas abajo es una ruta potencial. Fuente: SMA, requerimiento de información e inicio de fiscalización de noviembre de 2026.
 
 La capa opcional **Canales y agricultura regional OSM** consulta bajo demanda el área visible en las regiones Metropolitana y de Valparaíso. Muestra `waterway=canal/ditch` y superficies `farmland/orchard/greenhouse_horticulture` de OpenStreetMap. Requiere zoom 10 o superior y no interpreta una superficie agrícola como regadío verificado ni relaciona un canal con el evento sin una conexión comprobada.

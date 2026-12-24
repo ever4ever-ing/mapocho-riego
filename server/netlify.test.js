@@ -26,3 +26,17 @@ test('la función de Netlify expone la API Express', async () => {
   const consulta = await consultar('/api/consulta-territorial', { q: 'a' });
   assert.equal(consulta.statusCode, 400);
 });
+
+test('la API solo publica la red del Mapocho', async t => {
+  const respuesta = await consultar('/api/mapa');
+  const mapa = JSON.parse(respuesta.body);
+  assert.ok(mapa.tramos.some(tramo => tramo.id === 'mapocho-alto'));
+  assert.ok(mapa.tramos.every(tramo => tramo.evento !== 'andina'));
+  assert.deepEqual(mapa.origenes.map(origen => origen.id), ['los-bronces']);
+  assert.deepEqual(mapa.destinos, [mapa.destino]);
+  assert.doesNotMatch(respuesta.body, /codelco|aconcagua|río blanco/i);
+
+  t.mock.method(globalThis, 'fetch', async () => ({ ok: true, json: async () => [] }));
+  const consulta = await consultar('/api/consulta-territorial', { q: 'Concón' });
+  assert.equal(JSON.parse(consulta.body).resultado, 'sin_vinculo_conocido');
+});
