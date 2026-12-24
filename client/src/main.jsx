@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { divIcon } from 'leaflet';
 import { CircleMarker, GeoJSON, LayerGroup, LayersControl, MapContainer, Marker, Pane, Polygon, Polyline, ScaleControl, TileLayer, Tooltip, useMap, useMapEvents } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import './estilos.css';
+import { NavegacionVisor, NoticiasMapocho } from './noticias.jsx';
 import subcuencasMapocho from './subcuencas-mapocho.json';
 
 const ESTADOS = {
@@ -16,19 +17,6 @@ const ESTADOS = {
 
 const ESTADO_INCIDENTE = { color: ESTADOS.rojo.color, nombre: 'Incidente fiscalizado' };
 const estadoTramo = tramo => tramo.incidentes?.length && !tramo.mediciones.length ? ESTADO_INCIDENTE : ESTADOS[tramo.estado];
-const ESTADOS_FILTRO = [
-  ['rojo', ESTADOS.rojo.nombre],
-  ['naranjo', ESTADOS.naranjo.nombre],
-  ['gris', ESTADOS.gris.nombre],
-  ['incidente', ESTADO_INCIDENTE.nombre],
-];
-const estadosDisponibles = tramos => ESTADOS_FILTRO.filter(([clave]) =>
-  ['rojo', 'naranjo', 'gris'].includes(clave) || tramos.some(t => estadoTramo(t) === ESTADO_INCIDENTE));
-const coincideEstado = (tramo, clave) => clave === 'incidente'
-  ? estadoTramo(tramo) === ESTADO_INCIDENTE
-  : estadoTramo(tramo) === ESTADOS[clave];
-
-const norm = valor => valor.trim().normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 const fecha = valor => valor ? new Intl.DateTimeFormat('es-CL', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${valor}T00:00:00Z`)) : 'Sin fecha';
 const numero = valor => new Intl.NumberFormat('es-CL', { maximumFractionDigits: 3 }).format(valor);
 const distanciaMapa = (a, b) => Math.hypot((b[0] - a[0]) * 111, (b[1] - a[1]) * 111 * Math.cos(a[0] * Math.PI / 180));
@@ -36,7 +24,6 @@ const distanciaMapa = (a, b) => Math.hypot((b[0] - a[0]) * 111, (b[1] - a[1]) * 
 function Icono({ tipo = 'agua', size = 20 }) {
   const paths = {
     agua: 'M12 2S5 9.2 5 15a7 7 0 0 0 14 0c0-5.8-7-13-7-13Zm-3 13.5a3.5 3.5 0 0 0 3 3.5',
-    buscar: 'm21 21-4.4-4.4m2.4-5.1a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Z',
     alerta: 'M12 9v4m0 4h.01M10.3 3.7 2.5 17.2A2 2 0 0 0 4.2 20h15.6a2 2 0 0 0 1.7-2.8L13.7 3.7a2 2 0 0 0-3.4 0Z',
     ruta: 'M5 18a2 2 0 1 0 0 .1M19 6a2 2 0 1 0 0 .1M5 18c0-7 14-5 14-12',
     cerrar: 'm6 6 12 12M18 6 6 18',
@@ -48,7 +35,7 @@ function PaginaAporte() {
   return (
     <main className="pagina-aporte">
       <header className="cabecera">
-        <a className="marca" href="/"><span><Icono tipo="agua" size={25} /></span><div><b>Vigía Hídrico</b><small>Cuenca del Mapocho · Prototipo</small></div></a>
+        <a className="marca" href="/"><span><Icono tipo="agua" size={25} /></span><div><b>Mapocho Riego</b><small>Cuenca del Mapocho · Prototipo</small></div></a>
         <a className="enlace-volver" href="/">Volver al mapa</a>
       </header>
       <section className="contenido-aporte">
@@ -315,7 +302,6 @@ function Detalle({ tramo, limites, onCerrar }) {
   if (!tramo) return null;
   const estado = estadoTramo(tramo);
   const medicion = tramo.mediciones[0];
-  const longitud = tramo.linea.slice(1).reduce((suma, punto, indice) => suma + distanciaMapa(tramo.linea[indice], punto), 0);
   return (
     <section className="detalle" id="detalle-tramo" aria-labelledby="titulo-tramo">
       <div className="detalle-cabecera">
@@ -327,21 +313,6 @@ function Detalle({ tramo, limites, onCerrar }) {
       </div>
 
       <div className="pill-grande" style={{ '--estado': estado.color }}><i />{estado.nombre}</div>
-      {!tramo.contexto && <div className="flujo-detalle">
-        <span className="flujo-simbolo">↟</span>
-        <div><small>Llega desde</small><strong>{tramo.desdeNombre || 'Origen del evento'}</strong></div>
-        <i />
-        <div><small>Fluye hacia</small><strong>{tramo.haciaNombres?.join(' · ') || (tramo.tipo === 'río' ? 'Aguas abajo / Pacífico' : 'Zona de riego terminal')}</strong></div>
-        <span className="flujo-simbolo">↓</span>
-      </div>}
-      <div className="metadatos">
-        <div><span>Comunas</span><strong>{tramo.comunas.join(' · ')}</strong></div>
-        <div><span>Evidencia</span><strong>{tramo.evidencia === 'inferencia' ? 'Conexión hidrológica modelada' : tramo.mediciones.length ? 'Medición cargada' : 'Sin muestra específica'}</strong></div>
-        <div><span>Trazado</span><strong>{tramo.evidenciaGeometria === 'OSM' ? 'Eje hidrográfico OpenStreetMap' : 'Dibujo aproximado'}</strong></div>
-        <div><span>Extensión modelada</span><strong>{numero(longitud)} km</strong></div>
-        {tramo.contexto && <div><span>Relación</span><strong>{tramo.tipo === 'canal' ? 'Canal principal de contexto' : 'Estero de contexto'}; sin conexión verificada al evento</strong></div>}
-      </div>
-
       {tramo.mediciones.length > 0 ? (
         <div className="mediciones">
           <div className="subtitulo"><h3>Medición de agua</h3><span>{fecha(medicion.fecha)}</span></div>
@@ -425,66 +396,58 @@ function ResultadoTerritorial({ resultado, onTramo }) {
         };
   return (
     <section className={`resultado-territorial ${nivel.clase}`} aria-live="polite">
-      <div className="veredicto-visual">
-        <span className="veredicto-simbolo" aria-hidden="true">{nivel.simbolo}</span>
-        <div>
-          <span>{nivel.etiqueta}</span>
-          <strong>{nivel.respuesta}</strong>
-        </div>
-      </div>
-      <div className="semaforo" aria-label={`Nivel ${nivel.numero} de 3`}>
-        <span className={nivel.numero === '1' ? 'activo' : ''} />
-        <span className={nivel.numero === '2' ? 'activo' : ''} />
-        <span className={nivel.numero === '3' ? 'activo' : ''} />
-      </div>
-      <div className="resultado-titulo"><strong>{resultado.titulo}</strong></div>
-      <p>{resultado.detalle}</p>
-      {resultado.ubicacion && (
-        <div className="ubicacion-consulta">
-          <span>Zona localizada</span>
-          <strong>{resultado.ubicacion.nombre}</strong>
-          <small>{resultado.ubicacion.descripcion}</small>
-          {resultado.distanciaRiesgo ? (
-            <p><b>{numero(resultado.distanciaRiesgo.km)} km</b> al punto más cercano de <button onClick={() => onTramo(resultado.distanciaRiesgo.tramo.id)}>{resultado.distanciaRiesgo.tramo.nombre}</button>.</p>
-          ) : (
-            <small>No fue posible calcular la distancia a la red.</small>
+      <details>
+        <summary className="veredicto-visual">
+          <span className="veredicto-simbolo" aria-hidden="true">{nivel.simbolo}</span>
+          <span className="veredicto-texto">
+            <span>{nivel.etiqueta}</span>
+            <strong>{nivel.respuesta}</strong>
+          </span>
+          <span className="veredicto-desplegar" aria-hidden="true">⌄</span>
+        </summary>
+        <div className="detalle-consulta" role="region" aria-label="Detalle de la consulta" tabIndex={0}>
+          <div className="semaforo" aria-label={`Nivel ${nivel.numero} de 3`}>
+            <span className={nivel.numero === '1' ? 'activo' : ''} />
+            <span className={nivel.numero === '2' ? 'activo' : ''} />
+            <span className={nivel.numero === '3' ? 'activo' : ''} />
+          </div>
+          <div className="resultado-titulo"><strong>{resultado.titulo}</strong></div>
+          <p>{resultado.detalle}</p>
+          {resultado.ubicacion && (
+            <div className="ubicacion-consulta">
+              <span>Zona localizada</span>
+              <strong>{resultado.ubicacion.nombre}</strong>
+              <small>{resultado.ubicacion.descripcion}</small>
+              {resultado.distanciaRiesgo ? (
+                <p><b>{numero(resultado.distanciaRiesgo.km)} km</b> al punto más cercano de <button onClick={() => onTramo(resultado.distanciaRiesgo.tramo.id)}>{resultado.distanciaRiesgo.tramo.nombre}</button>.</p>
+              ) : (
+                <small>No fue posible calcular la distancia a la red.</small>
+              )}
+            </div>
           )}
+          {(resultado.avisoUbicacion || resultado.errorUbicacion) && <p className="aviso-ubicacion">{resultado.avisoUbicacion || resultado.errorUbicacion}</p>}
+          {resultado.tramos.length > 0 && (
+            <div className="tramos-vinculados">
+              <span>Tramos asociados a la consulta</span>
+              {resultado.tramos.map(tramo => (
+                <button key={tramo.id} onClick={() => onTramo(tramo.id)}>
+                  <i style={{ background: ESTADOS[tramo.estado].color }} />{tramo.nombre}
+                </button>
+              ))}
+            </div>
+          )}
+          <p>La consulta usa la comuna y la red hídrica disponible. El abastecimiento de cada predio sigue pendiente de verificación.</p>
+          <p className="recomendacion"><b>Qué hacer ahora:</b> {nivel.accion}</p>
+          <small>Confianza {resultado.confianza} · Este resultado orienta la verificación; no reemplaza análisis sanitario de agua, suelo o cultivo.</small>
         </div>
-      )}
-      {(resultado.avisoUbicacion || resultado.errorUbicacion) && <p className="aviso-ubicacion">{resultado.avisoUbicacion || resultado.errorUbicacion}</p>}
-      {resultado.tramos.length > 0 && (
-        <div className="tramos-vinculados">
-          <span>Tramos asociados a la consulta</span>
-          {resultado.tramos.map(tramo => (
-            <button key={tramo.id} onClick={() => onTramo(tramo.id)}>
-              <i style={{ background: ESTADOS[tramo.estado].color }} />{tramo.nombre}
-            </button>
-          ))}
-        </div>
-      )}
-      <p>La consulta usa la comuna y la red hídrica disponible. El abastecimiento de cada predio sigue pendiente de verificación.</p>
-      <p className="recomendacion"><b>Qué hacer ahora:</b> {nivel.accion}</p>
-      <small>Confianza {resultado.confianza} · Este resultado orienta la verificación; no reemplaza análisis sanitario de agua, suelo o cultivo.</small>
+      </details>
     </section>
-  );
-}
-
-function BotonTramo({ tramo, activo, onClick }) {
-  const estado = estadoTramo(tramo);
-  return (
-    <button className="tramo" aria-pressed={activo} onClick={onClick}>
-      <span className="indicador" style={{ '--estado': estado.color }} />
-      <div><strong>{tramo.nombre}</strong><small>{tramo.tipo} · {tramo.comunas[0]}</small></div>
-      <span className="estado" style={{ '--estado': estado.color }}>{estado.nombre}</span>
-    </button>
   );
 }
 
 function App() {
   const [datos, setDatos] = useState(null);
   const [error, setError] = useState(false);
-  const [texto, setTexto] = useState('');
-  const [filtro, setFiltro] = useState('todos');
   const [id, setId] = useState(null);
   const [seleccion, setSeleccion] = useState(0);
   const [consulta, setConsulta] = useState('');
@@ -499,10 +462,6 @@ function App() {
       .then(resultado => { setDatos(resultado); setId(resultado.tramos.find(t => t.estado === 'rojo')?.id || resultado.tramos[0]?.id); })
       .catch(() => setError(true));
   }, []);
-
-  const resultados = useMemo(() => datos?.tramos.filter(t =>
-    norm(`${t.nombre} ${t.comunas.join(' ')}`).includes(norm(texto))) || [], [datos, texto]);
-  const lista = filtro === 'todos' ? resultados : resultados.filter(t => coincideEstado(t, filtro));
 
   function enfocarTramo(tramo) {
     setId(tramo);
@@ -545,13 +504,14 @@ function App() {
   if (!datos) return <div className="pantalla-estado"><span className="cargador" /><p>Cargando red hídrica…</p></div>;
 
   const sel = datos.tramos.find(t => t.id === id);
-  const estados = estadosDisponibles(datos.tramos);
+  const hayIncidentes = datos.tramos.some(t => estadoTramo(t) === ESTADO_INCIDENTE);
 
   return (
     <main className={sel ? "visor con-detalle" : "visor"}>
       <header className="cabecera">
-        <a className="marca" href="/"><span><Icono tipo="agua" size={25} /></span><div><b>Vigía Hídrico</b><small>Cuenca del Mapocho · Prototipo</small></div></a>
+        <a className="marca" href="/"><span><Icono tipo="agua" size={25} /></span><div><b>Mapocho Riego</b><small>Cuenca del Mapocho · Prototipo</small></div></a>
         <div className="cabecera-acciones">
+          <NavegacionVisor pagina="mapa" />
           <div className="estado-sistema"><i />Actualizado {fecha(datos.ultimaMedicion)}</div>
           <a className="enlace-aporte" href="/aporte">Hacer un aporte</a>
         </div>
@@ -566,126 +526,86 @@ function App() {
           </div>
           {errorConsulta && <p className="error-consulta" role="alert">{errorConsulta}</p>}
         </form>
-        {territorio && <div className="respuesta-consulta" tabIndex={0} role="region" aria-label="Resultado de la consulta de riego">
+        {territorio && <div className="respuesta-consulta" role="region" aria-label="Resultado de la consulta de riego">
           <ResultadoTerritorial resultado={territorio} onTramo={seleccionarTramo} />
         </div>}
       </section>
 
-      <section className="contenido-mapa" id="mapa" tabIndex={-1} aria-labelledby="titulo-mapa">
-        <div className="mapa-barra">
-          <h2 id="titulo-mapa">Cuenca del Mapocho</h2>
-          <div className="mapa-acciones">
-            <a className="enlace-listado" href="#listado">Tramos</a>
-            {sel && <a className="enlace-listado" href="#detalle-tramo">Detalle</a>}
-            <details className="leyenda-desplegable">
-              <summary>Leyenda</summary>
-              <div className="leyenda-mapa"><span><i className="limite-subcuenca alto" />Mapocho Alto</span><span><i className="limite-subcuenca bajo" />Mapocho Bajo</span><span><i className="linea-medida" />{ESTADOS.rojo.nombre}</span><span><i className="linea-potencial" />{ESTADOS.naranjo.nombre}</span><span><i className="linea-estero" />{ESTADOS.gris.nombre}</span>{estados.some(([clave]) => clave === 'incidente') && <span><i className="linea-medida" />{ESTADO_INCIDENTE.nombre}</span>}<span><b className="flecha-leyenda">➜</b>Dirección del flujo</span></div>
-            </details>
+      <div className="espacio-mapa">
+        <section className="contenido-mapa" id="mapa" tabIndex={-1} aria-labelledby="titulo-mapa">
+          <div className="mapa-barra">
+            <h2 id="titulo-mapa">Cuenca del Mapocho</h2>
+            <div className="mapa-acciones">
+              {sel && <a className="enlace-listado" href="#detalle-tramo">Detalle</a>}
+              <details className="leyenda-desplegable">
+                <summary>Leyenda</summary>
+                <div className="leyenda-mapa"><span><i className="limite-subcuenca alto" />Mapocho Alto</span><span><i className="limite-subcuenca bajo" />Mapocho Bajo</span><span><i className="linea-medida" />{ESTADOS.rojo.nombre}</span><span><i className="linea-potencial" />{ESTADOS.naranjo.nombre}</span><span><i className="linea-estero" />{ESTADOS.gris.nombre}</span>{hayIncidentes && <span><i className="linea-medida" />{ESTADO_INCIDENTE.nombre}</span>}<span><b className="flecha-leyenda">➜</b>Dirección del flujo</span></div>
+              </details>
+            </div>
           </div>
-        </div>
-        <div className="lienzo-mapa">
-        <MapContainer center={[-33.50, -70.95]} zoom={10} className="mapa" zoomControl={true}>
-          <ScaleControl position="bottomleft" imperial={false} maxWidth={120} />
-          <SeguimientoZoom onCambio={setZoomMapa} />
-          <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" maxZoom={19} className="capa-mapa-limpio" attribution="© contribuidores de OpenStreetMap" />
-          <Pane name="subcuencas" style={{ zIndex: 350 }} />
-          <CapasMapa onEstado={setEstadoRiego} />
-          {datos.tramos.map(t => (
-            <Polyline key={`halo-${t.id}`} positions={t.linea} smoothFactor={1} interactive={false} pathOptions={{ color: '#071a1d', weight: t.tipo === 'río' ? 15 : 13, opacity: .82 }} />
-          ))}
-          {datos.tramos.map(t => (
-            <Polyline key={t.id} positions={t.linea} smoothFactor={1} eventHandlers={{ click: () => enfocarTramo(t.id) }}
-              pathOptions={{ color: t.contexto ? '#9db9c0' : ESTADOS[t.estado].color, weight: t.contexto ? 3 : t.id === id ? 8 : t.tipo === 'río' ? 6 : 5, opacity: t.contexto ? .88 : 1, dashArray: t.contexto ? '2 5' : t.estado === 'naranjo' ? '10 8' : t.tipo === 'canal' ? '5 6' : null }}>
-              <Tooltip sticky permanent={zoomMapa >= 11 && t.id === id} direction="center" className="etiqueta-rio">
-                <strong>{t.nombre}</strong><br />{zoomMapa >= 11 ? estadoTramo(t).nombre : ''}
-              </Tooltip>
-            </Polyline>
-          ))}
-          {datos.tramos.map(t => <FlechasFlujo key={`flujo-${t.id}`} tramo={t} zoom={zoomMapa} seleccionado={t.id === id} />)}
-          {zoomMapa >= 11 && datos.tramos.flatMap(t => t.mediciones.map((medicion, indice) => (
-            <CircleMarker key={`${t.id}-medicion-${indice}`} center={t.linea[Math.floor(t.linea.length / 2)]} radius={7}
-              pathOptions={{ color: '#fff', weight: 2, fillColor: '#be2433', fillOpacity: 1 }}>
-              <Tooltip><strong>Tramo con medición · ubicación aproximada</strong><br />{medicion.metal}: {numero(medicion.valor)} mg/L<br />{fecha(medicion.fecha)}</Tooltip>
-            </CircleMarker>
-          )))}
-          {datos.origenes.map(origen => (
-            <Punto key={origen.id} position={origen.pos} color="#b7272e" titulo={origen.nombre} detalle={`${origen.evento || 'Origen del evento'} · hacia ${origen.destino}`} />
-          ))}
-          {datos.destinos.map(destino => (
-            <Punto key={destino.nombre} position={destino.pos} color="#126b82" titulo={destino.nombre} detalle="Destino final del sistema" />
-          ))}
-          {territorio?.ubicacion && territorio?.distanciaRiesgo && (
-            <Polyline positions={[territorio.ubicacion.pos, territorio.distanciaRiesgo.punto]} interactive={false} pathOptions={{ color: '#375f65', weight: 2, opacity: .75, dashArray: '4 7' }} />
-          )}
-          {territorio?.ubicacion && (
-            <Punto position={territorio.ubicacion.pos} color="#157d88" titulo={territorio.ubicacion.nombre} detalle={territorio.distanciaRiesgo ? `${numero(territorio.distanciaRiesgo.km)} km al trazado de riesgo más cercano` : 'Zona consultada'} />
-          )}
-          <Enfocar tramo={sel} territorio={territorio} seleccion={seleccion} />
-        </MapContainer>
-        {estadoRiego && <div className={`estado-riego ${estadoRiego.tipo}`} role="status"><i />{estadoRiego.texto}</div>}
-        </div>
-        <div className="aviso-mapa"><Icono tipo="ruta" size={17} /><span>Rojo indica una excedencia registrada; naranja hacia aguas abajo representa conectividad potencial, <b>no contaminación confirmada</b>.</span></div>
-        <p className="aviso-mapa">Los límites de la DGA muestran hacia dónde drena el terreno. La superficie regada por cada canal aún está por verificar.</p>
-      </section>
-      <aside className="panel" id="red-hidrica">
-        <div className="lista-cabecera" id="listado"><h2>Red hídrica</h2><a className="enlace-mapa" href="#mapa">Volver al mapa</a></div>
-
-        <div className="busqueda-tramos">
-          <div className="busqueda-controles">
-            <label className="buscador"><Icono tipo="buscar" size={18} /><input id="buscar-tramo" aria-label="Buscar comuna o tramo" placeholder="Buscar comuna o tramo" value={texto} onChange={e => setTexto(e.target.value)} /></label>
-            <span className="contador-tramos" role="status">{lista.length} {lista.length === 1 ? 'tramo' : 'tramos'}</span>
+          <div className="lienzo-mapa">
+          <MapContainer center={[-33.50, -70.95]} zoom={10} className="mapa" zoomControl={true}>
+            <ScaleControl position="bottomleft" imperial={false} maxWidth={120} />
+            <SeguimientoZoom onCambio={setZoomMapa} />
+            <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" maxZoom={19} className="capa-mapa-limpio" attribution="© contribuidores de OpenStreetMap" />
+            <Pane name="subcuencas" style={{ zIndex: 350 }} />
+            <CapasMapa onEstado={setEstadoRiego} />
+            {datos.tramos.map(t => (
+              <Polyline key={`halo-${t.id}`} positions={t.linea} smoothFactor={1} interactive={false} pathOptions={{ color: '#071a1d', weight: t.tipo === 'río' ? 15 : 13, opacity: .82 }} />
+            ))}
+            {datos.tramos.map(t => (
+              <Polyline key={t.id} positions={t.linea} smoothFactor={1} eventHandlers={{ click: () => enfocarTramo(t.id) }}
+                pathOptions={{ color: t.contexto ? '#9db9c0' : ESTADOS[t.estado].color, weight: t.contexto ? 3 : t.id === id ? 8 : t.tipo === 'río' ? 6 : 5, opacity: t.contexto ? .88 : 1, dashArray: t.contexto ? '2 5' : t.estado === 'naranjo' ? '10 8' : t.tipo === 'canal' ? '5 6' : null }}>
+                <Tooltip sticky permanent={zoomMapa >= 11 && t.id === id} direction="center" className="etiqueta-rio">
+                  <strong>{t.nombre}</strong><br />{zoomMapa >= 11 ? estadoTramo(t).nombre : ''}
+                </Tooltip>
+              </Polyline>
+            ))}
+            {datos.tramos.map(t => <FlechasFlujo key={`flujo-${t.id}`} tramo={t} zoom={zoomMapa} seleccionado={t.id === id} />)}
+            {zoomMapa >= 11 && datos.tramos.flatMap(t => t.mediciones.map((medicion, indice) => (
+              <CircleMarker key={`${t.id}-medicion-${indice}`} center={t.linea[Math.floor(t.linea.length / 2)]} radius={7}
+                pathOptions={{ color: '#fff', weight: 2, fillColor: '#be2433', fillOpacity: 1 }}>
+                <Tooltip><strong>Tramo con medición · ubicación aproximada</strong><br />{medicion.metal}: {numero(medicion.valor)} mg/L<br />{fecha(medicion.fecha)}</Tooltip>
+              </CircleMarker>
+            )))}
+            {datos.origenes.map(origen => (
+              <Punto key={origen.id} position={origen.pos} color="#b7272e" titulo={origen.nombre} detalle={`${origen.evento || 'Origen del evento'} · hacia ${origen.destino}`} />
+            ))}
+            {datos.destinos.map(destino => (
+              <Punto key={destino.nombre} position={destino.pos} color="#126b82" titulo={destino.nombre} detalle="Destino final del sistema" />
+            ))}
+            {territorio?.ubicacion && territorio?.distanciaRiesgo && (
+              <Polyline positions={[territorio.ubicacion.pos, territorio.distanciaRiesgo.punto]} interactive={false} pathOptions={{ color: '#375f65', weight: 2, opacity: .75, dashArray: '4 7' }} />
+            )}
+            {territorio?.ubicacion && (
+              <Punto position={territorio.ubicacion.pos} color="#157d88" titulo={territorio.ubicacion.nombre} detalle={territorio.distanciaRiesgo ? `${numero(territorio.distanciaRiesgo.km)} km al trazado de riesgo más cercano` : 'Zona consultada'} />
+            )}
+            <Enfocar tramo={sel} territorio={territorio} seleccion={seleccion} />
+          </MapContainer>
+          {estadoRiego && <div className={`estado-riego ${estadoRiego.tipo}`} role="status"><i />{estadoRiego.texto}</div>}
           </div>
-          {texto.trim() && (
-            <section className="coincidencias" aria-label="Resultados de búsqueda">
-              <div className="coincidencias-cabecera">
-                <span role="status">{resultados.length === 0
-                  ? 'No encontramos coincidencias. Prueba con otra comuna o canal.'
-                  : `${resultados.length} ${resultados.length === 1 ? 'coincidencia' : 'coincidencias'}`}</span>
-                <button type="button" onClick={() => {
-                  setTexto('');
-                  document.getElementById('buscar-tramo').focus();
-                }}>Limpiar búsqueda</button>
-              </div>
-              {resultados.length > 0 && <div className="coincidencias-lista">
-                {resultados.map(t => <BotonTramo key={t.id} tramo={t} activo={t.id === id} onClick={() => {
-                  enfocarTramo(t.id);
-                  setTexto('');
-                  document.getElementById('mapa').focus();
-                }} />)}
-              </div>}
-            </section>
-          )}
-        </div>
-        <div className="filtros" aria-label="Filtrar por estado">
-          {[['todos', 'Todos'], ...estados].map(([valor, etiqueta]) => <button key={valor} aria-pressed={filtro === valor} className={filtro === valor ? 'seleccionado' : ''} onClick={() => setFiltro(valor)}>{etiqueta}</button>)}
-        </div>
-
-        <div className="lista">
-          {lista.map(t => <BotonTramo key={t.id} tramo={t} activo={t.id === id} onClick={() => seleccionarTramo(t.id)} />)}
-          {!lista.length && <p className="sin-resultados">No hay tramos para este filtro.</p>}
-        </div>
-
-        <section className="introduccion">
-          <span className="eyebrow">Monitoreo territorial</span>
-          <h1>Seguimiento de la red de agua</h1>
-          <p>Mediciones disponibles y rutas potenciales de propagación desde el evento de origen.</p>
+          <div className="aviso-mapa"><Icono tipo="ruta" size={17} /><span>Rojo indica una excedencia registrada; naranja hacia aguas abajo representa conectividad potencial, <b>no contaminación confirmada</b>.</span></div>
+          <p className="aviso-mapa">Los límites de la DGA muestran hacia dónde drena el terreno. La superficie regada por cada canal aún está por verificar.</p>
         </section>
-
-        <section className="resumen" aria-label="Resumen de la red">
-          {estados.map(([clave, etiqueta]) => (
-            <article key={clave} className={clave === 'naranjo' ? 'resumen-alerta' : undefined}>
-              <span>{etiqueta}</span><strong>{datos.tramos.filter(t => coincideEstado(t, clave)).length}</strong>
-            </article>
-          ))}
-        </section>
-
-        <section className="advertencia"><Icono tipo="alerta" size={18} /><p><strong>No es una evaluación sanitaria.</strong> Los trazados son aproximados y la ausencia de datos no implica seguridad.</p></section>
-      </aside>
-
-      <Detalle tramo={sel} limites={datos.limites} onCerrar={() => setId(null)} />
+        <Detalle tramo={sel} limites={datos.limites} onCerrar={() => setId(null)} />
+      </div>
     </main>
   );
 }
 
-const esPaginaAporte = window.location.pathname.replace(/\/$/, '') === '/aporte';
-createRoot(document.getElementById('root')).render(esPaginaAporte ? <PaginaAporte /> : <App />);
+function PaginaNoticias() {
+  return (
+    <main className="pagina-aporte pagina-noticias">
+      <header className="cabecera">
+        <a className="marca" href="/"><span><Icono tipo="agua" size={25} /></span><div><b>Mapocho Riego</b><small>Cuenca del Mapocho · Prototipo</small></div></a>
+        <NavegacionVisor pagina="noticias" />
+      </header>
+      <NoticiasMapocho />
+    </main>
+  );
+}
+
+const ruta = window.location.pathname.replace(/\/$/, '');
+const paginas = { '/aporte': <PaginaAporte />, '/noticias': <PaginaNoticias /> };
+if (ruta === '/noticias') document.title = 'Noticias de la causa Mapocho | Mapocho Riego';
+createRoot(document.getElementById('root')).render(paginas[ruta] ?? <App />);
