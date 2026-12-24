@@ -89,6 +89,41 @@ function Punto({ position, color, titulo, detalle }) {
 
 const rioMapocho = JSON.parse(rioMapochoGeoJSON);
 
+const formatoLongitud = new Intl.NumberFormat('es-CL', { maximumFractionDigits: 2 });
+const subcuencasPorCodigo = new Map(subcuencasMapocho.features.map(({ properties }) =>
+  [properties.COD_SUBC, properties.nombre]
+));
+
+function agregarDetalleCauce(entidad, capa) {
+  const { OBJECTID, COD_SUBC, COD_SSUBC } = entidad.properties;
+  const puntos = capa.getLatLngs();
+  const metros = puntos.slice(1).reduce((total, punto, i) => total + punto.distanceTo(puntos[i]), 0);
+  const longitud = metros >= 1000
+    ? `${formatoLongitud.format(metros / 1000)} km`
+    : `${Math.round(metros)} m`;
+  const subcuenca = subcuencasPorCodigo.get(COD_SUBC);
+  const detalle = document.createElement('div');
+  const titulo = document.createElement('strong');
+  titulo.textContent = `Río Mapocho · Tramo ${OBJECTID}`;
+  detalle.append(titulo);
+
+  for (const texto of [
+    `Longitud aproximada del trazado: ${longitud}`,
+    `Subcuenca: ${subcuenca ? `${subcuenca} (${COD_SUBC})` : COD_SUBC}`,
+    `Código de subsubcuenca: ${COD_SSUBC}`,
+  ]) {
+    const fila = document.createElement('div');
+    fila.textContent = texto;
+    detalle.append(fila);
+  }
+
+  capa.bindTooltip(detalle, { sticky: true, offset: [10, 0] });
+  capa.on({
+    mouseover: () => capa.setStyle({ weight: 6, opacity: 1 }),
+    mouseout: () => capa.setStyle({ weight: 4, opacity: 0.85 }),
+  });
+}
+
 function CapasMapa() {
   return (
     <LayersControl position="topright">
@@ -110,9 +145,9 @@ function CapasMapa() {
         <GeoJSON
           data={rioMapocho}
           pane="cauce-mapocho"
-          interactive={false}
+          onEachFeature={agregarDetalleCauce}
           attribution="Cauce del Mapocho · GeoJSON aportado"
-          style={{ color: '#00778b', weight: 2, opacity: 0.85, smoothFactor: 0.3, className: 'cauce-mapocho' }}
+          style={{ color: '#00778b', weight: 4, opacity: 0.85, smoothFactor: 0.3, className: 'cauce-mapocho' }}
         />
       </LayersControl.Overlay>
     </LayersControl>
@@ -480,7 +515,7 @@ function App() {
             <ScaleControl position="bottomleft" imperial={false} maxWidth={120} />
             <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" maxZoom={19} bounds={ZONA_MAPA} noWrap keepBuffer={1} className="capa-mapa-limpio" attribution="© contribuidores de OpenStreetMap" />
             <Pane name="subcuencas" style={{ zIndex: 350 }} />
-            <Pane name="cauce-mapocho" style={{ zIndex: 390, pointerEvents: 'none' }} />
+            <Pane name="cauce-mapocho" style={{ zIndex: 390 }} />
             <CapasMapa />
             {territorio?.ubicacion && (
               <Punto position={territorio.ubicacion.pos} color="#157d88" titulo={territorio.ubicacion.nombre} detalle={territorio.distanciaRiesgo ? `${numero(territorio.distanciaRiesgo.km)} km al trazado de riesgo más cercano` : 'Zona consultada'} />
@@ -488,7 +523,7 @@ function App() {
             <Enfocar tramo={sel} territorio={territorio} seleccion={seleccion} />
           </MapContainer>
           </div>
-          <p className="aviso-mapa">El trazado azul corresponde al cauce del Mapocho según el GeoJSON aportado. Los límites de las subcuencas provienen de la DGA.</p>
+          <p className="aviso-mapa">El trazado azul corresponde al cauce del Mapocho según el GeoJSON aportado. Pasa el cursor sobre el cauce para ver los detalles de cada tramo. Los límites de las subcuencas provienen de la DGA.</p>
         </section>
         <Detalle tramo={sel} limites={datos.limites} onCerrar={() => setId(null)} />
       </div>
