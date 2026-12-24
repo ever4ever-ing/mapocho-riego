@@ -128,8 +128,7 @@ main {
 
 .lista-cabecera, .subtitulo { display: flex; justify-content: space-between; align-items: center; }
 .lista-cabecera { margin-bottom: 7px; }
-.lista-cabecera span { font: 700 11px 'Manrope', sans-serif; text-transform: uppercase; letter-spacing: .7px; }
-.lista-cabecera small { color: #8a989a; font-size: 12px; }
+.lista-cabecera h2 { margin: 0; font: 700 11px 'Manrope', sans-serif; text-transform: uppercase; letter-spacing: .7px; }
 .lista { min-height: 170px; flex: 1; overflow-y: auto; margin-right: -8px; padding-right: 8px; }
 .lista::-webkit-scrollbar, .detalle::-webkit-scrollbar { width: 5px; }
 .lista::-webkit-scrollbar-thumb, .detalle::-webkit-scrollbar-thumb { background: #c8d6d3; border-radius: 3px; }
@@ -193,7 +192,36 @@ main {
   background: #fcfefd;
   border-left: 1px solid var(--borde);
 }
-.visor { height: 100dvh; }
+.visor {
+  height: 100dvh;
+  grid-template-rows: 76px auto minmax(0, 1fr);
+}
+.busqueda-mapa {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px clamp(12px, 4vw, 26px);
+  background: #fbfdfc;
+  border-bottom: 1px solid var(--borde);
+}
+.busqueda-mapa .buscador { flex: 1; min-width: 0; }
+.buscador svg { flex: none; }
+.buscador input { min-width: 0; }
+.enlace-resultados {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--verde);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.visor .panel { grid-column: 1; grid-row: 3; }
+.visor .contenido-mapa { grid-column: 2; grid-row: 3; }
+.visor .detalle { grid-column: 3; grid-row: 3; }
+.panel .filtros { margin-top: 0; }
+.panel .introduccion { margin-top: 20px; }
 .visor.con-detalle { grid-template-columns: clamp(290px, 25vw, 370px) minmax(0, 1fr) clamp(255px, 24vw, 350px); }
 .panel > :not(.lista) { flex-shrink: 0; }
 .panel, .detalle { scrollbar-width: thin; }
@@ -283,8 +311,9 @@ p.aviso-mapa { margin: 0; }
     overflow: visible;
   }
   .cabecera { grid-column: 1; padding: 0 16px; }
-  .panel { padding: clamp(14px, 4vw, 24px); overflow: visible; border-right: 0; }
-  .contenido-mapa { grid-row: 3; overflow: visible; }
+  .visor .panel { grid-row: auto; padding: clamp(14px, 4vw, 24px); overflow: visible; border-right: 0; }
+  .visor .contenido-mapa, .visor .detalle { grid-column: 1; grid-row: auto; }
+  .contenido-mapa { overflow: visible; }
   .lienzo-mapa { flex: none; height: clamp(300px, 62svh, 640px); }
   .lista { max-height: 260px; }
   .enlace-mapa, .enlace-listado { display: inline-flex; align-items: center; min-height: 44px; color: var(--verde); font-size: 12px; font-weight: 700; }

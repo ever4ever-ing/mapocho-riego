@@ -523,52 +523,10 @@ function App() {
         </div>
       </header>
 
-      <aside className="panel" id="red-hidrica">
-        <section className="introduccion">
-          <span className="eyebrow">Monitoreo territorial</span>
-          <h1>Seguimiento de la red de agua</h1>
-          <p>Mediciones disponibles y rutas potenciales de propagación desde el evento de origen.</p>
-          <a className="enlace-mapa" href="#mapa">Ir al mapa ↓</a>
-        </section>
-
-        <form className="consulta-territorial" onSubmit={consultarTerritorio}>
-          <label htmlFor="consulta-comuna">¿Puede estar implicada tu cosecha?</label>
-          <div className="consulta-campo">
-            <input id="consulta-comuna" value={consulta} onChange={e => setConsulta(e.target.value)} placeholder="Ingresa comuna, ej. Tiltil" autoComplete="address-level2" maxLength="80" />
-            <button type="submit" disabled={consultando}>{consultando ? '…' : 'Consultar'}</button>
-          </div>
-          {errorConsulta && <p className="error-consulta">{errorConsulta}</p>}
-        </form>
-        <ResultadoTerritorial resultado={territorio} onTramo={tramo => { seleccionarTramo(tramo); setTerritorio(null); }} />
-
-        <section className="resumen" aria-label="Resumen de la red">
-          <article><span>Tramos monitorizados</span><strong>{datos.tramos.length}</strong></article>
-          <article className="resumen-alerta"><span>Con alerta o riesgo</span><strong>{alertas}</strong></article>
-          <article><span>Mediciones publicadas</span><strong>{datos.tramos.reduce((n, t) => n + t.mediciones.length, 0)}</strong></article>
-        </section>
-
+      <div className="busqueda-mapa">
         <label className="buscador"><Icono tipo="buscar" size={18} /><input aria-label="Buscar comuna o tramo" placeholder="Buscar comuna o tramo" value={texto} onChange={e => setTexto(e.target.value)} /></label>
-        <div className="filtros" aria-label="Filtrar por estado">
-          {['todos', 'rojo', 'naranjo'].map(valor => <button key={valor} aria-pressed={filtro === valor} className={filtro === valor ? 'seleccionado' : ''} onClick={() => setFiltro(valor)}>{valor === 'todos' ? 'Todos' : ESTADOS[valor].corto}</button>)}
-        </div>
-
-        <div className="lista-cabecera" id="listado"><span>Red hídrica</span><small>{lista.length} tramos</small></div>
-        <div className="lista">
-          {lista.map(t => {
-            const estado = ESTADOS[t.estado];
-            return (
-              <button className="tramo" key={t.id} aria-pressed={t.id === id} onClick={() => seleccionarTramo(t.id)}>
-                <span className="indicador" style={{ '--estado': estado.color }} />
-                <div><strong>{t.nombre}</strong><small>{t.tipo === 'canal' ? 'Canal' : t.tipo === 'estero' ? 'Estero' : 'Río'} · {t.comunas[0]}</small></div>
-                <span className="estado" style={{ '--estado': estado.color }}>{estado.corto}</span>
-              </button>
-            );
-          })}
-          {!lista.length && <p className="sin-resultados">No hay tramos para este filtro.</p>}
-        </div>
-
-        <section className="advertencia"><Icono tipo="alerta" size={18} /><p><strong>No es una evaluación sanitaria.</strong> Los trazados son aproximados y la ausencia de datos no implica seguridad.</p></section>
-      </aside>
+        <a href="#listado" className="enlace-resultados" aria-live="polite">{lista.length} {lista.length === 1 ? 'tramo' : 'tramos'}</a>
+      </div>
 
       <section className="contenido-mapa" id="mapa" aria-labelledby="titulo-mapa">
         <div className="mapa-barra">
@@ -626,6 +584,51 @@ function App() {
         <div className="aviso-mapa"><Icono tipo="ruta" size={17} /><span>Rojo indica una excedencia registrada; naranja hacia aguas abajo representa conectividad potencial, <b>no contaminación confirmada</b>.</span></div>
         <p className="aviso-mapa">Los límites de la DGA muestran hacia dónde drena el terreno. La superficie regada por cada canal aún está por verificar.</p>
       </section>
+      <aside className="panel" id="red-hidrica">
+        <div className="filtros" aria-label="Filtrar por estado">
+          {['todos', 'rojo', 'naranjo'].map(valor => <button key={valor} aria-pressed={filtro === valor} className={filtro === valor ? 'seleccionado' : ''} onClick={() => setFiltro(valor)}>{valor === 'todos' ? 'Todos' : ESTADOS[valor].corto}</button>)}
+        </div>
+
+        <div className="lista-cabecera" id="listado"><h2>Red hídrica</h2><a className="enlace-mapa" href="#mapa">Volver al mapa</a></div>
+        <div className="lista">
+          {lista.map(t => {
+            const estado = ESTADOS[t.estado];
+            return (
+              <button className="tramo" key={t.id} aria-pressed={t.id === id} onClick={() => seleccionarTramo(t.id)}>
+                <span className="indicador" style={{ '--estado': estado.color }} />
+                <div><strong>{t.nombre}</strong><small>{t.tipo === 'canal' ? 'Canal' : t.tipo === 'estero' ? 'Estero' : 'Río'} · {t.comunas[0]}</small></div>
+                <span className="estado" style={{ '--estado': estado.color }}>{estado.corto}</span>
+              </button>
+            );
+          })}
+          {!lista.length && <p className="sin-resultados">No hay tramos para este filtro.</p>}
+        </div>
+
+        <section className="introduccion">
+          <span className="eyebrow">Monitoreo territorial</span>
+          <h1>Seguimiento de la red de agua</h1>
+          <p>Mediciones disponibles y rutas potenciales de propagación desde el evento de origen.</p>
+        </section>
+
+        <form className="consulta-territorial" onSubmit={consultarTerritorio}>
+          <label htmlFor="consulta-comuna">¿Puede estar implicada tu cosecha?</label>
+          <div className="consulta-campo">
+            <input id="consulta-comuna" value={consulta} onChange={e => setConsulta(e.target.value)} placeholder="Ingresa comuna, ej. Tiltil" autoComplete="address-level2" maxLength="80" />
+            <button type="submit" disabled={consultando}>{consultando ? '…' : 'Consultar'}</button>
+          </div>
+          {errorConsulta && <p className="error-consulta">{errorConsulta}</p>}
+        </form>
+        <ResultadoTerritorial resultado={territorio} onTramo={tramo => { seleccionarTramo(tramo); setTerritorio(null); }} />
+
+        <section className="resumen" aria-label="Resumen de la red">
+          <article><span>Tramos monitorizados</span><strong>{datos.tramos.length}</strong></article>
+          <article className="resumen-alerta"><span>Con alerta o riesgo</span><strong>{alertas}</strong></article>
+          <article><span>Mediciones publicadas</span><strong>{datos.tramos.reduce((n, t) => n + t.mediciones.length, 0)}</strong></article>
+        </section>
+
+        <section className="advertencia"><Icono tipo="alerta" size={18} /><p><strong>No es una evaluación sanitaria.</strong> Los trazados son aproximados y la ausencia de datos no implica seguridad.</p></section>
+      </aside>
+
       <Detalle tramo={sel} limites={datos.limites} onCerrar={() => setId(null)} />
     </main>
   );
