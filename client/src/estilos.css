@@ -160,6 +160,9 @@ main {
 .leyenda-mapa i { display: block; width: 22px; flex: none; border-top: 3px solid #db3d3d; }
 .leyenda-mapa .linea-potencial { border-top-color: #e88927; border-top-style: dashed; }
 .leyenda-mapa .linea-estero { border-top-color: #9db9c0; border-top-style: dotted; }
+.leyenda-mapa .limite-subcuenca { border-top-style: dashed; }
+.leyenda-mapa .alto { border-top-color: #547ead; }
+.leyenda-mapa .bajo { border-top-color: #4b8366; }
 .lienzo-mapa { position: relative; flex: 1; min-height: 0; }
 .estado-riego { position: absolute; z-index: 550; top: 10px; left: 60px; display: flex; align-items: center; gap: 7px; max-width: min(340px, calc(100% - 120px)); padding: 7px 10px; color: #466469; background: rgba(248,252,251,.96); border: 1px solid rgba(156,187,181,.5); border-radius: 7px; box-shadow: 0 3px 12px rgba(21,48,51,.12); font-size: 11px; }
 .estado-riego i { width: 6px; height: 6px; flex: none; border-radius: 50%; background: #45aab7; }
@@ -245,6 +248,7 @@ main {
 .perfil-terreno > p { margin: 7px 0 0; color: #7b8d90; font-size: 8px; line-height: 1.4; }
 .aviso-mapa { display: flex; align-items: center; gap: 8px; padding: 9px 16px; color: #526d70; background: #fcfefd; border-top: 1px solid var(--borde); font-size: 11px; line-height: 1.4; }
 .aviso-mapa svg { flex: none; }
+p.aviso-mapa { margin: 0; }
 
 .pantalla-estado { display: flex; height: 100%; flex-direction: column; align-items: center; justify-content: center; color: #536c70; }
 .pantalla-estado h1 { margin-bottom: 4px; font: 800 24px 'Manrope', sans-serif; }
