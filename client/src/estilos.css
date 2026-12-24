@@ -71,7 +71,6 @@ main {
 .introduccion h1 { margin: 9px 0 8px; font: 800 24px/1.14 'Manrope', sans-serif; letter-spacing: -.7px; }
 .introduccion p { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.55; }
 
-.consulta-territorial { margin-top: 17px; }
 .consulta-territorial > label { display: block; margin-bottom: 7px; color: #36585c; font: 700 11px 'Manrope', sans-serif; }
 .consulta-campo { display: grid; grid-template-columns: 1fr auto; overflow: hidden; border: 1px solid #a9c2be; border-radius: 9px; background: white; box-shadow: 0 2px 8px rgba(27, 62, 63, .04); }
 .consulta-campo:focus-within { border-color: #287b77; box-shadow: 0 0 0 3px #dff0ed; }
@@ -196,31 +195,25 @@ main {
   height: 100dvh;
   grid-template-rows: 76px auto minmax(0, 1fr);
 }
-.busqueda-mapa {
+.consulta-principal {
   grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px clamp(12px, 4vw, 26px);
+  min-width: 0;
+  padding: 12px clamp(12px, 4vw, 26px);
   background: #fbfdfc;
   border-bottom: 1px solid var(--borde);
 }
-.busqueda-mapa .buscador { flex: 1; min-width: 0; }
+.consulta-principal .consulta-territorial,
+.respuesta-consulta { max-width: 640px; margin: 0; }
+.consulta-principal label { font-size: 14px; }
+.consulta-principal .consulta-campo input { font-size: 16px; }
+.respuesta-consulta { max-height: 30vh; overflow: auto; margin-top: 8px; }
+.respuesta-consulta .resultado-territorial { margin-top: 0; }
 .buscador svg { flex: none; }
 .buscador input { min-width: 0; }
-.enlace-resultados {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--verde);
-  font-size: 13px;
-  font-weight: 700;
-  white-space: nowrap;
-}
+.contador-tramos { color: var(--muted); font-size: 12px; white-space: nowrap; }
 .visor .panel { grid-column: 1; grid-row: 3; }
 .visor .contenido-mapa { grid-column: 2; grid-row: 3; }
 .visor .detalle { grid-column: 3; grid-row: 3; }
-.panel .filtros { margin-top: 0; }
 .panel .introduccion { margin-top: 20px; }
 .visor.con-detalle { grid-template-columns: clamp(290px, 25vw, 370px) minmax(0, 1fr) clamp(255px, 24vw, 350px); }
 .panel > :not(.lista) { flex-shrink: 0; }
@@ -350,3 +343,15 @@ p.aviso-mapa { margin: 0; }
   .estado-riego i, .contenedor-flecha-flujo span::before { animation: none; }
   .tramo { transition: none; }
 }
+
+.busqueda-controles { display: flex; align-items: center; gap: 8px; }
+.busqueda-controles .buscador { flex: 1; min-width: 0; }
+.coincidencias { margin-top: 8px; padding: 4px 10px 8px; background: white; border: 1px solid var(--borde); border-radius: 9px; }
+.coincidencias-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: #526d70; font-size: 13px; }
+.coincidencias-cabecera button { flex: none; min-height: 44px; padding: 0 5px; border: 0; background: transparent; color: var(--verde); font-weight: 700; cursor: pointer; }
+.coincidencias-lista { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 4px; max-height: min(200px, 25vh); overflow: auto; }
+.coincidencias-lista .tramo { margin: 0; border-color: var(--borde); }
+.filtros { flex-wrap: wrap; }
+.filtros button { flex-basis: 42%; }
+.estado { max-width: 105px; text-align: center; color: color-mix(in srgb, var(--estado) 56%, #183a3e); }
+.medicion-valores small { text-transform: none; }
