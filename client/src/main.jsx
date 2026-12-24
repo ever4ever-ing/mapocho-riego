@@ -1,4 +1,4 @@
-import { FormularioOrigen } from './origen-hortalizas.jsx';
+import { CultivosVerificados, FormularioOrigen } from './origen-hortalizas.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { divIcon } from 'leaflet';
@@ -669,7 +669,9 @@ function PaginaVisor({ pagina, children }) {
 
 const ruta = window.location.pathname.replace(/\/$/, '');
 const paginas = { '/aporte': <PaginaAporte />, '/noticias': <PaginaVisor pagina="noticias"><NoticiasMapocho /></PaginaVisor>,
-  '/origen-hortalizas': <PaginaVisor pagina="origen"><FormularioOrigen /></PaginaVisor> };
+  '/origen-hortalizas': <PaginaVisor pagina="origen"><FormularioOrigen /></PaginaVisor>,
+  '/cultivos-verificados': <PaginaVisor pagina="origen"><CultivosVerificados /></PaginaVisor> };
 if (ruta === '/noticias') document.title = 'Noticias de la causa Mapocho | Mapocho Riego';
 if (ruta === '/origen-hortalizas') document.title = 'Origen de las hortalizas | Mapocho Riego';
+if (ruta === '/cultivos-verificados') document.title = 'Empresas y cultivos verificados | Mapocho Riego';
 createRoot(document.getElementById('root')).render(paginas[ruta] ?? <App />);

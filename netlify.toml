@@ -44,3 +44,13 @@
   from = "/origen-hortalizas/"
   to = "/index.html"
   status = 200
+
+[[redirects]]
+  from = "/cultivos-verificados"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/cultivos-verificados/"
+  to = "/index.html"
+  status = 200

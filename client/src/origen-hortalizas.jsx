@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { regionesChile } from '../../compartido/territorio-chile.js';
 
 export function FormularioOrigen() {
@@ -42,6 +42,7 @@ export function FormularioOrigen() {
         <h1 id="origen-titulo">Origen de las hortalizas</h1>
         <p>Si vendes hortalizas, inscríbete y declara dónde se cultivaron para solicitar la certificación de su origen.</p>
         <p>La declaración queda pendiente de revisión. El folio es un comprobante de recepción.</p>
+        <a className="enlace-aporte" href="/cultivos-verificados">Ver empresas y cultivos verificados</a>
       </div>
       {folio ? (
         <div className="origen-formulario" role="status" tabIndex={-1} ref={nodo => nodo?.focus()}>
@@ -91,6 +92,55 @@ export function FormularioOrigen() {
           <button type="submit" disabled={enviando}>{enviando ? 'Enviando…' : 'Enviar solicitud'}</button>
         </form>
       )}
+    </section>
+  );
+}
+
+export function CultivosVerificados() {
+  const [registros, setRegistros] = useState(null);
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    const controlador = new AbortController();
+
+    async function cargar() {
+      try {
+        const respuesta = await fetch('/origenes-verificados', { signal: controlador.signal });
+        if (!respuesta.ok) throw new Error('No se pudo cargar el listado.');
+        const listado = await respuesta.json();
+        setRegistros(listado);
+      } catch {
+        if (!controlador.signal.aborted) setError(true);
+      }
+    }
+
+    cargar();
+    return () => controlador.abort();
+  }, []);
+
+  return (
+    <section className="origen-contenido" aria-labelledby="verificados-titulo">
+      <div className="origen-intro">
+        <h1 id="verificados-titulo">Empresas y cultivos verificados</h1>
+        <p>Consulta las hortalizas cuyo origen fue verificado y dónde se cultivaron.</p>
+        <a className="boton-volver" href="/origen-hortalizas">Volver al formulario de origen</a>
+      </div>
+      <div className="origen-formulario">
+        {error && <p role="alert">No se pudo cargar el listado. Recarga la página para intentarlo de nuevo.</p>}
+        {!error && registros === null && <p role="status">Cargando listado…</p>}
+        {registros?.length === 0 && <p role="status">Aún no hay empresas ni cultivos verificados.</p>}
+        {registros?.length > 0 && (
+          <ul className="origen-listado">
+            {registros.map(({ vendedor, hortalizas, comuna, region }) => (
+              <li key={JSON.stringify([vendedor, hortalizas, comuna, region])}>
+                <h2>{vendedor}</h2>
+                <p>{hortalizas}</p>
+                <p className="origen-listado-ubicacion">{comuna} · {region}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </section>
   );
 }
