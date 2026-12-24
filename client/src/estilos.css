@@ -48,6 +48,7 @@ main {
 .estado-sistema i { width: 7px; height: 7px; border-radius: 50%; background: #2c977b; box-shadow: 0 0 0 4px #e1f2ed; }
 .cabecera-acciones { display: flex; align-items: center; gap: 14px; }
 .enlace-aporte, .boton-volver { display: inline-block; padding: 10px 15px; color: white; background: var(--verde); border-radius: 9px; font-size: 12px; font-weight: 700; text-decoration: none; }
+.visor .cabecera-acciones .enlace-aporte { margin-inline-end: 8px; }
 .enlace-aporte:hover, .boton-volver:hover { background: #094a4b; }
 .enlace-volver { color: var(--verde); font-size: 12px; font-weight: 700; text-decoration: none; }
 .enlace-volver:hover { text-decoration: underline; }
@@ -371,7 +372,7 @@ p.aviso-mapa { margin: 0; }
 @media (max-width: 520px) {
   .visor .cabecera {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 76px;
+    grid-template-columns: minmax(0, 1fr) 84px;
     grid-template-rows: 44px auto;
     align-content: start;
     align-items: start;
@@ -382,7 +383,7 @@ p.aviso-mapa { margin: 0; }
   .visor .cabecera-acciones .enlace-aporte {
     grid-column: 2;
     grid-row: 1;
-    width: 100%;
+    width: calc(100% - 8px);
     padding: 0 10px;
     line-height: 1.2;
   }
