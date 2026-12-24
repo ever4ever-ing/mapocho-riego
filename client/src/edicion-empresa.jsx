@@ -54,9 +54,14 @@ export function AccesoEmpresas({ autorizado, cambiarAcceso }) {
         else if (modo === 'recovery') await updateUser({ password: clave });
         else await login(correo, clave);
 
-        if (await comprobarAcceso() !== 200) {
+        const estado = await comprobarAcceso();
+        if (estado === 403) {
           await logout();
-          setError('La cuenta debe estar confirmada y autorizada para editar.');
+          setError('Esta cuenta no tiene permiso para editar.');
+        } else if (estado === 401) {
+          setError('El servidor no reconoció la sesión. Vuelve a iniciar sesión.');
+        } else if (estado !== 200) {
+          setError('No se pudo comprobar el acceso de administrador. Inténtalo de nuevo.');
         }
         setModo('login');
       }
