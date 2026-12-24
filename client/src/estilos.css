@@ -305,6 +305,16 @@ p.aviso-mapa { margin: 0; }
 
 .noticias-mapocho { max-width: 860px; margin: auto; padding: clamp(20px, 4vw, 44px) 16px; }
 .noticias-mapocho h1 { margin: 0; font: 800 clamp(1.625rem, 4vw, 2.375rem)/1.1 'Manrope', sans-serif; }
+.noticias-banner {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 7;
+  object-fit: cover;
+  object-position: center 40%;
+  margin: 16px 0;
+  border-radius: 16px;
+}
 .noticias-mapocho p { margin: 8px 0 12px; color: #456267; font-size: .9375rem; line-height: 1.55; }
 .lista-noticias { display: grid; gap: 12px; margin: 18px 0 0; padding: 0; list-style: none; }
 .lista-noticias article {
@@ -398,6 +408,16 @@ p.aviso-mapa { margin: 0; }
   font-weight: 700;
 }
 
+.aviso-ingreso img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 45vh;
+  object-fit: cover;
+  margin-bottom: 14px;
+  border-radius: 10px;
+}
+
 .aviso-ingreso form { text-align: right; }
 
 .aviso-ingreso button {
@@ -445,6 +465,38 @@ p.aviso-mapa { margin: 0; }
 .origen-intro { border-top: 4px solid var(--verde); padding-top: 18px; }
 .origen-intro h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.25rem); line-height: 1.05; }
 .origen-intro p { color: #466166; line-height: 1.6; }
+.origen-solicitud .origen-intro {
+  padding: clamp(16px, 3vw, 28px);
+  border-radius: 18px;
+  background: #edf6f0;
+}
+.origen-solicitud .enlace-aporte {
+  padding: 12px 15px;
+  font-size: .875rem;
+}
+.origen-imagen {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 474 / 324;
+  object-fit: cover;
+  margin-top: 20px;
+  border-radius: 12px;
+}
+.origen-solicitud .origen-formulario {
+  box-shadow: 0 8px 24px rgb(13 71 60 / 8%);
+}
+.origen-solicitud fieldset + fieldset {
+  margin-top: 6px;
+  padding-top: 4px;
+}
+.origen-solicitud button[type="submit"] { min-height: 44px; }
+
+@media (max-width: 760px) {
+  .origen-solicitud { grid-template-columns: minmax(0, 1fr); }
+  .origen-imagen { aspect-ratio: 2 / 1; }
+  .origen-solicitud button[type="submit"] { width: 100%; }
+}
 .origen-formulario {
   display: grid;
   gap: 22px;

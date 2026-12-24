@@ -1,3 +1,4 @@
+import frutasHortalizasIngreso from './frutas-hortalizas-ingreso.webp';
 import { CultivosVerificados, FormularioOrigen } from './origen-hortalizas.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -487,6 +488,12 @@ function AvisoDeIngreso() {
   return (
     <dialog ref={aviso} className="aviso-ingreso" aria-labelledby="mensaje-ingreso">
       <p id="mensaje-ingreso">Revisa el origen en el envase de tus verduras y consulta acá si son seguras.</p>
+      <img
+        src={frutasHortalizasIngreso}
+        alt="Frutas y hortalizas frescas, entre ellas tomates, pimientos y paltas"
+        width={960}
+        height={640}
+      />
       <form method="dialog">
         <button>Cerrar</button>
       </form>
