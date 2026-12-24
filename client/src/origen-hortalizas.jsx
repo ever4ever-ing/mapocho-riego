@@ -99,7 +99,12 @@ export function FormularioOrigen() {
   );
 }
 
+function normalizarBusqueda(texto) {
+  return texto.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+}
+
 export function CultivosVerificados({ administracion = false }) {
+  const [busqueda, setBusqueda] = useState('');
   const [registros, setRegistros] = useState(null);
   const [error, setError] = useState(false);
   const [autorizado, setAutorizado] = useState(false);
@@ -142,6 +147,14 @@ export function CultivosVerificados({ administracion = false }) {
     return () => controlador.abort();
   }, [administracion, autorizado]);
 
+  const terminos = normalizarBusqueda(busqueda).trim().split(/\s+/).filter(Boolean);
+  const resultados = !administracion && terminos.length > 0
+    ? registros?.filter(({ vendedor, hortalizas, predio, comuna, region }) => {
+        const texto = normalizarBusqueda([vendedor, hortalizas, predio, comuna, region].join(' '));
+        return terminos.every(termino => texto.includes(termino));
+      })
+    : registros;
+
   return (
     <section className="origen-contenido origen-directorio" aria-labelledby="verificados-titulo">
       <div className="origen-intro">
@@ -159,9 +172,22 @@ export function CultivosVerificados({ administracion = false }) {
         {error && <p role="alert">No se pudo cargar el listado. Recarga la página para intentarlo de nuevo.</p>}
         {!error && registros === null && <p role="status">Cargando listado…</p>}
         {registros?.length === 0 && <p role="status">Aún no hay empresas ni cultivos verificados.</p>}
-        {registros?.length > 0 && (
+        {!administracion && registros?.length > 0 && (
+          <div className="origen-busqueda">
+            <label>
+              Buscar por empresa, hortaliza o lugar de cultivo
+              <input type="search" value={busqueda} onChange={evento => setBusqueda(evento.target.value)} />
+            </label>
+            <p role="status">
+              {resultados.length === 0
+                ? 'No se encontraron coincidencias.'
+                : resultados.length === 1 ? '1 resultado' : `${resultados.length} resultados`}
+            </p>
+          </div>
+        )}
+        {resultados?.length > 0 && (
           <ul className="origen-listado">
-            {registros.map((registro) => (
+            {resultados.map((registro) => (
               <li key={registro.id ?? JSON.stringify([registro.vendedor, registro.hortalizas, registro.comuna, registro.region])}>
                 <div className="origen-resumen">
                   <div>
