@@ -167,14 +167,14 @@ main {
 .consulta-principal {
   grid-column: 1 / -1;
   min-width: 0;
-  padding: 12px clamp(12px, 4vw, 26px);
+  padding: 6px clamp(12px, 4vw, 26px);
   background: #fbfdfc;
   border-bottom: 1px solid var(--borde);
 }
 .consulta-principal .consulta-territorial,
 .respuesta-consulta { max-width: 640px; margin: 0; }
-.consulta-principal label { font-size: 14px; }
-.consulta-principal .consulta-campo input { font-size: 16px; }
+.consulta-principal label { margin-bottom: 4px; font-size: 14px; }
+.consulta-principal .consulta-campo input { height: 36px; font-size: 16px; }
 .respuesta-consulta { margin-top: 8px; }
 .respuesta-consulta .resultado-territorial { margin-top: 0; }
 :focus-visible { outline: 2px solid #177774; outline-offset: 2px; }
@@ -336,7 +336,6 @@ p.aviso-mapa { margin: 0; }
     display: flex;
     align-items: flex-start;
     gap: 16px;
-    padding-block: 8px;
   }
   .consulta-principal .consulta-territorial {
     flex: 1 1 440px;
@@ -364,21 +363,17 @@ p.aviso-mapa { margin: 0; }
     justify-content: space-between;
     align-items: center;
     gap: 16px;
-    padding: 14px 25px;
+    padding-inline: 25px;
   }
   .consulta-principal .consulta-territorial {
     flex: 0 1 268px;
     min-width: 0;
   }
-  .consulta-principal label { margin-bottom: 6px; }
   .consulta-principal .consulta-campo {
     width: 100%;
     max-width: 100%;
-    min-height: 44px;
     grid-template-columns: minmax(0, 1fr) 84px;
   }
-  .consulta-principal .consulta-campo input,
-  .consulta-principal .consulta-campo button { height: 44px; }
   .consulta-principal .respuesta-consulta {
     flex: 0 1 413px;
     min-width: 0;
