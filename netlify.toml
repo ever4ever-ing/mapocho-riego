@@ -34,3 +34,13 @@
   from = "/noticias/"
   to = "/index.html"
   status = 200
+
+[[redirects]]
+  from = "/origen-hortalizas"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/origen-hortalizas/"
+  to = "/index.html"
+  status = 200

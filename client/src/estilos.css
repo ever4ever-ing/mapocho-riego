@@ -432,3 +432,52 @@ p.aviso-mapa { margin: 0; }
 }
 .cruce-subterraneo p { margin: 4px 0; }
 .cruce-subterraneo a { color: var(--verde); }
+
+.origen-contenido {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr);
+  align-items: start;
+  gap: clamp(24px, 5vw, 64px);
+  max-width: 1060px;
+  margin-inline: auto;
+  padding: clamp(24px, 6vw, 76px) 20px;
+}
+.origen-intro { border-top: 4px solid var(--verde); padding-top: 18px; }
+.origen-intro h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.25rem); line-height: 1.05; }
+.origen-intro p { color: #466166; line-height: 1.6; }
+.origen-formulario {
+  display: grid;
+  gap: 22px;
+  padding: clamp(18px, 4vw, 32px);
+  border: 1px solid var(--borde);
+  border-radius: 16px;
+  background: #fcfefd;
+}
+.origen-formulario h2, .origen-formulario p { margin: 0; }
+.origen-formulario fieldset { display: grid; gap: 14px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.origen-formulario legend { padding: 0; margin-bottom: 12px; font-weight: 700; font-size: 1.125rem; color: var(--verde); }
+.origen-formulario label { display: grid; gap: 6px; font-size: .9rem; font-weight: 600; }
+.origen-formulario input:not([type="checkbox"]), .origen-formulario textarea, .origen-formulario select {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid #a9c2be;
+  border-radius: 8px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  padding: 9px 11px;
+}
+.origen-formulario textarea { resize: vertical; }
+.origen-ubicacion { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.origen-formulario .origen-declaracion { grid-template-columns: auto 1fr; align-items: start; gap: 9px; }
+.origen-declaracion input { accent-color: var(--verde); }
+.origen-formulario button { justify-self: start; padding: 11px 18px; background: var(--verde); color: white; border: 0; border-radius: 9px; font-weight: 700; cursor: pointer; }
+.origen-formulario button:disabled { opacity: .7; cursor: wait; }
+.origen-error { color: #a42836; }
+.origen-folio { overflow-wrap: anywhere; }
+
+@media (max-width: 680px) {
+  .origen-contenido, .origen-ubicacion { grid-template-columns: 1fr; }
+  .pagina-noticias .cabecera { flex-wrap: wrap; padding-block: 8px; }
+  .pestanas-visor { flex-wrap: wrap; }
+}

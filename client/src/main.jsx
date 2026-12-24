@@ -1,3 +1,4 @@
+import { FormularioOrigen } from './origen-hortalizas.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { divIcon } from 'leaflet';
@@ -654,19 +655,21 @@ function App() {
   );
 }
 
-function PaginaNoticias() {
+function PaginaVisor({ pagina, children }) {
   return (
     <main className="pagina-aporte pagina-noticias">
       <header className="cabecera">
         <a className="marca" href="/"><span><Icono tipo="agua" size={25} /></span><div><b>Mapocho Riego</b><small>Cuenca del Mapocho · Prototipo</small></div></a>
-        <NavegacionVisor pagina="noticias" />
+        <NavegacionVisor pagina={pagina} />
       </header>
-      <NoticiasMapocho />
+      {children}
     </main>
   );
 }
 
 const ruta = window.location.pathname.replace(/\/$/, '');
-const paginas = { '/aporte': <PaginaAporte />, '/noticias': <PaginaNoticias /> };
+const paginas = { '/aporte': <PaginaAporte />, '/noticias': <PaginaVisor pagina="noticias"><NoticiasMapocho /></PaginaVisor>,
+  '/origen-hortalizas': <PaginaVisor pagina="origen"><FormularioOrigen /></PaginaVisor> };
 if (ruta === '/noticias') document.title = 'Noticias de la causa Mapocho | Mapocho Riego';
+if (ruta === '/origen-hortalizas') document.title = 'Origen de las hortalizas | Mapocho Riego';
 createRoot(document.getElementById('root')).render(paginas[ruta] ?? <App />);

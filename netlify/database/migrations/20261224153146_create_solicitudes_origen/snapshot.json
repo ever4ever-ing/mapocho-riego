@@ -1,0 +1,144 @@
+{
+  "version": "8",
+  "dialect": "postgres",
+  "id": "dfa2121d-df3c-4877-9083-c930c82d9df5",
+  "prevIds": [
+    "00000000-0000-0000-0000-000000000000"
+  ],
+  "ddl": [
+    {
+      "isRlsEnabled": false,
+      "name": "solicitudes_origen",
+      "entityType": "tables",
+      "schema": "public"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "name": "folio",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "solicitudes_origen"
+    },
+    {
+      "type": "varchar(150)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "vendedor",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "solicitudes_origen"
+    },
+    {
+      "type": "varchar(254)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "correo",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "solicitudes_origen"
+    },
+    {
+      "type": "varchar(500)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "hortalizas",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "solicitudes_origen"
+    },
+    {
+      "type": "varchar(150)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "predio",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "solicitudes_origen"
+    },
+    {
+      "type": "varchar(100)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "comuna",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "solicitudes_origen"
+    },
+    {
+      "type": "varchar(100)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "region",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "solicitudes_origen"
+    },
+    {
+      "type": "varchar(30)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "'pendiente'",
+      "generated": null,
+      "identity": null,
+      "name": "estado",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "solicitudes_origen"
+    },
+    {
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "name": "recibida_en",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "solicitudes_origen"
+    },
+    {
+      "columns": [
+        "folio"
+      ],
+      "nameExplicit": false,
+      "name": "solicitudes_origen_pkey",
+      "schema": "public",
+      "table": "solicitudes_origen",
+      "entityType": "pks"
+    }
+  ],
+  "renames": []
+}
