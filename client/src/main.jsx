@@ -560,9 +560,9 @@ function App() {
       <header className="cabecera">
         <a className="marca" href="/"><span><Icono tipo="agua" size={25} /></span><div><b>Mapocho Riego</b><small>Cuenca del Mapocho · Segumiento</small></div></a>
         <div className="cabecera-acciones">
-          <a className="enlace-aporte" href="/aporte">Hacer un aporte</a>
           <NavegacionVisor pagina="mapa" />
           <div className="estado-sistema"><i />Actualizado {fecha(datos.ultimaMedicion)}</div>
+          <a className="enlace-aporte" href="/aporte">Hacer un aporte</a>
         </div>
       </header>
 
