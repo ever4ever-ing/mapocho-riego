@@ -525,46 +525,11 @@ function App() {
         <MapContainer center={[-33.50, -70.95]} zoom={10} className="mapa" zoomControl={true}>
           <ScaleControl position="bottomleft" imperial={false} maxWidth={120} />
           <SeguimientoZoom onCambio={setZoomMapa} />
+          <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" maxZoom={19} className="capa-mapa-limpio" attribution="© contribuidores de OpenStreetMap" />
           <LayersControl position="topright">
-            <LayersControl.BaseLayer checked name="Satélite · estilo Earth">
-              <TileLayer
-                url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
-                maxZoom={19}
-                className="capa-satelite"
-                attribution="Imágenes © Esri, Maxar, Earthstar Geographics"
-              />
-            </LayersControl.BaseLayer>
-            <LayersControl.Overlay checked name="Límites y nombres">
-              <TileLayer
-                url="https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}"
-                maxZoom={19}
-                className="capa-referencia-satelite"
-                attribution="Referencias © Esri"
-                pane="overlayPane"
-              />
-            </LayersControl.Overlay>
             <LayersControl.Overlay name="Canales y agricultura regional OSM">
               <CapaRiegoOSM onEstado={setEstadoRiego} />
             </LayersControl.Overlay>
-            <LayersControl.Overlay name="Sombreado de relieve">
-              <TileLayer
-                url="https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}"
-                maxZoom={16}
-                opacity={0.45}
-                className="capa-hillshade"
-                attribution="Sombreado de relieve © Esri"
-                pane="overlayPane"
-              />
-            </LayersControl.Overlay>
-            <LayersControl.BaseLayer name="Mapa limpio">
-              <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" maxZoom={19} className="capa-mapa-limpio" attribution="© contribuidores de OpenStreetMap" />
-            </LayersControl.BaseLayer>
-            <LayersControl.BaseLayer name="Relieve topográfico">
-              <TileLayer url="https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png" maxZoom={17} className="capa-mapa-relieve" attribution="Mapa: © OpenStreetMap, SRTM · Estilo: © OpenTopoMap (CC-BY-SA)" />
-            </LayersControl.BaseLayer>
-            <LayersControl.BaseLayer name="Mapa estándar">
-              <TileLayer url="https://tile.openstreetmap.de/{z}/{x}/{y}.png" maxZoom={18} className="capa-mapa-estandar" attribution="© contribuidores de OpenStreetMap" />
-            </LayersControl.BaseLayer>
           </LayersControl>
           {datos.tramos.map(t => (
             <Polyline key={`halo-${t.id}`} positions={t.linea} smoothFactor={0.02} interactive={false} pathOptions={{ color: '#071a1d', weight: t.tipo === 'río' ? 15 : 13, opacity: .82 }} />

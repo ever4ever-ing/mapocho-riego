@@ -49,11 +49,11 @@ La página `/aporte` muestra los datos para realizar un aporte voluntario por tr
 La API de datos está en `/api/mapa` y el diagnóstico de servicio en `/api/salud`.
 La consulta territorial está en `/api/consulta-territorial?q=NombreComuna`; devuelve una evaluación orientativa de posible implicación, nunca una certificación sanitaria.
 
-Las líneas discontinuas representan una ruta de propagación modelada, no una detección de contaminantes. Los ejes del Mapocho y el Maipo se derivan de las relaciones 7548664 y 7548612 de OpenStreetMap; el resto de trazados y conexiones siguen siendo aproximados y deben reemplazarse por capas oficiales. La vista predeterminada usa imágenes satelitales Esri, con una superposición opcional de límites y nombres, sin requerir API key. Mapa limpio, relieve y mapa estándar quedan como alternativas. La ausencia de una medición no implica que el agua sea segura.
+Las líneas discontinuas representan una ruta de propagación modelada, no una detección de contaminantes. Los ejes del Mapocho y el Maipo se derivan de las relaciones 7548664 y 7548612 de OpenStreetMap; el resto de trazados y conexiones siguen siendo aproximados y deben reemplazarse por capas oficiales. El fondo utiliza el mapa limpio de OpenStreetMap, sin requerir API key. La ausencia de una medición no implica que el agua sea segura.
 
 Las geometrías OSM conservan más de 4.000 nodos, con una tolerancia de simplificación aproximada de 0,5 m. Leaflet aplica un suavizado cartográfico mínimo. La escala, etiquetas y puntos de medición aparecen al acercar el mapa.
 
-Los perfiles longitudinales muestran cotas aproximadas obtenidas de Open-Meteo a partir de un modelo digital de terreno, no niveles reales del agua. La capa opcional de sombreado usa Esri World Hillshade. El caudal se mantiene como dato faltante hasta incorporar aforos o estaciones con fuente y fecha verificables.
+Los perfiles longitudinales muestran cotas aproximadas obtenidas de Open-Meteo a partir de un modelo digital de terreno, no niveles reales del agua. El caudal se mantiene como dato faltante hasta incorporar aforos o estaciones con fuente y fecha verificables.
 
 La capa incluye Estero Yerba Loca, Estero Covarrubias, Quebrada El Manzano y Estero Lampa como esteros de contexto obtenidos de OpenStreetMap. Se muestran en gris discontinuo, sin flechas de flujo inferidas, y no se consideran conectados al evento mientras no exista una relación hidrológica verificable. Sus cotas y caudales quedan sin dato hasta contar con una fuente específica.
 
