@@ -2,13 +2,14 @@ import { CultivosVerificados, FormularioOrigen } from './origen-hortalizas.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { latLngBounds } from 'leaflet';
-import { CircleMarker, GeoJSON, LayerGroup, LayersControl, MapContainer, Pane, Popup, ScaleControl, TileLayer, Tooltip, useMap } from 'react-leaflet';
+import { CircleMarker, GeoJSON, LayerGroup, LayersControl, MapContainer, Pane, Polyline, Popup, ScaleControl, TileLayer, Tooltip, useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import './estilos.css';
 import { NavegacionVisor, NoticiasMapocho } from './noticias.jsx';
 import rioMapochoGeoJSON from './rio-mapocho.geojson?raw';
 import subcuencasMapocho from './subcuencas-mapocho.json';
 import cuencaMaipoGeoJSON from './cuenca-maipo.geojson?raw';
+import { GEOMETRIA_OSM } from '../../server/geometria-osm.js';
 import bocatomasMapocho from './bocatomas-mapocho.json';
 
 // Región Metropolitana y cuencas vecinas, con margen costero en ambas desembocaduras.
@@ -74,8 +75,10 @@ function Enfocar({ tramo, territorio, seleccion }) {
     map.invalidateSize({ pan: false });
     if (territorio?.ubicacion && territorio?.distanciaRiesgo) {
       map.fitBounds([territorio.ubicacion.pos, territorio.distanciaRiesgo.punto], { padding: [80, 80], maxZoom: 11, animate: true });
-    } else if (tramo) {
+    } else if (tramo && seleccion > 0) {
       map.fitBounds(tramo.linea, { padding: [48, 48], maxZoom: 12, animate: true });
+    } else if (seleccion === 0) {
+      map.fitBounds(limitesFlujo, { padding: [20, 20], animate: false });
     }
   }, [tramo, territorio, seleccion, map]);
   return null;
@@ -133,6 +136,19 @@ function agregarDetalleCuenca(entidad, capa) {
   capa.bindTooltip(`Cuenca del río Maipo · Código ${COD_CUEN} · ${formatoLongitud.format(AREAKM2)} km²`);
 }
 
+const FLUJO = {
+  medido: '#af263f',
+  potencial: '#b55a10',
+};
+const flujoAguasAbajo = [
+  ...GEOMETRIA_OSM.mapochoMedio,
+  ...GEOMETRIA_OSM.mapochoBajo.slice(1),
+  ...GEOMETRIA_OSM.confluenciaMaipo.slice(1),
+  ...GEOMETRIA_OSM.maipoBajo.slice(1),
+];
+const limitesFlujo = latLngBounds([...GEOMETRIA_OSM.mapochoAlto, ...flujoAguasAbajo]);
+const estiloFlujo = { weight: 5, smoothFactor: 0.3 };
+
 function CapasMapa() {
   return (
     <LayersControl position="topright">
@@ -167,6 +183,23 @@ function CapasMapa() {
           attribution="Cauce del Mapocho · GeoJSON aportado"
           style={{ color: '#00778b', weight: 4, opacity: 0.85, smoothFactor: 0.3, className: 'cauce-mapocho' }}
         />
+      </LayersControl.Overlay>
+      <LayersControl.Overlay checked name="Flujo del Mapocho al Pacífico">
+        <LayerGroup>
+          <Polyline
+            positions={[...GEOMETRIA_OSM.mapochoAlto, ...flujoAguasAbajo.slice(1)]}
+            pane="flujo-rio"
+            interactive={false}
+            pathOptions={{ ...estiloFlujo, color: '#fff8ed', weight: 9 }}
+            attribution="Trazado del flujo · OpenStreetMap"
+          />
+          <Polyline positions={flujoAguasAbajo} pane="flujo-rio" pathOptions={{ ...estiloFlujo, color: FLUJO.potencial }}>
+            <Tooltip sticky>Conexión potencial aguas abajo · Mapocho → Maipo → Pacífico</Tooltip>
+          </Polyline>
+          <Polyline positions={GEOMETRIA_OSM.mapochoAlto} pane="flujo-rio" pathOptions={{ ...estiloFlujo, color: FLUJO.medido }}>
+            <Tooltip sticky>Mapocho Alto · Tramo asociado al registro de excedencia de manganeso en Lo Barnechea</Tooltip>
+          </Polyline>
+        </LayerGroup>
       </LayersControl.Overlay>
       <LayersControl.Overlay name="Bocatomas del Mapocho">
         <LayerGroup>
@@ -545,6 +578,8 @@ function App() {
               <details className="leyenda-desplegable">
                 <summary>Leyenda</summary>
                 <div className="leyenda-mapa">
+                  <span><i style={{ borderTopColor: FLUJO.medido }} />Tramo asociado a excedencia de manganeso</span>
+                  <span><i style={{ borderTopColor: FLUJO.potencial }} />Conexión potencial aguas abajo</span>
                   <span><i className="limite-subcuenca alto" />Mapocho Alto (DGA)</span>
                   <span><i className="limite-subcuenca bajo" />Mapocho Bajo (DGA)</span>
                   <span><i className="limite-cuenca-maipo" />Cuenca del Maipo</span>
@@ -554,13 +589,14 @@ function App() {
             </div>
           </div>
           <div className="lienzo-mapa">
-          <MapContainer center={[-33.50, -70.95]} zoom={10} minZoom={9} maxBounds={ZONA_MAPA} maxBoundsViscosity={1} className="mapa" zoomControl={true}>
+          <MapContainer center={[-33.50, -71.01]} zoom={9} minZoom={7} zoomSnap={0.25} maxBounds={ZONA_MAPA} maxBoundsViscosity={1} className="mapa" zoomControl={true}>
             <ScaleControl position="bottomleft" imperial={false} maxWidth={120} />
             <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" maxZoom={19} bounds={ZONA_MAPA} noWrap keepBuffer={1} className="capa-mapa-limpio" attribution="© contribuidores de OpenStreetMap" />
             <Pane name="cuenca-maipo" style={{ zIndex: 360 }} />
             <Pane name="bocatomas-mapocho" style={{ zIndex: 410 }} />
             <Pane name="subcuencas" style={{ zIndex: 350 }} />
             <Pane name="cauce-mapocho" style={{ zIndex: 390 }} />
+            <Pane name="flujo-rio" style={{ zIndex: 395 }} />
             <CapasMapa />
             {territorio?.ubicacion && (
               <Punto position={territorio.ubicacion.pos} color="#157d88" titulo={territorio.ubicacion.nombre} detalle={territorio.distanciaRiesgo ? `${numero(territorio.distanciaRiesgo.km)} km al trazado de riesgo más cercano` : 'Zona consultada'} />
@@ -568,7 +604,7 @@ function App() {
             <Enfocar tramo={sel} territorio={territorio} seleccion={seleccion} />
           </MapContainer>
           </div>
-          <p className="aviso-mapa">El trazado azul corresponde al cauce del Mapocho según el GeoJSON aportado. Pasa el cursor sobre el cauce para ver los detalles de cada tramo. Los límites de las subcuencas provienen de la DGA. Activa las bocatomas y el límite de la cuenca del Maipo en el selector de capas. Selecciona una bocatoma para ver su ficha.</p>
+          <p className="aviso-mapa">El flujo sigue el Mapocho y el Maipo hasta el Pacífico. El granate identifica el tramo asociado al registro de manganeso y el ocre indica la conexión potencial aguas abajo. Puedes ocultar el flujo para consultar los tramos del cauce azul del GeoJSON.</p>
         </section>
         <Detalle tramo={sel} limites={datos.limites} onCerrar={() => setId(null)} />
       </div>
