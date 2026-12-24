@@ -383,7 +383,7 @@ function Detalle({ tramo, limites, onCerrar }) {
       {tramo.tipo === 'canal' && <EvidenciaRiego tramo={tramo} />}
       <PerfilLongitudinal tramo={tramo} />
 
-      {tramo.bocatomaCerrada && <p className="nota-cierre">Bocatoma reportada cerrada el {fecha(tramo.bocatomaCerrada)}. Confirmar el estado operativo actual antes de usar esta información.</p>}
+      {tramo.bocatomaCerrada && <p className="nota-cierre">El visor registra un posible cierre de esta bocatoma de riego el {fecha(tramo.bocatomaCerrada)}. Fuente del cierre y estado operativo actual pendientes de confirmar.</p>}
     </section>
   );
 }
