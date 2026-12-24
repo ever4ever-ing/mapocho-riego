@@ -673,5 +673,8 @@ const paginas = { '/aporte': <PaginaAporte />, '/noticias': <PaginaVisor pagina=
   '/cultivos-verificados': <PaginaVisor pagina="origen"><CultivosVerificados /></PaginaVisor> };
 if (ruta === '/noticias') document.title = 'Noticias de la causa Mapocho | Mapocho Riego';
 if (ruta === '/origen-hortalizas') document.title = 'Origen de las hortalizas | Mapocho Riego';
+if (ruta === '' && /(?:^#|&)(?:confirmation_token|recovery_token|invite_token)=/.test(window.location.hash)) {
+  window.location.replace('/cultivos-verificados' + window.location.hash);
+}
 if (ruta === '/cultivos-verificados') document.title = 'Empresas y cultivos verificados | Mapocho Riego';
 createRoot(document.getElementById('root')).render(paginas[ruta] ?? <App />);

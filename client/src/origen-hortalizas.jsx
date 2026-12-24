@@ -1,3 +1,4 @@
+import { AccesoEmpresas, EditarFicha } from './edicion-empresa.jsx';
 import { useEffect, useState } from 'react';
 import { regionesChile } from '../../compartido/territorio-chile.js';
 
@@ -102,6 +103,20 @@ export function FormularioOrigen() {
 export function CultivosVerificados() {
   const [registros, setRegistros] = useState(null);
   const [error, setError] = useState(false);
+  const [autorizado, setAutorizado] = useState(false);
+  const [editando, setEditando] = useState(null);
+  const [guardado, setGuardado] = useState(false);
+
+  function cambiarAcceso(permitido) {
+    setAutorizado(permitido);
+    if (!permitido) setEditando(null);
+  }
+
+  function guardarFicha(ficha) {
+    setRegistros(actuales => actuales.map(registro => registro.id === ficha.id ? ficha : registro));
+    setEditando(null);
+    setGuardado(true);
+  }
 
   useEffect(() => {
     const controlador = new AbortController();
@@ -128,7 +143,9 @@ export function CultivosVerificados() {
         <p>Consulta las hortalizas y los datos de su lugar de cultivo.</p>
         <a className="boton-volver" href="/origen-hortalizas">Volver al formulario de origen</a>
       </div>
+      <AccesoEmpresas autorizado={autorizado} cambiarAcceso={cambiarAcceso} />
       <div className="origen-formulario">
+        {guardado && <p role="status">Ficha guardada.</p>}
         {error && <p role="alert">No se pudo cargar el listado. Recarga la página para intentarlo de nuevo.</p>}
         {!error && registros === null && <p role="status">Cargando listado…</p>}
         {registros?.length === 0 && <p role="status">Aún no hay empresas ni cultivos verificados.</p>}
@@ -137,6 +154,14 @@ export function CultivosVerificados() {
             {registros.map((registro) => (
               <li key={registro.id ?? JSON.stringify([registro.vendedor, registro.hortalizas, registro.comuna, registro.region])}>
                 <h2>{registro.vendedor}</h2>
+                {autorizado && registro.id && (
+                  editando === registro.id
+                    ? <EditarFicha registro={registro} guardar={guardarFicha} cancelar={() => setEditando(null)} />
+                    : <button type="button" onClick={() => {
+                      setGuardado(false);
+                      setEditando(registro.id);
+                    }}>Editar ficha</button>
+                )}
                 <p>{registro.hortalizas}</p>
                 <p className="origen-listado-ubicacion">
                   {[registro.comuna, registro.region].filter(Boolean).join(' · ')}
