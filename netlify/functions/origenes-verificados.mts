@@ -1,4 +1,4 @@
-import { asc, eq } from 'drizzle-orm';
+import { asc, eq, sql } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/netlify-db';
 import { empresasHorticolas, solicitudesOrigen } from '../../db/schema.ts';
 
@@ -12,9 +12,19 @@ export default async function listarOrigenes(request: Request) {
   const headers = { 'Cache-Control': 'no-store' };
   try {
     const { vendedor, hortalizas, comuna, region, estado } = solicitudesOrigen;
+    const empresa = empresasHorticolas;
     const db = drizzle();
     const [empresas, registros] = await Promise.all([
-      db.select().from(empresasHorticolas).orderBy(asc(empresasHorticolas.vendedor)),
+      db.select({
+        id: empresa.id,
+        vendedor: empresa.vendedor,
+        hortalizas: empresa.hortalizas,
+        predio: sql<string | null>`coalesce(${empresa.predio}, ${empresa.sector})`,
+        comuna: empresa.comuna,
+        region: sql<string | null>`coalesce(${empresa.region}, ${empresa.regionesDeclaradas})`,
+        correo: empresa.correo,
+        instagram: empresa.instagram,
+      }).from(empresa).orderBy(asc(empresa.vendedor)),
       db.selectDistinct({ vendedor, hortalizas, comuna, region })
         .from(solicitudesOrigen)
         .where(eq(estado, 'verificado'))
