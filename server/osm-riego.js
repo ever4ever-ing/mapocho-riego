@@ -56,13 +56,13 @@ export function normalizarRiegoOSM(datos) {
   return { canales, regadios, fuente: 'OpenStreetMap', advertencia: 'Cobertura comunitaria; no certifica riego ni conectividad con la red afectada.' };
 }
 
-export async function consultarRiegoOSM(vista) {
+export async function consultarRiegoOSM(vista, tiempoPorEndpoint = 50000) {
   const bbox = [vista.sur, vista.oeste, vista.norte, vista.este].join(',');
   const clave = [bbox, vista.zoom].join('|');
   const guardado = cache.get(clave);
   if (guardado && Date.now() - guardado.fecha < CACHE_MS) return guardado.datos;
 
-  const consulta = `[out:json][timeout:45];
+  const consulta = `[out:json][timeout:${Math.min(45, Math.floor((tiempoPorEndpoint - 1000) / 1000))}];
     (
       way["waterway"~"^(canal|ditch)$"](${bbox});
       relation["waterway"~"^(canal|ditch)$"](${bbox});
@@ -78,7 +78,7 @@ export async function consultarRiegoOSM(vista) {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'VigiaHidrico/1.0' },
         body: new URLSearchParams({ data: consulta }),
-        signal: AbortSignal.timeout(50000),
+        signal: AbortSignal.timeout(tiempoPorEndpoint),
       });
       if (!respuesta.ok) throw new Error(`Overpass respondió ${respuesta.status}`);
       const datos = normalizarRiegoOSM(await respuesta.json());

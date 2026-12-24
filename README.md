@@ -7,6 +7,17 @@ Prototipo de visualización de mediciones y conectividad hídrica entre el event
    npm.cmd test
    npm.cmd run build && npm.cmd start   # producción en :3001
 
+## Netlify
+
+El proyecto incluye `netlify.toml` para publicar el mapa y ejecutar la API Express como función de Netlify. No es necesario conectar GitHub para un despliegue manual:
+
+    npx.cmd netlify-cli login
+    npx.cmd netlify-cli deploy --build --prod
+
+Sigue las indicaciones para crear o vincular el sitio. El comando `--prod` publica directamente en producción. Para obtener despliegues automáticos, conecta el repositorio en Netlify con una cuenta que tenga acceso.
+
+La consulta de canales OSM tiene un máximo de 16 segundos por servidor Overpass (hasta tres intentos) para mantenerse dentro del límite de 60 segundos de Netlify. Una consulta lenta puede fallar; la caché de la función es temporal y no se comparte entre instancias.
+
 ## Railway
 
 El repositorio incluye `railway.json`: compila `client/dist`, inicia Express con `npm start` y usa `/api/salud` como healthcheck. Railway aporta `PORT` automáticamente; no es necesario configurar una clave de API para los mapas.
