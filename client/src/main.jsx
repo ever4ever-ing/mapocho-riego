@@ -213,6 +213,26 @@ function CapaRiegoOSM({ onEstado }) {
   </>;
 }
 
+function DispersionMarina({ destino }) {
+  const [latitud, longitud] = destino.pos;
+  const contorno = [
+    [0, 0], [.0018, -.005], [.0045, -.013], [.003, -.021],
+    [-.001, -.024], [-.006, -.019], [-.0065, -.012], [-.0028, -.005],
+  ];
+
+  return (
+    <LayerGroup>
+      {[1, .72, .43].map((escala, indice) => (
+        <Polygon key={escala} interactive={false}
+          positions={contorno.map(([norte, este]) => [latitud + norte * escala, longitud + este * escala])}
+          pathOptions={{
+            stroke: false, fillColor: '#e88927', fillOpacity: [.14, .19, .26][indice],
+          }} />
+      ))}
+    </LayerGroup>
+  );
+}
+
 function FlechasFlujo({ tramo, zoom, seleccionado }) {
   if (tramo.contexto || tramo.tipo !== 'río' || tramo.evidenciaGeometria !== 'OSM' || tramo.linea.length < 2) return null;
   const cantidad = seleccionado ? (zoom >= 12 ? 9 : 6) : (zoom >= 11 ? 3 : 2);
@@ -613,15 +633,19 @@ function App() {
             <Pane name="subcuencas" style={{ zIndex: 350 }} />
             <CapasMapa onEstado={setEstadoRiego} />
             {datos.tramos.map(t => (
-              <Polyline key={`halo-${t.id}`} positions={t.linea} smoothFactor={1} interactive={false} pathOptions={{ color: '#071a1d', weight: t.tipo === 'río' ? 15 : 13, opacity: .82 }} />
+              <Polyline key={`halo-${t.id}`} positions={t.linea} smoothFactor={1} interactive={false} pathOptions={{ color: '#071a1d', weight: t.id === id ? 7 : 5, opacity: .65 }} />
             ))}
             {datos.tramos.map(t => (
               <Polyline key={t.id} positions={t.linea} smoothFactor={1} eventHandlers={{ click: () => enfocarTramo(t.id) }}
-                pathOptions={{ color: t.contexto ? '#9db9c0' : ESTADOS[t.estado].color, weight: t.contexto ? 3 : t.id === id ? 8 : t.tipo === 'río' ? 6 : 5, opacity: t.contexto ? .88 : 1, dashArray: t.contexto ? '2 5' : t.estado === 'naranjo' ? '10 8' : t.tipo === 'canal' ? '5 6' : null }}>
+                pathOptions={{ color: t.contexto ? '#9db9c0' : ESTADOS[t.estado].color, weight: t.contexto ? 1.5 : t.id === id ? 5 : t.tipo === 'río' ? 3.5 : 2.5, opacity: t.contexto ? .88 : 1, dashArray: t.contexto ? '2 5' : t.estado === 'naranjo' ? '10 8' : t.tipo === 'canal' ? '5 6' : null }}>
                 <Tooltip sticky permanent={zoomMapa >= 11 && t.id === id} direction="center" className="etiqueta-rio">
                   <strong>{t.nombre}</strong><br />{zoomMapa >= 11 ? estadoTramo(t).nombre : ''}
                 </Tooltip>
               </Polyline>
+            ))}
+            {datos.tramos.filter(t => !t.contexto && t.tipo === 'río').map(t => (
+              <Polyline key={`corriente-${t.id}`} positions={t.linea} interactive={false}
+                pathOptions={{ className: 'corriente-rio', color: '#fff4df', weight: 1.5, opacity: .85, dashArray: '3 21' }} />
             ))}
             {datos.tramos.map(t => <FlechasFlujo key={`flujo-${t.id}`} tramo={t} zoom={zoomMapa} seleccionado={t.id === id} />)}
             {zoomMapa >= 11 && datos.tramos.flatMap(t => t.mediciones.map((medicion, indice) => (
@@ -632,6 +656,9 @@ function App() {
             )))}
             {datos.origenes.map(origen => (
               <Punto key={origen.id} position={origen.pos} color="#b7272e" titulo={origen.nombre} detalle={`${origen.evento || 'Origen del evento'} · hacia ${origen.destino}`} />
+            ))}
+            {datos.destinos.filter(destino => destino.nombre === 'Desembocadura del Maipo').map(destino => (
+              <DispersionMarina key={destino.nombre} destino={destino} />
             ))}
             {datos.destinos.map(destino => (
               <Punto key={destino.nombre} position={destino.pos} color="#126b82" titulo={destino.nombre} detalle="Destino final del sistema" />
@@ -646,7 +673,7 @@ function App() {
           </MapContainer>
           {estadoRiego && <div className={`estado-riego ${estadoRiego.tipo}`} role="status"><i />{estadoRiego.texto}</div>}
           </div>
-          <div className="aviso-mapa"><Icono tipo="ruta" size={17} /><span>Rojo indica una excedencia registrada; naranja hacia aguas abajo representa conectividad potencial, <b>no contaminación confirmada</b>.</span></div>
+          <div className="aviso-mapa"><Icono tipo="ruta" size={17} /><span>Rojo indica una excedencia registrada; naranja hacia aguas abajo representa conectividad potencial, <b>no contaminación confirmada</b>. El sombreado en el mar ilustra una posible dispersión cerca de la desembocadura del Maipo. Su alcance es ilustrativo.</span></div>
           <p className="aviso-mapa">Los límites de la DGA muestran hacia dónde drena el terreno. La superficie regada por cada canal aún está por verificar.</p>
         </section>
         <Detalle tramo={sel} limites={datos.limites} onCerrar={() => setId(null)} />
