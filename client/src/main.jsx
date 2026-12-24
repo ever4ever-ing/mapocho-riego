@@ -604,7 +604,7 @@ function App() {
             <Enfocar tramo={sel} territorio={territorio} seleccion={seleccion} />
           </MapContainer>
           </div>
-          <p className="aviso-mapa">El flujo sigue el Mapocho y el Maipo hasta el Pacífico. El granate identifica el tramo asociado al registro de manganeso y el ocre indica la conexión potencial aguas abajo. Puedes ocultar el flujo para consultar los tramos del cauce azul del GeoJSON.</p>
+          <p className="aviso-mapa">El flujo sigue el Mapocho y el Maipo hasta el Pacífico. El rojo identifica el tramo asociado al registro de manganeso y el naranjo indica la conexión potencial aguas abajo. Puedes ocultar el flujo para consultar los tramos del cauce azul del GeoJSON.</p>
         </section>
         <Detalle tramo={sel} limites={datos.limites} onCerrar={() => setId(null)} />
       </div>
