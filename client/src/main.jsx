@@ -57,6 +57,13 @@ function PaginaAporte() {
 function Enfocar({ tramo, territorio }) {
   const map = useMap();
   useEffect(() => {
+    const observer = new ResizeObserver(() => map.invalidateSize({ pan: false }));
+    observer.observe(map.getContainer());
+    return () => observer.disconnect();
+  }, [map]);
+
+  useEffect(() => {
+    map.invalidateSize({ pan: false });
     if (territorio?.ubicacion && territorio?.distanciaRiesgo) {
       map.fitBounds([territorio.ubicacion.pos, territorio.distanciaRiesgo.punto], { padding: [80, 80], maxZoom: 11, animate: true });
     } else if (tramo) {
@@ -296,11 +303,11 @@ function Detalle({ tramo, limites, onCerrar }) {
   const medicion = tramo.mediciones[0];
   const longitud = tramo.linea.slice(1).reduce((suma, punto, indice) => suma + distanciaMapa(tramo.linea[indice], punto), 0);
   return (
-    <section className="detalle">
+    <section className="detalle" id="detalle-tramo" aria-labelledby="titulo-tramo">
       <div className="detalle-cabecera">
         <div>
           <span className="tipo">{tramo.tipo === 'canal' ? 'Canal de riego' : tramo.tipo === 'estero' ? 'Estero tributario' : 'Curso natural'}</span>
-          <h2>{tramo.nombre}</h2>
+          <h2 id="titulo-tramo">{tramo.nombre}</h2>
         </div>
         <button className="boton-icono" aria-label="Cerrar detalle" onClick={onCerrar}><Icono tipo="cerrar" /></button>
       </div>
@@ -472,7 +479,7 @@ function App() {
 
   function seleccionarTramo(tramo) {
     setId(tramo);
-    if (window.matchMedia('(max-width: 900px)').matches) {
+    if (window.matchMedia('(max-width: 900px), (max-height: 570px)').matches) {
       document.getElementById('mapa')?.scrollIntoView({ block: 'start' });
     }
   }
@@ -507,7 +514,7 @@ function App() {
   const alertas = (datos.resumen.rojo || 0) + (datos.resumen.naranjo || 0);
 
   return (
-    <main>
+    <main className={sel ? "visor con-detalle" : "visor"}>
       <header className="cabecera">
         <a className="marca" href="/"><span><Icono tipo="agua" size={25} /></span><div><b>Vigía Hídrico</b><small>Cuenca del Mapocho · Prototipo</small></div></a>
         <div className="cabecera-acciones">
@@ -542,10 +549,10 @@ function App() {
 
         <label className="buscador"><Icono tipo="buscar" size={18} /><input aria-label="Buscar comuna o tramo" placeholder="Buscar comuna o tramo" value={texto} onChange={e => setTexto(e.target.value)} /></label>
         <div className="filtros" aria-label="Filtrar por estado">
-          {['todos', 'rojo', 'naranjo'].map(valor => <button key={valor} className={filtro === valor ? 'seleccionado' : ''} onClick={() => setFiltro(valor)}>{valor === 'todos' ? 'Todos' : ESTADOS[valor].corto}</button>)}
+          {['todos', 'rojo', 'naranjo'].map(valor => <button key={valor} aria-pressed={filtro === valor} className={filtro === valor ? 'seleccionado' : ''} onClick={() => setFiltro(valor)}>{valor === 'todos' ? 'Todos' : ESTADOS[valor].corto}</button>)}
         </div>
 
-        <div className="lista-cabecera"><span>Red hídrica</span><small>{lista.length} tramos</small></div>
+        <div className="lista-cabecera" id="listado"><span>Red hídrica</span><small>{lista.length} tramos</small></div>
         <div className="lista">
           {lista.map(t => {
             const estado = ESTADOS[t.estado];
@@ -567,7 +574,8 @@ function App() {
         <div className="mapa-barra">
           <h2 id="titulo-mapa">Cuenca del Mapocho</h2>
           <div className="mapa-acciones">
-            <a className="enlace-listado" href="#red-hidrica">Ver listado</a>
+            <a className="enlace-listado" href="#listado">Tramos</a>
+            {sel && <a className="enlace-listado" href="#detalle-tramo">Detalle</a>}
             <details className="leyenda-desplegable">
               <summary>Leyenda</summary>
               <div className="leyenda-mapa"><span><i className="limite-subcuenca alto" />Mapocho Alto</span><span><i className="limite-subcuenca bajo" />Mapocho Bajo</span><span><i className="linea-medida" />Medición</span><span><i className="linea-potencial" />Propagación</span><span><i className="linea-estero" />Estero de contexto</span><span><b className="flecha-leyenda">➜</b>Dirección del flujo</span></div>
@@ -617,8 +625,8 @@ function App() {
         </div>
         <div className="aviso-mapa"><Icono tipo="ruta" size={17} /><span>Rojo indica una excedencia registrada; naranja hacia aguas abajo representa conectividad potencial, <b>no contaminación confirmada</b>.</span></div>
         <p className="aviso-mapa">Los límites de la DGA muestran hacia dónde drena el terreno. La superficie regada por cada canal aún está por verificar.</p>
-        <Detalle tramo={sel} limites={datos.limites} onCerrar={() => setId(null)} />
       </section>
+      <Detalle tramo={sel} limites={datos.limites} onCerrar={() => setId(null)} />
     </main>
   );
 }
