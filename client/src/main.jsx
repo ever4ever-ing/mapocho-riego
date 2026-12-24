@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { divIcon } from 'leaflet';
-import { CircleMarker, LayersControl, MapContainer, Marker, Polygon, Polyline, ScaleControl, TileLayer, Tooltip, useMap, useMapEvents } from 'react-leaflet';
+import { CircleMarker, LayerGroup, LayersControl, MapContainer, Marker, Polygon, Polyline, ScaleControl, TileLayer, Tooltip, useMap, useMapEvents } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import './estilos.css';
 
@@ -78,6 +78,28 @@ function SeguimientoZoom({ onCambio }) {
   return null;
 }
 
+const NOMBRE_CAPA_RIEGO = 'Canales y agricultura regional OSM';
+
+function ControlRiego({ onEstado }) {
+  const [visible, setVisible] = useState(false);
+  useMapEvents({
+    overlayadd: evento => {
+      if (evento.name === NOMBRE_CAPA_RIEGO) setVisible(true);
+    },
+    overlayremove: evento => {
+      if (evento.name === NOMBRE_CAPA_RIEGO) setVisible(false);
+    },
+  });
+
+  return (
+    <LayersControl position="topright">
+      <LayersControl.Overlay name={NOMBRE_CAPA_RIEGO}>
+        <LayerGroup>{visible && <CapaRiegoOSM onEstado={onEstado} />}</LayerGroup>
+      </LayersControl.Overlay>
+    </LayersControl>
+  );
+}
+
 function CapaRiegoOSM({ onEstado }) {
   const map = useMap();
   const [datos, setDatos] = useState({ canales: [], regadios: [] });
@@ -86,9 +108,12 @@ function CapaRiegoOSM({ onEstado }) {
     let activo = true;
     let controlador;
     let temporizador;
+    let ultimaVista;
     const cargar = async () => {
       const zoom = map.getZoom();
       if (zoom < 10) {
+        controlador?.abort();
+        ultimaVista = undefined;
         onEstado({ tipo: 'info', texto: 'Acerca el mapa para cargar canales y regadíos OSM.' });
         return;
       }
@@ -96,28 +121,41 @@ function CapaRiegoOSM({ onEstado }) {
       const ancho = limites.getEast() - limites.getWest();
       const alto = limites.getNorth() - limites.getSouth();
       if (ancho > 2.5 || alto > 2.5) {
+        controlador?.abort();
+        ultimaVista = undefined;
         onEstado({ tipo: 'info', texto: 'Acerca el mapa para consultar una zona más detallada.' });
         return;
       }
-      controlador?.abort();
-      controlador = new AbortController();
-      onEstado({ tipo: 'cargando', texto: 'Consultando canales y regadíos de OpenStreetMap…' });
+      // Redondea hacia afuera para cubrir la vista y reutilizar consultas cercanas.
+      const inferior = valor => Math.floor(valor * 20) / 20;
+      const superior = valor => Math.ceil(valor * 20) / 20;
+      const redondear = ancho <= 2.4 && alto <= 2.4;
       const parametros = new URLSearchParams({
-        sur: limites.getSouth(),
-        oeste: limites.getWest(),
-        norte: limites.getNorth(),
-        este: limites.getEast(),
-        zoom,
+        sur: redondear ? inferior(limites.getSouth()) : limites.getSouth(),
+        oeste: redondear ? inferior(limites.getWest()) : limites.getWest(),
+        norte: redondear ? superior(limites.getNorth()) : limites.getNorth(),
+        este: redondear ? superior(limites.getEast()) : limites.getEast(),
+        zoom: 10,
       });
+      const vista = parametros.toString();
+      if (vista === ultimaVista) return;
+      ultimaVista = vista;
+      controlador?.abort();
+      const solicitud = new AbortController();
+      controlador = solicitud;
+      onEstado({ tipo: 'cargando', texto: 'Consultando canales y regadíos de OpenStreetMap…' });
       try {
-        const respuesta = await fetch(`/api/riego-osm?${parametros}`, { signal: controlador.signal });
+        const respuesta = await fetch(`/api/riego-osm?${parametros}`, { signal: solicitud.signal });
         const resultado = await respuesta.json();
         if (!respuesta.ok) throw new Error(resultado.error || 'No se pudo cargar la capa regional.');
-        if (!activo) return;
+        if (!activo || solicitud.signal.aborted) return;
         setDatos(resultado);
-        onEstado({ tipo: 'ok', texto: `${resultado.canales.length} canales/acequias · ${resultado.regadios.length} superficies agrícolas visibles` });
+        onEstado({ tipo: 'ok', texto: `${resultado.canales.length} canales/acequias · ${resultado.regadios.length} superficies agrícolas en la zona` });
       } catch (error) {
-        if (error.name !== 'AbortError' && activo) onEstado({ tipo: 'error', texto: error.message });
+        if (activo && !solicitud.signal.aborted) {
+          ultimaVista = undefined;
+          onEstado({ tipo: 'error', texto: error.message });
+        }
       }
     };
     const programar = () => {
@@ -407,7 +445,7 @@ function App() {
   const [estadoRiego, setEstadoRiego] = useState(null);
 
   useEffect(() => {
-    fetch('/api/mapa').then(r => { if (!r.ok) throw new Error('API no disponible'); return r.json(); })
+    fetch('/datos/mapa.json').then(r => { if (!r.ok) throw new Error('API no disponible'); return r.json(); })
       .then(resultado => { setDatos(resultado); setId(resultado.tramos.find(t => t.estado === 'rojo')?.id || resultado.tramos[0]?.id); })
       .catch(() => setError(true));
   }, []);
@@ -447,7 +485,7 @@ function App() {
     }
   }
 
-  if (error) return <div className="pantalla-estado"><Icono tipo="alerta" size={34} /><h1>No se pudo cargar el mapa</h1><p>Verifica que el servidor esté iniciado en el puerto 3001.</p><button onClick={() => location.reload()}>Reintentar</button></div>;
+  if (error) return <div className="pantalla-estado"><Icono tipo="alerta" size={34} /><h1>No se pudo cargar el mapa</h1><p>Vuelve a intentar cargar la red hídrica.</p><button onClick={() => location.reload()}>Reintentar</button></div>;
   if (!datos) return <div className="pantalla-estado"><span className="cargador" /><p>Cargando red hídrica…</p></div>;
 
   const sel = datos.tramos.find(t => t.id === id);
@@ -526,16 +564,12 @@ function App() {
           <ScaleControl position="bottomleft" imperial={false} maxWidth={120} />
           <SeguimientoZoom onCambio={setZoomMapa} />
           <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" maxZoom={19} className="capa-mapa-limpio" attribution="© contribuidores de OpenStreetMap" />
-          <LayersControl position="topright">
-            <LayersControl.Overlay name="Canales y agricultura regional OSM">
-              <CapaRiegoOSM onEstado={setEstadoRiego} />
-            </LayersControl.Overlay>
-          </LayersControl>
+          <ControlRiego onEstado={setEstadoRiego} />
           {datos.tramos.map(t => (
-            <Polyline key={`halo-${t.id}`} positions={t.linea} smoothFactor={0.02} interactive={false} pathOptions={{ color: '#071a1d', weight: t.tipo === 'río' ? 15 : 13, opacity: .82 }} />
+            <Polyline key={`halo-${t.id}`} positions={t.linea} smoothFactor={1} interactive={false} pathOptions={{ color: '#071a1d', weight: t.tipo === 'río' ? 15 : 13, opacity: .82 }} />
           ))}
           {datos.tramos.map(t => (
-            <Polyline key={t.id} positions={t.linea} smoothFactor={0.02} eventHandlers={{ click: () => setId(t.id) }}
+            <Polyline key={t.id} positions={t.linea} smoothFactor={1} eventHandlers={{ click: () => setId(t.id) }}
               pathOptions={{ color: t.contexto ? '#9db9c0' : ESTADOS[t.estado].color, weight: t.contexto ? 3 : t.id === id ? 8 : t.tipo === 'río' ? 6 : 5, opacity: t.contexto ? .88 : 1, dashArray: t.contexto ? '2 5' : t.estado === 'naranjo' ? '10 8' : t.tipo === 'canal' ? '5 6' : null }}>
               <Tooltip sticky permanent={zoomMapa >= 11 && t.id === id} direction="center" className="etiqueta-rio">
                 <strong>{t.nombre}</strong><br />{zoomMapa >= 11 ? ESTADOS[t.estado].nombre : ''}

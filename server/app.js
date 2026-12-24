@@ -1,25 +1,9 @@
 import express from 'express';
-import { tramos, mediciones, INCIDENTES, ORIGEN, DESTINO } from './datos.js';
-import { evaluar, evaluarTerritorio, recorrido, ubicarRiesgo, LIMITES } from './estado.js';
+import { datosMapa, mapa, medicionesPublicadas } from './mapa.js';
+import { evaluarTerritorio, ubicarRiesgo } from './estado.js';
 import { consultarRiegoOSM, validarVistaRiego } from './osm-riego.js';
 
 export const app = express();
-const tramosPublicados = tramos.filter(t => t.evento !== 'andina');
-const medicionesPublicadas = mediciones.filter(m => tramosPublicados.some(t => t.id === m.tramo));
-const mapa = tramosPublicados.map(t => ({
-  ...t,
-  evidencia: t.evidencia || 'sin medición',
-  estado: evaluar(tramosPublicados, medicionesPublicadas, t.id),
-  ruta: recorrido(tramosPublicados, t.id).reverse().map(id => tramosPublicados.find(x => x.id === id).nombre),
-  desdeNombre: tramosPublicados.find(x => x.id === t.desde)?.nombre || null,
-  haciaNombres: tramosPublicados.filter(x => x.desde === t.id).map(x => x.nombre),
-  mediciones: medicionesPublicadas.filter(m => m.tramo === t.id),
-  incidentes: INCIDENTES.filter(i => i.tramo === t.id),
-}));
-const resumen = mapa.reduce((total, tramo) => {
-  total[tramo.estado] = (total[tramo.estado] || 0) + 1;
-  return total;
-}, {});
 const geocodificacion = new Map();
 
 async function geocodificar(consulta) {
@@ -40,22 +24,14 @@ async function geocodificar(consulta) {
     descripcion: lugar.display_name,
     fuente: 'OpenStreetMap / Nominatim',
   };
+  if (geocodificacion.size >= 256) geocodificacion.delete(geocodificacion.keys().next().value);
   geocodificacion.set(consulta.toLowerCase(), valor);
   return valor;
 }
 
 app.get('/api/mapa', (req, res) => res.set(
   'Netlify-CDN-Cache-Control', 'public, durable, s-maxage=86400',
-).json({
-  origen: ORIGEN,
-  destino: DESTINO,
-  origenes: [{ ...ORIGEN, id: 'los-bronces', destino: DESTINO.nombre }],
-  destinos: [DESTINO],
-  limites: LIMITES,
-  resumen,
-  ultimaMedicion: medicionesPublicadas.reduce((fecha, m) => m.fecha > fecha ? m.fecha : fecha, ''),
-  tramos: mapa,
-}));
+).json(datosMapa));
 
 app.get('/api/salud', (req, res) => res.json({
   estado: 'ok',
@@ -64,6 +40,7 @@ app.get('/api/salud', (req, res) => res.json({
 }));
 
 app.get('/api/consulta-territorial', async (req, res) => {
+  res.set('Netlify-Vary', 'query=q');
   const consulta = typeof req.query.q === 'string' ? req.query.q.trim() : '';
   if (consulta.length < 2 || consulta.length > 80) {
     return res.status(400).json({ error: 'Ingresa una comuna de entre 2 y 80 caracteres.' });
@@ -71,7 +48,8 @@ app.get('/api/consulta-territorial', async (req, res) => {
   const resultado = evaluarTerritorio(mapa, consulta);
   try {
     const ubicacion = await geocodificar(consulta);
-    return res.json(ubicacion ? ubicarRiesgo(mapa, resultado, ubicacion) : {
+    return res.set('Netlify-CDN-Cache-Control', 'public, durable, s-maxage=3600')
+      .json(ubicacion ? ubicarRiesgo(mapa, resultado, ubicacion) : {
       ...resultado,
       avisoUbicacion: 'No se encontró una ubicación geográfica para este nombre.',
     });
@@ -90,8 +68,8 @@ app.get('/api/riego-osm', async (req, res) => {
     const vista = validarVistaRiego(req.query);
     const datos = await consultarRiegoOSM(vista, app.locals.tiempoConsultaRiego);
     return res.set(
-      'Netlify-CDN-Cache-Control', 'public, durable, s-maxage=900',
-    ).json(datos);
+      'Netlify-CDN-Cache-Control', 'public, durable, s-maxage=900, stale-while-revalidate=3600',
+    ).set('Cache-Control', 'public, max-age=60').json(datos);
   } catch (error) {
     const estado = error instanceof TypeError || error instanceof RangeError ? 400 : 503;
     return res.status(estado).json({ error: error.message });
