@@ -333,8 +333,31 @@ p.aviso-mapa { margin: 0; }
 .reintentar-noticias { min-height: 44px; padding: 8px 14px; color: white; background: var(--verde); border: 0; border-radius: 8px; cursor: pointer; }
 
 @media (max-width: 680px) {
-  .visor .cabecera:has(.pestanas-visor) { flex-wrap: wrap; gap: 0 12px; padding-block: 5px; }
-  .visor .cabecera-acciones:has(.pestanas-visor) { gap: 8px; flex-wrap: wrap; }
+  .cabecera:has(.pestanas-visor) {
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    padding-block: 8px;
+  }
+  .cabecera-acciones {
+    flex: 1 1 100%;
+    min-width: 0;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+  }
+  .pestanas-visor {
+    flex: 1 1 auto;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  .pestanas-visor a {
+    padding-inline: 8px;
+    overflow-wrap: anywhere;
+  }
+  .cabecera-acciones .enlace-aporte {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
 }
 
 .espacio-mapa { display: flex; flex-direction: column; min-width: 0; }
@@ -395,8 +418,9 @@ p.aviso-mapa { margin: 0; }
   padding: clamp(16px, 4vw, 20px);
   border: 1px solid var(--borde);
   border-radius: 16px;
-  background: #fcfefd;
-  color: inherit;
+  background: linear-gradient(rgb(14 33 28 / 78%), rgb(14 33 28 / 62%)),
+    #183239 url('./frutas-hortalizas-ingreso.webp') center / cover no-repeat;
+  color: white;
 }
 
 .aviso-ingreso::backdrop { background: rgb(24 50 57 / 50%); }
@@ -406,16 +430,6 @@ p.aviso-mapa { margin: 0; }
   font-size: clamp(1rem, 2.5vw, 1.125rem);
   line-height: 1.4;
   font-weight: 700;
-}
-
-.aviso-ingreso img {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: 45vh;
-  object-fit: cover;
-  margin-bottom: 14px;
-  border-radius: 10px;
 }
 
 .aviso-ingreso form { text-align: right; }
@@ -528,8 +542,6 @@ p.aviso-mapa { margin: 0; }
 
 @media (max-width: 680px) {
   .origen-contenido, .origen-ubicacion { grid-template-columns: 1fr; }
-  .pagina-noticias .cabecera { flex-wrap: wrap; padding-block: 8px; }
-  .pestanas-visor { flex-wrap: wrap; }
 }
 
 .origen-listado { list-style: none; margin: 0; padding: 0; overflow-wrap: anywhere; }
