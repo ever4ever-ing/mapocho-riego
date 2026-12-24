@@ -9,6 +9,7 @@ export function NavegacionVisor({ pagina }) {
     <nav className="pestanas-visor" aria-label="Secciones del visor">
       <a href="/" aria-current={pagina === 'mapa' ? 'page' : undefined}>Mapa</a>
       <a href="/noticias" aria-current={pagina === 'noticias' ? 'page' : undefined}>Noticias</a>
+      <a href="/origen-hortalizas" aria-current={pagina === 'origen' ? 'page' : undefined}>Origen de hortalizas</a>
     </nav>
   );
 }
