@@ -32,6 +32,11 @@ main {
   z-index: 1000;
 }
 
+.visor .cabecera {
+  background: linear-gradient(rgb(252 254 253 / 82%), rgb(252 254 253 / 88%)),
+    #fcfefd url('./cultivos-consulta.webp') center 42% / cover no-repeat;
+}
+
 .marca { display: flex; gap: 9px; align-items: center; color: inherit; text-decoration: none; }
 .marca > span { display: grid; place-items: center; width: 40px; height: 40px; color: white; background: var(--verde); border-radius: 12px; }
 .marca b { display: block; font: 800 16px 'Manrope', sans-serif; letter-spacing: -.2px; }
@@ -168,13 +173,15 @@ main {
   grid-column: 1 / -1;
   min-width: 0;
   padding: 4px clamp(12px, 3vw, 22px);
-  background: #fbfdfc;
+  background: linear-gradient(90deg, rgb(16 34 24 / 86%), rgb(16 34 24 / 58%)),
+    #203a2d url('./cultivos-consulta.webp') center 42% / cover no-repeat;
   border-bottom: 1px solid var(--borde);
 }
 .consulta-principal .consulta-territorial,
 .respuesta-consulta { max-width: 640px; margin: 0; }
-.consulta-principal label { margin-bottom: 3px; font-size: .8125rem; }
+.consulta-principal label { margin-bottom: 3px; font-size: .8125rem; color: #fff; }
 .consulta-principal .consulta-campo input { height: 36px; font-size: 16px; }
+.consulta-principal .error-consulta { color: #ffe0dc; }
 .respuesta-consulta { margin-top: 8px; }
 .respuesta-consulta .resultado-territorial { margin-top: 0; }
 :focus-visible { outline: 2px solid #177774; outline-offset: 2px; }
@@ -358,6 +365,33 @@ p.aviso-mapa { margin: 0; }
     align-items: center;
     min-height: 44px;
   }
+}
+
+@media (max-width: 520px) {
+  .visor .cabecera {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 76px;
+    padding-inline-end: 0;
+    grid-template-rows: 44px auto;
+    align-content: start;
+    align-items: start;
+    gap: 0;
+  }
+
+  .visor .cabecera-acciones { display: contents; }
+  .visor .cabecera-acciones .enlace-aporte {
+    grid-column: 2;
+    width: 100%;
+    padding: 0 10px;
+    line-height: 1.2;
+  }
+
+  .visor .pestanas-visor { grid-column: 1 / -1; margin-inline-end: 16px; }
+}
+
+@media (max-width: 360px) {
+  .visor .cabecera .marca { align-items: flex-start; }
+  .visor .cabecera .marca b { max-width: 80px; margin-top: 8px; }
 }
 
 .espacio-mapa { display: flex; flex-direction: column; min-width: 0; }
