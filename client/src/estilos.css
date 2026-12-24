@@ -423,3 +423,39 @@ p.aviso-mapa { margin: 0; }
   }
   .espacio-mapa .detalle { flex: 0 0 clamp(225px, 20vw, 300px); }
 }
+
+@media (min-width: 600px) and (max-width: 900px) {
+  .consulta-principal {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    min-height: 154px;
+    padding: 22px 25px 11px;
+  }
+  .consulta-principal .consulta-territorial {
+    flex: 0 1 268px;
+    min-width: 0;
+    margin-top: 23px;
+  }
+  .consulta-principal label { margin-bottom: 6px; }
+  .consulta-principal .consulta-campo {
+    width: 180px;
+    max-width: 100%;
+    height: 48px;
+    align-items: center;
+    grid-template-columns: minmax(0, 1fr) 84px;
+  }
+  .consulta-principal .consulta-campo input,
+  .consulta-principal .consulta-campo button { height: 40px; }
+  .consulta-principal .respuesta-consulta {
+    flex: 0 1 413px;
+    min-width: 0;
+    max-height: 120px;
+    margin: 0;
+  }
+  .consulta-principal .veredicto-visual { min-height: 74px; }
+  .espacio-mapa .contenido-mapa { padding-top: 36px; background: #edf2f1; }
+  .espacio-mapa .mapa-barra { min-height: 53px; }
+  .espacio-mapa .lienzo-mapa { margin-top: 12px; height: clamp(303px, 62svh, 640px); }
+}
