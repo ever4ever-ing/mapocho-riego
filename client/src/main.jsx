@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { divIcon } from 'leaflet';
 import { CircleMarker, GeoJSON, LayerGroup, LayersControl, MapContainer, Marker, Pane, Polygon, Polyline, ScaleControl, TileLayer, Tooltip, useMap, useMapEvents } from 'react-leaflet';
@@ -445,6 +445,23 @@ function ResultadoTerritorial({ resultado, onTramo }) {
   );
 }
 
+function AvisoDeIngreso() {
+  const aviso = useRef(null);
+
+  useEffect(() => {
+    aviso.current.showModal();
+  }, []);
+
+  return (
+    <dialog ref={aviso} className="aviso-ingreso" aria-labelledby="mensaje-ingreso">
+      <p id="mensaje-ingreso">Revisa el origen en el envase de tus verduras y consulta acá si son seguras.</p>
+      <form method="dialog">
+        <button>Cerrar</button>
+      </form>
+    </dialog>
+  );
+}
+
 function App() {
   const [datos, setDatos] = useState(null);
   const [error, setError] = useState(false);
@@ -517,6 +534,7 @@ function App() {
         </div>
       </header>
 
+      <AvisoDeIngreso />
       <section className="consulta-principal" aria-labelledby="etiqueta-consulta">
         <form className="consulta-territorial" onSubmit={consultarTerritorio}>
           <label id="etiqueta-consulta" htmlFor="consulta-comuna">Consulta de antecedentes de riego</label>

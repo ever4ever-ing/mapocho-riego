@@ -382,3 +382,32 @@ p.aviso-mapa { margin: 0; }
   .espacio-mapa .mapa-barra { min-height: 53px; }
   .espacio-mapa .lienzo-mapa { height: clamp(303px, 62svh, 640px); }
 }
+
+.aviso-ingreso {
+  width: min(420px, calc(100% - 32px));
+  padding: 24px;
+  border: 1px solid var(--borde);
+  border-radius: 16px;
+  background: #fcfefd;
+  color: inherit;
+}
+
+.aviso-ingreso::backdrop { background: rgb(24 50 57 / 50%); }
+
+.aviso-ingreso p {
+  margin: 0 0 20px;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.aviso-ingreso form { text-align: right; }
+
+.aviso-ingreso button {
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--verde);
+  color: white;
+  cursor: pointer;
+}
