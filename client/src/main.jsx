@@ -6,6 +6,7 @@ import { CircleMarker, GeoJSON, LayerGroup, LayersControl, MapContainer, Marker,
 import 'leaflet/dist/leaflet.css';
 import './estilos.css';
 import { NavegacionVisor, NoticiasMapocho } from './noticias.jsx';
+import rioMapochoGeoJSON from './rio-mapocho.geojson?raw';
 import subcuencasMapocho from './subcuencas-mapocho.json';
 
 const ESTADOS = {
@@ -88,6 +89,8 @@ function SeguimientoZoom({ onCambio }) {
   return null;
 }
 
+const rioMapocho = JSON.parse(rioMapochoGeoJSON);
+
 const NOMBRE_CAPA_RIEGO = 'Canales y agricultura regional OSM';
 
 function CapasMapa({ onEstado }) {
@@ -115,6 +118,15 @@ function CapasMapa({ onEstado }) {
             fillOpacity: 0.14,
             dashArray: '6 4',
           })}
+        />
+      </LayersControl.Overlay>
+      <LayersControl.Overlay checked name="Cauce del río Mapocho (GeoJSON)">
+        <GeoJSON
+          data={rioMapocho}
+          pane="cauce-mapocho"
+          interactive={false}
+          attribution="Cauce del Mapocho · GeoJSON aportado"
+          style={{ color: '#00778b', weight: 2, opacity: 0.85, smoothFactor: 0.3, className: 'cauce-mapocho' }}
         />
       </LayersControl.Overlay>
       <LayersControl.Overlay name={NOMBRE_CAPA_RIEGO}>
@@ -631,6 +643,7 @@ function App() {
             <SeguimientoZoom onCambio={setZoomMapa} />
             <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" maxZoom={19} className="capa-mapa-limpio" attribution="© contribuidores de OpenStreetMap" />
             <Pane name="subcuencas" style={{ zIndex: 350 }} />
+            <Pane name="cauce-mapocho" style={{ zIndex: 390, pointerEvents: 'none' }} />
             <CapasMapa onEstado={setEstadoRiego} />
             {datos.tramos.map(t => (
               <Polyline key={`halo-${t.id}`} positions={t.linea} smoothFactor={1} interactive={false} pathOptions={{ color: '#071a1d', weight: t.id === id ? 7 : 5, opacity: .65 }} />
@@ -674,7 +687,7 @@ function App() {
           {estadoRiego && <div className={`estado-riego ${estadoRiego.tipo}`} role="status"><i />{estadoRiego.texto}</div>}
           </div>
           <div className="aviso-mapa"><Icono tipo="ruta" size={17} /><span>Rojo indica una excedencia registrada; naranja hacia aguas abajo representa conectividad potencial, <b>no contaminación confirmada</b>. El sombreado en el mar ilustra una posible dispersión cerca de la desembocadura del Maipo. Su alcance es ilustrativo.</span></div>
-          <p className="aviso-mapa">Los límites de la DGA muestran hacia dónde drena el terreno. La superficie regada por cada canal aún está por verificar.</p>
+          <p className="aviso-mapa">La capa azul muestra el cauce del Mapocho según el GeoJSON aportado. Los límites de la DGA muestran hacia dónde drena el terreno. La superficie regada por cada canal aún está por verificar.</p>
         </section>
         <Detalle tramo={sel} limites={datos.limites} onCerrar={() => setId(null)} />
       </div>
