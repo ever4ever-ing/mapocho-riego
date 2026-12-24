@@ -1,8 +1,8 @@
 import { CultivosVerificados, FormularioOrigen } from './origen-hortalizas.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { divIcon, latLngBounds } from 'leaflet';
-import { CircleMarker, GeoJSON, LayerGroup, LayersControl, MapContainer, Marker, Pane, Polygon, Polyline, ScaleControl, TileLayer, Tooltip, useMap, useMapEvents } from 'react-leaflet';
+import { latLngBounds } from 'leaflet';
+import { CircleMarker, GeoJSON, LayersControl, MapContainer, Pane, ScaleControl, TileLayer, Tooltip, useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import './estilos.css';
 import { NavegacionVisor, NoticiasMapocho } from './noticias.jsx';
@@ -87,26 +87,9 @@ function Punto({ position, color, titulo, detalle }) {
   );
 }
 
-function SeguimientoZoom({ onCambio }) {
-  useMapEvents({ zoomend: evento => onCambio(evento.target.getZoom()) });
-  return null;
-}
-
 const rioMapocho = JSON.parse(rioMapochoGeoJSON);
 
-const NOMBRE_CAPA_RIEGO = 'Canales y agricultura regional OSM';
-
-function CapasMapa({ onEstado }) {
-  const [visible, setVisible] = useState(false);
-  useMapEvents({
-    overlayadd: evento => {
-      if (evento.name === NOMBRE_CAPA_RIEGO) setVisible(true);
-    },
-    overlayremove: evento => {
-      if (evento.name === NOMBRE_CAPA_RIEGO) setVisible(false);
-    },
-  });
-
+function CapasMapa() {
   return (
     <LayersControl position="topright">
       <LayersControl.Overlay checked name="Subcuencas del Mapocho (DGA)">
@@ -132,140 +115,8 @@ function CapasMapa({ onEstado }) {
           style={{ color: '#00778b', weight: 2, opacity: 0.85, smoothFactor: 0.3, className: 'cauce-mapocho' }}
         />
       </LayersControl.Overlay>
-      <LayersControl.Overlay name={NOMBRE_CAPA_RIEGO}>
-        <LayerGroup>{visible && <CapaRiegoOSM onEstado={onEstado} />}</LayerGroup>
-      </LayersControl.Overlay>
     </LayersControl>
   );
-}
-
-function CapaRiegoOSM({ onEstado }) {
-  const map = useMap();
-  const [datos, setDatos] = useState({ canales: [], regadios: [] });
-
-  useEffect(() => {
-    let activo = true;
-    let controlador;
-    let temporizador;
-    let ultimaVista;
-    const cargar = async () => {
-      const zoom = map.getZoom();
-      if (zoom < 10) {
-        controlador?.abort();
-        ultimaVista = undefined;
-        onEstado({ tipo: 'info', texto: 'Acerca el mapa para cargar canales y regadíos OSM.' });
-        return;
-      }
-      const limites = map.getBounds();
-      if (!limites.overlaps(ZONA_MAPA)) {
-        controlador?.abort();
-        ultimaVista = undefined;
-        onEstado({ tipo: 'info', texto: 'Desplaza el mapa hacia la zona de interés.' });
-        return;
-      }
-      // Redondea hacia afuera para cubrir la vista y reutilizar consultas cercanas.
-      const inferior = valor => Math.floor(valor * 20) / 20;
-      const superior = valor => Math.ceil(valor * 20) / 20;
-      const parametros = new URLSearchParams({
-        sur: Math.max(inferior(limites.getSouth()), ZONA_MAPA.getSouth()),
-        oeste: Math.max(inferior(limites.getWest()), ZONA_MAPA.getWest()),
-        norte: Math.min(superior(limites.getNorth()), ZONA_MAPA.getNorth()),
-        este: Math.min(superior(limites.getEast()), ZONA_MAPA.getEast()),
-        zoom: 10,
-      });
-      const vista = parametros.toString();
-      if (vista === ultimaVista) return;
-      ultimaVista = vista;
-      controlador?.abort();
-      const solicitud = new AbortController();
-      controlador = solicitud;
-      onEstado({ tipo: 'cargando', texto: 'Consultando canales y regadíos de OpenStreetMap…' });
-      try {
-        const respuesta = await fetch(`/api/riego-osm?${parametros}`, { signal: solicitud.signal });
-        const resultado = await respuesta.json();
-        if (!respuesta.ok) throw new Error(resultado.error || 'No se pudo cargar la capa regional.');
-        if (!activo || solicitud.signal.aborted) return;
-        setDatos(resultado);
-        onEstado({ tipo: 'ok', texto: `${resultado.canales.length} canales/acequias · ${resultado.regadios.length} superficies agrícolas en la zona` });
-      } catch (error) {
-        if (activo && !solicitud.signal.aborted) {
-          ultimaVista = undefined;
-          onEstado({ tipo: 'error', texto: error.message });
-        }
-      }
-    };
-    const programar = () => {
-      clearTimeout(temporizador);
-      temporizador = setTimeout(cargar, 450);
-    };
-    map.on('moveend zoomend', programar);
-    programar();
-    return () => {
-      activo = false;
-      clearTimeout(temporizador);
-      controlador?.abort();
-      map.off('moveend zoomend', programar);
-      onEstado(null);
-    };
-  }, [map, onEstado]);
-
-  return <>
-    {datos.regadios.map(regadio => (
-      <Polygon key={regadio.id} positions={regadio.poligono} interactive={true}
-        pathOptions={{ color: '#b8d77b', weight: 1, opacity: .65, fillColor: '#7eaa4d', fillOpacity: .16 }}>
-        <Tooltip sticky><strong>{regadio.nombre}</strong><br />Agricultura OSM{regadio.cultivo ? ` · ${regadio.cultivo}` : ''}<br />No certifica riego</Tooltip>
-      </Polygon>
-    ))}
-    {datos.canales.map(canal => (
-      <Polyline key={canal.id} positions={canal.linea} interactive={true} smoothFactor={0.2}
-        pathOptions={{ color: '#45c7dc', weight: canal.tipo === 'canal' ? 3 : 2, opacity: .9, dashArray: canal.tipo === 'ditch' ? '3 5' : null }}>
-        <Tooltip sticky><strong>{canal.nombre}</strong><br />{canal.tipo === 'canal' ? 'Canal' : 'Acequia o zanja'} · OpenStreetMap<br />Conectividad no verificada</Tooltip>
-      </Polyline>
-    ))}
-  </>;
-}
-
-function DispersionMarina({ destino }) {
-  const [latitud, longitud] = destino.pos;
-  const contorno = [
-    [0, 0], [.0018, -.005], [.0045, -.013], [.003, -.021],
-    [-.001, -.024], [-.006, -.019], [-.0065, -.012], [-.0028, -.005],
-  ];
-
-  return (
-    <LayerGroup>
-      {[1, .72, .43].map((escala, indice) => (
-        <Polygon key={escala} interactive={false}
-          positions={contorno.map(([norte, este]) => [latitud + norte * escala, longitud + este * escala])}
-          pathOptions={{
-            stroke: false, fillColor: '#e88927', fillOpacity: [.14, .19, .26][indice],
-          }} />
-      ))}
-    </LayerGroup>
-  );
-}
-
-function FlechasFlujo({ tramo, zoom, seleccionado }) {
-  if (tramo.contexto || tramo.tipo !== 'río' || tramo.evidenciaGeometria !== 'OSM' || tramo.linea.length < 2) return null;
-  const cantidad = seleccionado ? (zoom >= 12 ? 9 : 6) : (zoom >= 11 ? 3 : 2);
-  const puntos = Array.from({ length: cantidad }, (_, indice) => {
-    const posicion = Math.floor(((indice + 1) / (cantidad + 1)) * (tramo.linea.length - 2));
-    const desde = tramo.linea[posicion];
-    const hacia = tramo.linea[posicion + 1];
-    const angulo = Math.atan2(
-      (hacia[1] - desde[1]) * Math.cos(desde[0] * Math.PI / 180),
-      hacia[0] - desde[0],
-    ) * 180 / Math.PI;
-    const punto = [(desde[0] + hacia[0]) / 2, (desde[1] + hacia[1]) / 2];
-    const icono = divIcon({
-      className: 'contenedor-flecha-flujo',
-      html: `<span style="--giro:${angulo}deg"></span>`,
-      iconSize: [20, 20],
-      iconAnchor: [10, 10],
-    });
-    return <Marker key={`${tramo.id}-${indice}`} position={punto} icon={icono} interactive={false} />;
-  });
-  return puntos;
 }
 
 function Ruta({ tramo }) {
@@ -535,9 +386,6 @@ function App() {
   const [territorio, setTerritorio] = useState(null);
   const [consultando, setConsultando] = useState(false);
   const [errorConsulta, setErrorConsulta] = useState('');
-  const [zoomMapa, setZoomMapa] = useState(10);
-  const [estadoRiego, setEstadoRiego] = useState(null);
-
   useEffect(() => {
     fetch('/datos/mapa.json').then(r => { if (!r.ok) throw new Error('API no disponible'); return r.json(); })
       .then(resultado => { setDatos(resultado); setId(resultado.tramos.find(t => t.estado === 'rojo')?.id || resultado.tramos[0]?.id); })
@@ -585,7 +433,6 @@ function App() {
   if (!datos) return <div className="pantalla-estado"><span className="cargador" /><p>Cargando red hídrica…</p></div>;
 
   const sel = datos.tramos.find(t => t.id === id);
-  const hayIncidentes = datos.tramos.some(t => estadoTramo(t) === ESTADO_INCIDENTE);
 
   return (
     <main className={sel ? "visor con-detalle" : "visor"}>
@@ -621,18 +468,9 @@ function App() {
               {sel && <a className="enlace-listado" href="#detalle-tramo">Detalle</a>}
               <details className="leyenda-desplegable">
                 <summary>Leyenda</summary>
-                <div className="leyenda-mapa"><span><i className="limite-subcuenca alto" />Mapocho Alto</span><span><i className="limite-subcuenca bajo" />Mapocho Bajo</span><span><i className="linea-medida" />{ESTADOS.rojo.nombre}</span><span><i className="linea-potencial" />{ESTADOS.naranjo.nombre}</span><span><i className="linea-estero" />{ESTADOS.gris.nombre}</span>{hayIncidentes && <span><i className="linea-medida" />{ESTADO_INCIDENTE.nombre}</span>}<span><b className="flecha-leyenda">➜</b>Sentido modelado del cauce</span>
-                  <section className="cruce-subterraneo">
-                    <strong>Fuentes del trazado</strong>
-                    <p><a href="https://www.openstreetmap.org/relation/7548664">Mapocho</a> y <a href="https://www.openstreetmap.org/relation/7548612">Maipo</a> en OpenStreetMap. El tramo inicial del río San Francisco tiene un trazado aproximado.</p>
-                    <p>Las flechas siguen el orden de las coordenadas. Las conexiones del modelo requieren validación hidrológica.</p>
-                  </section>
-                  <section className="cruce-subterraneo">
-                    <strong>Cruce subterráneo documentado</strong>
-                    <p>El canal El Carmen cruza por debajo del río Mapocho. Su bocatoma está aguas arriba del cruce y el tramo administrado llega al partidor de Colina y Batuco, en el km 26,8.</p>
-                    <p>Ubicación exacta y trazado bajo el río pendientes de verificar.</p>
-                    <a href="https://www.scmaipo.cl/canalistas/administracion-de-canales/">Sociedad del Canal de Maipo</a>
-                  </section>
+                <div className="leyenda-mapa">
+                  <span><i className="limite-subcuenca alto" />Mapocho Alto (DGA)</span>
+                  <span><i className="limite-subcuenca bajo" />Mapocho Bajo (DGA)</span>
                 </div>
               </details>
             </div>
@@ -640,54 +478,17 @@ function App() {
           <div className="lienzo-mapa">
           <MapContainer center={[-33.50, -70.95]} zoom={10} minZoom={9} maxBounds={ZONA_MAPA} maxBoundsViscosity={1} className="mapa" zoomControl={true}>
             <ScaleControl position="bottomleft" imperial={false} maxWidth={120} />
-            <SeguimientoZoom onCambio={setZoomMapa} />
             <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" maxZoom={19} bounds={ZONA_MAPA} noWrap keepBuffer={1} className="capa-mapa-limpio" attribution="© contribuidores de OpenStreetMap" />
             <Pane name="subcuencas" style={{ zIndex: 350 }} />
             <Pane name="cauce-mapocho" style={{ zIndex: 390, pointerEvents: 'none' }} />
-            <CapasMapa onEstado={setEstadoRiego} />
-            {datos.tramos.map(t => (
-              <Polyline key={`halo-${t.id}`} positions={t.linea} smoothFactor={1} interactive={false} pathOptions={{ color: '#071a1d', weight: t.id === id ? 7 : 5, opacity: .65 }} />
-            ))}
-            {datos.tramos.map(t => (
-              <Polyline key={t.id} positions={t.linea} smoothFactor={1} eventHandlers={{ click: () => enfocarTramo(t.id) }}
-                pathOptions={{ color: t.contexto ? '#9db9c0' : ESTADOS[t.estado].color, weight: t.contexto ? 1.5 : t.id === id ? 5 : t.tipo === 'río' ? 3.5 : 2.5, opacity: t.contexto ? .88 : 1, dashArray: t.contexto ? '2 5' : t.estado === 'naranjo' ? '10 8' : t.tipo === 'canal' ? '5 6' : null }}>
-                <Tooltip sticky permanent={zoomMapa >= 11 && t.id === id} direction="center" className="etiqueta-rio">
-                  <strong>{t.nombre}</strong><br />{zoomMapa >= 11 ? estadoTramo(t).nombre : ''}
-                </Tooltip>
-              </Polyline>
-            ))}
-            {datos.tramos.filter(t => !t.contexto && t.tipo === 'río').map(t => (
-              <Polyline key={`corriente-${t.id}`} positions={t.linea} interactive={false}
-                pathOptions={{ className: 'corriente-rio', color: '#fff4df', weight: 1.5, opacity: .85, dashArray: '3 21' }} />
-            ))}
-            {datos.tramos.map(t => <FlechasFlujo key={`flujo-${t.id}`} tramo={t} zoom={zoomMapa} seleccionado={t.id === id} />)}
-            {zoomMapa >= 11 && datos.tramos.flatMap(t => t.mediciones.map((medicion, indice) => (
-              <CircleMarker key={`${t.id}-medicion-${indice}`} center={t.linea[Math.floor(t.linea.length / 2)]} radius={7}
-                pathOptions={{ color: '#fff', weight: 2, fillColor: '#be2433', fillOpacity: 1 }}>
-                <Tooltip><strong>Tramo con medición · ubicación aproximada</strong><br />{medicion.metal}: {numero(medicion.valor)} mg/L<br />{fecha(medicion.fecha)}</Tooltip>
-              </CircleMarker>
-            )))}
-            {datos.origenes.map(origen => (
-              <Punto key={origen.id} position={origen.pos} color="#b7272e" titulo={origen.nombre} detalle={`${origen.evento || 'Origen del evento'} · hacia ${origen.destino}`} />
-            ))}
-            {datos.destinos.filter(destino => destino.nombre === 'Desembocadura del Maipo').map(destino => (
-              <DispersionMarina key={destino.nombre} destino={destino} />
-            ))}
-            {datos.destinos.map(destino => (
-              <Punto key={destino.nombre} position={destino.pos} color="#126b82" titulo={destino.nombre} detalle="Destino final del sistema" />
-            ))}
-            {territorio?.ubicacion && territorio?.distanciaRiesgo && (
-              <Polyline positions={[territorio.ubicacion.pos, territorio.distanciaRiesgo.punto]} interactive={false} pathOptions={{ color: '#375f65', weight: 2, opacity: .75, dashArray: '4 7' }} />
-            )}
+            <CapasMapa />
             {territorio?.ubicacion && (
               <Punto position={territorio.ubicacion.pos} color="#157d88" titulo={territorio.ubicacion.nombre} detalle={territorio.distanciaRiesgo ? `${numero(territorio.distanciaRiesgo.km)} km al trazado de riesgo más cercano` : 'Zona consultada'} />
             )}
             <Enfocar tramo={sel} territorio={territorio} seleccion={seleccion} />
           </MapContainer>
-          {estadoRiego && <div className={`estado-riego ${estadoRiego.tipo}`} role="status"><i />{estadoRiego.texto}</div>}
           </div>
-          <div className="aviso-mapa"><Icono tipo="ruta" size={17} /><span>Rojo indica una excedencia registrada; naranja hacia aguas abajo representa conectividad potencial, <b>no contaminación confirmada</b>. El sombreado en el mar ilustra una posible dispersión cerca de la desembocadura del Maipo. Su alcance es ilustrativo.</span></div>
-          <p className="aviso-mapa">La capa azul muestra el cauce del Mapocho según el GeoJSON aportado. Los límites de la DGA muestran hacia dónde drena el terreno. La superficie regada por cada canal aún está por verificar.</p>
+          <p className="aviso-mapa">El trazado azul corresponde al cauce del Mapocho según el GeoJSON aportado. Los límites de las subcuencas provienen de la DGA.</p>
         </section>
         <Detalle tramo={sel} limites={datos.limites} onCerrar={() => setId(null)} />
       </div>
