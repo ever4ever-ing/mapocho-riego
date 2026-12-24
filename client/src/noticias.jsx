@@ -36,7 +36,6 @@ export function NoticiasMapocho() {
   return (
     <section className="noticias-mapocho" aria-labelledby="titulo-noticias">
       <h1 id="titulo-noticias">Noticias de la causa Mapocho</h1>
-      <p>Mediciones en el río y comunicados oficiales de contexto regional.</p>
       <ul className="lista-noticias">
         {noticias.map(noticia => (
           <li key={noticia.titulo}>
