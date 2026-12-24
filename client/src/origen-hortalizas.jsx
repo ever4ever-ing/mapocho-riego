@@ -60,6 +60,9 @@ export function FormularioOrigen() {
             <label>Correo electrónico
               <input name="correo" type="email" autoComplete="email" maxLength={254} required />
             </label>
+            <label>Instagram (opcional)
+              <input name="instagram" placeholder="@usuario" maxLength={31} autoCapitalize="none" spellCheck={false} />
+            </label>
           </fieldset>
           <fieldset disabled={enviando}>
             <legend>Datos del cultivo</legend>

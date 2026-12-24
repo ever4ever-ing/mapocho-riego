@@ -51,10 +51,16 @@ export default async function recibirSolicitud(request: Request) {
     return Response.json({ error: 'Selecciona una comuna que pertenezca a la región de cultivo.' }, { status: 400 });
   }
 
+  const instagram = typeof datos.instagram === 'string' ? datos.instagram.trim() : '';
+  if ((datos.instagram != null && typeof datos.instagram !== 'string')
+    || (instagram && !/^@?[a-zA-Z0-9._]{1,30}$/.test(instagram))) {
+    return Response.json({ error: 'Ingresa un usuario de Instagram válido, como @usuario.' }, { status: 400 });
+  }
+
   try {
     const db = drizzle();
     const [solicitud] = await db.insert(solicitudesOrigen)
-      .values(campos)
+      .values({ ...campos, instagram: instagram.replace(/^@/, '') || null })
       .returning({ folio: solicitudesOrigen.folio });
     return Response.json(solicitud, { status: 201, headers: { 'Cache-Control': 'no-store' } });
   } catch {
