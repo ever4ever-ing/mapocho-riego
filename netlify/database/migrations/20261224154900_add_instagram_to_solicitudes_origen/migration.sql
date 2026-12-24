@@ -1,0 +1,1 @@
+ALTER TABLE "solicitudes_origen" ADD COLUMN "instagram" varchar(30);
