@@ -124,11 +124,7 @@ function agregarDetalleCauce(entidad, capa) {
     detalle.append(fila);
   }
 
-  capa.bindTooltip(detalle, { sticky: true, offset: [10, 0] });
-  capa.on({
-    mouseover: () => capa.setStyle({ weight: 6, opacity: 1 }),
-    mouseout: () => capa.setStyle({ weight: 4, opacity: 0.85 }),
-  });
+  capa.bindPopup(detalle);
 }
 
 function agregarDetalleCuenca(entidad, capa) {
@@ -193,11 +189,11 @@ function CapasMapa() {
             pathOptions={{ ...estiloFlujo, color: '#fff8ed', weight: 9 }}
             attribution="Trazado del flujo · OpenStreetMap"
           />
-          <Polyline positions={flujoAguasAbajo} pane="flujo-rio" pathOptions={{ ...estiloFlujo, color: FLUJO.potencial }}>
-            <Tooltip sticky>Conexión potencial aguas abajo · Mapocho → Maipo → Pacífico</Tooltip>
+          <Polyline positions={flujoAguasAbajo} pane="flujo-rio" pathOptions={{ ...estiloFlujo, color: FLUJO.potencial, className: 'tramo-flujo' }}>
+            <Popup>Conexión potencial aguas abajo · Mapocho → Maipo → Pacífico</Popup>
           </Polyline>
-          <Polyline positions={GEOMETRIA_OSM.mapochoAlto} pane="flujo-rio" pathOptions={{ ...estiloFlujo, color: FLUJO.medido }}>
-            <Tooltip sticky>Mapocho Alto · Tramo asociado al registro de excedencia de manganeso en Lo Barnechea</Tooltip>
+          <Polyline positions={GEOMETRIA_OSM.mapochoAlto} pane="flujo-rio" pathOptions={{ ...estiloFlujo, color: FLUJO.medido, className: 'tramo-flujo' }}>
+            <Popup>Mapocho Alto · Tramo asociado al registro de excedencia de manganeso en Lo Barnechea</Popup>
           </Polyline>
         </LayerGroup>
       </LayersControl.Overlay>
