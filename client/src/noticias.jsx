@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import rioMapocho from './rio-mapocho-noticias.webp';
 
 const INTERVALO_MS = 15 * 60 * 1000;
 const formatoFecha = new Intl.DateTimeFormat('es-CL', { dateStyle: 'long', timeZone: 'America/Santiago' });
@@ -73,6 +74,13 @@ export function NoticiasMapocho() {
   return (
     <section className="noticias-mapocho" aria-labelledby="titulo-noticias">
       <h1 id="titulo-noticias">Noticias de la causa Mapocho</h1>
+      <img
+        className="noticias-banner"
+        src={rioMapocho}
+        alt="Río Mapocho en Santiago, con la Gran Torre al fondo"
+        width={1200}
+        height={675}
+      />
       {datos && <p className="noticias-actualizacion">Consulta actualizada: <time dateTime={datos.actualizado}>{formatoActualizacion.format(new Date(datos.actualizado))}</time> (hora de Chile).</p>}
       {cargando && <p role="status">Actualizando noticias…</p>}
       {error && <div role="alert"><p>{error} {datos && 'Se muestran los resultados de la última consulta exitosa.'}</p><button className="reintentar-noticias" onClick={() => setReintento(valor => valor + 1)}>Reintentar</button></div>}
