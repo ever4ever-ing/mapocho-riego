@@ -408,3 +408,17 @@ p.aviso-mapa { margin: 0; }
   color: white;
   cursor: pointer;
 }
+
+.evidencia-riego {
+  margin: 12px 0;
+  padding: 10px 12px;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  background: #f3f8f6;
+  font-size: .8125rem;
+  line-height: 1.45;
+}
+.evidencia-riego h3 { margin: 0 0 6px; font-size: .875rem; }
+.evidencia-riego p, .evidencia-riego ul { margin: 6px 0 0; }
+.evidencia-riego ul { padding-inline-start: 17px; }
+.evidencia-riego a { color: var(--verde); }

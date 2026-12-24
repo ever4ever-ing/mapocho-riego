@@ -259,6 +259,29 @@ function Ruta({ tramo }) {
   );
 }
 
+function EvidenciaRiego({ tramo }) {
+  const documento = tramo.recorridoDocumentado;
+  return (
+    <section className="evidencia-riego" aria-label="Evidencia del recorrido">
+      <h3>Origen y recorrido documentado</h3>
+      {documento ? (
+        <>
+          <p><strong>Origen.</strong> {documento.origen}</p>
+          <p><strong>Recorrido.</strong> {documento.recorrido}</p>
+          <ul>
+            {documento.fuentes.map(fuente => (
+              <li key={fuente.url}><a href={fuente.url}>{fuente.nombre}</a></li>
+            ))}
+          </ul>
+          <p>La referencia describe la red administrada. El caudal, la operación actual y la entrega a un predio requieren evidencia adicional.</p>
+        </>
+      ) : (
+        <p>Sin respaldo documental incorporado para la captación o el recorrido de este canal. El trazado del mapa sirve como referencia cartográfica.</p>
+      )}
+    </section>
+  );
+}
+
 function PerfilLongitudinal({ tramo }) {
   if (!tramo.perfilElevacion?.length) return null;
   const cotas = tramo.perfilElevacion;
@@ -355,8 +378,9 @@ function Detalle({ tramo, limites, onCerrar }) {
         </div>
       )}
 
-      <div className="subtitulo"><h3>Ruta del agua</h3><Icono tipo="ruta" size={18} /></div>
+      <div className="subtitulo"><h3>Ruta modelada</h3><Icono tipo="ruta" size={18} /></div>
       <Ruta tramo={tramo} />
+      {tramo.tipo === 'canal' && <EvidenciaRiego tramo={tramo} />}
       <PerfilLongitudinal tramo={tramo} />
 
       {tramo.bocatomaCerrada && <p className="nota-cierre">Bocatoma reportada cerrada el {fecha(tramo.bocatomaCerrada)}. Confirmar el estado operativo actual antes de usar esta información.</p>}
