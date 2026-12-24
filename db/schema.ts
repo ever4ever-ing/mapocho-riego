@@ -1,4 +1,4 @@
-import { pgTable, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
+import { pgTable, text, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
 
 export const solicitudesOrigen = pgTable('solicitudes_origen', {
   folio: uuid().defaultRandom().primaryKey(),
@@ -11,4 +11,26 @@ export const solicitudesOrigen = pgTable('solicitudes_origen', {
   region: varchar({ length: 100 }).notNull(),
   estado: varchar({ length: 30 }).default('pendiente').notNull(),
   recibidaEn: timestamp('recibida_en', { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const empresasHorticolas = pgTable('empresas_horticolas', {
+  id: text().primaryKey(),
+  vendedor: text().notNull(),
+  razonSocial: text('razon_social'),
+  predio: text(),
+  sector: text(),
+  comuna: text(),
+  region: text(),
+  regionesDeclaradas: text('regiones_declaradas'),
+  operacion: text(),
+  hortalizas: text().notNull(),
+  fuenteAgua: text('fuente_agua').notNull(),
+  cuenca: text(),
+  profundidadPozo: text('profundidad_pozo'),
+  analisisAgua: text('analisis_agua'),
+  analisisSuelo: text('analisis_suelo'),
+  analisisHortalizas: text('analisis_hortalizas'),
+  correo: text(),
+  instagram: text(),
+  observaciones: text(),
 });

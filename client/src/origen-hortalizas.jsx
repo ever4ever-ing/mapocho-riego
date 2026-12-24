@@ -125,7 +125,7 @@ export function CultivosVerificados() {
     <section className="origen-contenido" aria-labelledby="verificados-titulo">
       <div className="origen-intro">
         <h1 id="verificados-titulo">Empresas y cultivos verificados</h1>
-        <p>Consulta las hortalizas cuyo origen fue verificado y dónde se cultivaron.</p>
+        <p>Consulta los antecedentes de cultivo y riego recopilados. La inocuidad requiere resultados de laboratorio.</p>
         <a className="boton-volver" href="/origen-hortalizas">Volver al formulario de origen</a>
       </div>
       <div className="origen-formulario">
@@ -134,11 +134,44 @@ export function CultivosVerificados() {
         {registros?.length === 0 && <p role="status">Aún no hay empresas ni cultivos verificados.</p>}
         {registros?.length > 0 && (
           <ul className="origen-listado">
-            {registros.map(({ vendedor, hortalizas, comuna, region }) => (
-              <li key={JSON.stringify([vendedor, hortalizas, comuna, region])}>
-                <h2>{vendedor}</h2>
-                <p>{hortalizas}</p>
-                <p className="origen-listado-ubicacion">{comuna} · {region}</p>
+            {registros.map((registro) => (
+              <li key={registro.id ?? JSON.stringify([registro.vendedor, registro.hortalizas, registro.comuna, registro.region])}>
+                <h2>{registro.vendedor}</h2>
+                <p>{registro.hortalizas}</p>
+                <p className="origen-listado-ubicacion">
+                  {[registro.sector === registro.comuna ? null : registro.sector, registro.comuna, registro.region].filter(Boolean).join(' · ')
+                    || `Regiones declaradas: ${registro.regionesDeclaradas}`}
+                </p>
+                {registro.id && (
+                  <>
+                    <p>Fuente de agua: {registro.fuenteAgua}</p>
+                    <details>
+                      <summary>Ver ficha de origen y análisis</summary>
+                      <dl className="origen-ficha">
+                        {[
+                          ['Razón social', registro.razonSocial],
+                          ['Fundo o predio', registro.predio],
+                          ['Sector o localidad', registro.sector],
+                          ['Comuna de cultivo', registro.comuna],
+                          ['Planta u operación', registro.operacion],
+                          ['Cuenca hidrográfica', registro.cuenca],
+                          ['Profundidad del pozo', registro.profundidadPozo],
+                          ['Análisis de agua', registro.analisisAgua],
+                          ['Análisis de suelo', registro.analisisSuelo],
+                          ['Análisis de hortalizas', registro.analisisHortalizas],
+                          ['Correo', registro.correo],
+                          ['Instagram', registro.instagram],
+                        ].map(([etiqueta, valor]) => (
+                          <div key={etiqueta}>
+                            <dt>{etiqueta}</dt>
+                            <dd>{valor ?? 'Sin antecedentes confirmados'}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                      {registro.observaciones && <p>{registro.observaciones}</p>}
+                    </details>
+                  </>
+                )}
               </li>
             ))}
           </ul>
