@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { divIcon } from 'leaflet';
-import { CircleMarker, LayerGroup, LayersControl, MapContainer, Marker, Polygon, Polyline, ScaleControl, TileLayer, Tooltip, useMap, useMapEvents } from 'react-leaflet';
+import { CircleMarker, GeoJSON, LayerGroup, LayersControl, MapContainer, Marker, Pane, Polygon, Polyline, ScaleControl, TileLayer, Tooltip, useMap, useMapEvents } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import './estilos.css';
+import subcuencasMapocho from './subcuencas-mapocho.json';
 
 const ESTADOS = {
   rojo: { color: '#db3d3d', nombre: 'Excedencia medida', corto: 'Medido' },
@@ -80,7 +81,7 @@ function SeguimientoZoom({ onCambio }) {
 
 const NOMBRE_CAPA_RIEGO = 'Canales y agricultura regional OSM';
 
-function ControlRiego({ onEstado }) {
+function CapasMapa({ onEstado }) {
   const [visible, setVisible] = useState(false);
   useMapEvents({
     overlayadd: evento => {
@@ -93,6 +94,20 @@ function ControlRiego({ onEstado }) {
 
   return (
     <LayersControl position="topright">
+      <LayersControl.Overlay checked name="Subcuencas del Mapocho (DGA)">
+        <GeoJSON
+          data={subcuencasMapocho}
+          pane="subcuencas"
+          interactive={false}
+          attribution='<a href="https://www.arcgis.com/home/item.html?id=bfa1bb1135ef40478563232431cad838">Subcuencas DGA / MOP</a>'
+          style={entidad => ({
+            color: entidad.properties.COD_SUBC === '0572' ? '#a8c9f3' : '#b5dec5',
+            weight: 2,
+            fillOpacity: 0.14,
+            dashArray: '6 4',
+          })}
+        />
+      </LayersControl.Overlay>
       <LayersControl.Overlay name={NOMBRE_CAPA_RIEGO}>
         <LayerGroup>{visible && <CapaRiegoOSM onEstado={onEstado} />}</LayerGroup>
       </LayersControl.Overlay>
@@ -555,7 +570,7 @@ function App() {
             <a className="enlace-listado" href="#red-hidrica">Ver listado</a>
             <details className="leyenda-desplegable">
               <summary>Leyenda</summary>
-              <div className="leyenda-mapa"><span><i className="linea-medida" />Medición</span><span><i className="linea-potencial" />Propagación</span><span><i className="linea-estero" />Estero de contexto</span><span><b className="flecha-leyenda">➜</b>Dirección del flujo</span></div>
+              <div className="leyenda-mapa"><span><i className="limite-subcuenca alto" />Mapocho Alto</span><span><i className="limite-subcuenca bajo" />Mapocho Bajo</span><span><i className="linea-medida" />Medición</span><span><i className="linea-potencial" />Propagación</span><span><i className="linea-estero" />Estero de contexto</span><span><b className="flecha-leyenda">➜</b>Dirección del flujo</span></div>
             </details>
           </div>
         </div>
@@ -564,7 +579,8 @@ function App() {
           <ScaleControl position="bottomleft" imperial={false} maxWidth={120} />
           <SeguimientoZoom onCambio={setZoomMapa} />
           <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" maxZoom={19} className="capa-mapa-limpio" attribution="© contribuidores de OpenStreetMap" />
-          <ControlRiego onEstado={setEstadoRiego} />
+          <Pane name="subcuencas" style={{ zIndex: 350 }} />
+          <CapasMapa onEstado={setEstadoRiego} />
           {datos.tramos.map(t => (
             <Polyline key={`halo-${t.id}`} positions={t.linea} smoothFactor={1} interactive={false} pathOptions={{ color: '#071a1d', weight: t.tipo === 'río' ? 15 : 13, opacity: .82 }} />
           ))}
@@ -600,6 +616,7 @@ function App() {
         {estadoRiego && <div className={`estado-riego ${estadoRiego.tipo}`} role="status"><i />{estadoRiego.texto}</div>}
         </div>
         <div className="aviso-mapa"><Icono tipo="ruta" size={17} /><span>Rojo indica una excedencia registrada; naranja hacia aguas abajo representa conectividad potencial, <b>no contaminación confirmada</b>.</span></div>
+        <p className="aviso-mapa">Los límites de la DGA muestran hacia dónde drena el terreno. La superficie regada por cada canal aún está por verificar.</p>
         <Detalle tramo={sel} limites={datos.limites} onCerrar={() => setId(null)} />
       </section>
     </main>
