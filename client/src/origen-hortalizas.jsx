@@ -1,4 +1,3 @@
-import canastaHortalizas from './canasta-hortalizas.png';
 import { useEffect, useState } from 'react';
 import { regionesChile } from '../../compartido/territorio-chile.js';
 
@@ -44,13 +43,6 @@ export function FormularioOrigen() {
         <p>Si vendes hortalizas, inscríbete y declara dónde se cultivaron para solicitar la certificación de su origen.</p>
         <p>La declaración queda pendiente de revisión. El folio es un comprobante de recepción.</p>
         <a className="enlace-aporte" href="/cultivos-verificados">Ver empresas y cultivos verificados</a>
-        <img
-          className="origen-imagen"
-          src={canastaHortalizas}
-          alt="Canasta de mimbre con lechuga, tomates y otras hortalizas"
-          width={474}
-          height={324}
-        />
       </div>
       {folio ? (
         <div className="origen-formulario" role="status" tabIndex={-1} ref={nodo => nodo?.focus()}>
