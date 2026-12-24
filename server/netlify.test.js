@@ -22,9 +22,11 @@ test('la función de Netlify expone la API Express', async () => {
   const mapa = await consultar('/api/mapa');
   assert.equal(mapa.statusCode, 200);
   assert.ok(JSON.parse(mapa.body).tramos.length > 0);
+  assert.match(mapa.headers['netlify-cdn-cache-control'], /public, durable, s-maxage=3600/);
 
   const consulta = await consultar('/api/consulta-territorial', { q: 'a' });
   assert.equal(consulta.statusCode, 400);
+  assert.equal(consulta.headers['netlify-cdn-cache-control'], undefined);
 });
 
 test('la API solo publica la red del Mapocho', async t => {
@@ -38,5 +40,6 @@ test('la API solo publica la red del Mapocho', async t => {
 
   t.mock.method(globalThis, 'fetch', async () => ({ ok: true, json: async () => [] }));
   const consulta = await consultar('/api/consulta-territorial', { q: 'Concón' });
+  assert.equal(consulta.headers['netlify-vary'], 'query=q');
   assert.equal(JSON.parse(consulta.body).resultado, 'sin_vinculo_conocido');
 });
