@@ -88,8 +88,7 @@ export function AccesoEmpresas({ autorizado, cambiarAcceso }) {
   };
 
   return (
-    <details className="origen-formulario" open={definirClave || autorizado || undefined}>
-      <summary>Acceso de administrador</summary>
+    <div className={`origen-formulario origen-acceso${autorizado ? " origen-sesion" : ""}`}>
       {autorizado ? (
         <button type="button" onClick={cerrarSesion}>Cerrar sesión</button>
       ) : (
@@ -106,7 +105,7 @@ export function AccesoEmpresas({ autorizado, cambiarAcceso }) {
             <button type="submit">{acciones[modo]}</button>
           </fieldset>
           {!definirClave && (
-            <p>
+            <div className="origen-acciones">
               {[
                 ['login', 'Iniciar sesión'],
                 ['signup', 'Crear cuenta'],
@@ -118,13 +117,13 @@ export function AccesoEmpresas({ autorizado, cambiarAcceso }) {
                   setMensaje('');
                 }}>{etiqueta}</button>
               ))}
-            </p>
+            </div>
           )}
         </form>
       )}
       {mensaje && <p role="status">{mensaje}</p>}
       {error && <p role="alert">{error}</p>}
-    </details>
+    </div>
   );
 }
 
@@ -157,7 +156,7 @@ export function EditarFicha({ registro, guardar, cancelar }) {
   }
 
   return (
-    <form onSubmit={enviar}>
+    <form className="origen-edicion" onSubmit={enviar}>
       <fieldset disabled={ocupado}>
         <legend>Editar ficha de {registro.vendedor}</legend>
         <label>Nombre de la persona o negocio
@@ -178,8 +177,10 @@ export function EditarFicha({ registro, guardar, cancelar }) {
               maxLength={limite} defaultValue={registro[campo] ?? ''} />
           </label>
         ))}
-        <button type="submit">{ocupado ? 'Guardando…' : 'Guardar cambios'}</button>
-        <button type="button" onClick={cancelar}>Cancelar</button>
+        <div className="origen-acciones">
+          <button type="submit">{ocupado ? 'Guardando…' : 'Guardar cambios'}</button>
+          <button type="button" onClick={cancelar}>Cancelar</button>
+        </div>
       </fieldset>
       {error && <p role="alert">{error}</p>}
     </form>

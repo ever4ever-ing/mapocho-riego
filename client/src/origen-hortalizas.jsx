@@ -143,7 +143,7 @@ export function CultivosVerificados({ administracion = false }) {
   }, [administracion, autorizado]);
 
   return (
-    <section className="origen-contenido" aria-labelledby="verificados-titulo">
+    <section className="origen-contenido origen-directorio" aria-labelledby="verificados-titulo">
       <div className="origen-intro">
         <h1 id="verificados-titulo">{administracion ? 'Administración de empresas' : 'Empresas y cultivos verificados'}</h1>
         {!administracion && (
@@ -154,7 +154,7 @@ export function CultivosVerificados({ administracion = false }) {
         )}
       </div>
       {administracion && <AccesoEmpresas autorizado={autorizado} cambiarAcceso={cambiarAcceso} />}
-      {(!administracion || autorizado) && <div className="origen-formulario">
+      {(!administracion || autorizado) && <div className="origen-formulario origen-resultados">
         {guardado && <p role="status">Ficha guardada.</p>}
         {error && <p role="alert">No se pudo cargar el listado. Recarga la página para intentarlo de nuevo.</p>}
         {!error && registros === null && <p role="status">Cargando listado…</p>}
@@ -163,19 +163,24 @@ export function CultivosVerificados({ administracion = false }) {
           <ul className="origen-listado">
             {registros.map((registro) => (
               <li key={registro.id ?? JSON.stringify([registro.vendedor, registro.hortalizas, registro.comuna, registro.region])}>
-                <h2>{registro.vendedor}</h2>
-                {administracion && autorizado && registro.id && (
-                  editando === registro.id
-                    ? <EditarFicha registro={registro} guardar={guardarFicha} cancelar={() => setEditando(null)} />
-                    : <button type="button" onClick={() => {
+                <div className="origen-resumen">
+                  <div>
+                    <h2>{registro.vendedor}</h2>
+                    <p className="origen-listado-ubicacion">
+                      {[registro.comuna, registro.region].filter(Boolean).join(' · ')}
+                    </p>
+                  </div>
+                  <p className="origen-hortalizas">{registro.hortalizas}</p>
+                  {administracion && editando !== registro.id && (
+                    <button type="button" className="origen-editar" aria-label={`Editar ficha de ${registro.vendedor}`} onClick={() => {
                       setGuardado(false);
                       setEditando(registro.id);
                     }}>Editar ficha</button>
+                  )}
+                </div>
+                {administracion && editando === registro.id && (
+                  <EditarFicha registro={registro} guardar={guardarFicha} cancelar={() => setEditando(null)} />
                 )}
-                <p>{registro.hortalizas}</p>
-                <p className="origen-listado-ubicacion">
-                  {[registro.comuna, registro.region].filter(Boolean).join(' · ')}
-                </p>
                 {registro.id && (
                   <details>
                     <summary>Ver ficha de origen</summary>
