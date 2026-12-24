@@ -422,3 +422,12 @@ p.aviso-mapa { margin: 0; }
 .evidencia-riego p, .evidencia-riego ul { margin: 6px 0 0; }
 .evidencia-riego ul { padding-inline-start: 17px; }
 .evidencia-riego a { color: var(--verde); }
+
+.cruce-subterraneo {
+  max-inline-size: 26ch;
+  border-top: 1px solid var(--borde);
+  padding-top: 8px;
+  line-height: 1.4;
+}
+.cruce-subterraneo p { margin: 4px 0; }
+.cruce-subterraneo a { color: var(--verde); }

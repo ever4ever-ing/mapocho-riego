@@ -581,7 +581,14 @@ function App() {
               {sel && <a className="enlace-listado" href="#detalle-tramo">Detalle</a>}
               <details className="leyenda-desplegable">
                 <summary>Leyenda</summary>
-                <div className="leyenda-mapa"><span><i className="limite-subcuenca alto" />Mapocho Alto</span><span><i className="limite-subcuenca bajo" />Mapocho Bajo</span><span><i className="linea-medida" />{ESTADOS.rojo.nombre}</span><span><i className="linea-potencial" />{ESTADOS.naranjo.nombre}</span><span><i className="linea-estero" />{ESTADOS.gris.nombre}</span>{hayIncidentes && <span><i className="linea-medida" />{ESTADO_INCIDENTE.nombre}</span>}<span><b className="flecha-leyenda">➜</b>Dirección del flujo</span></div>
+                <div className="leyenda-mapa"><span><i className="limite-subcuenca alto" />Mapocho Alto</span><span><i className="limite-subcuenca bajo" />Mapocho Bajo</span><span><i className="linea-medida" />{ESTADOS.rojo.nombre}</span><span><i className="linea-potencial" />{ESTADOS.naranjo.nombre}</span><span><i className="linea-estero" />{ESTADOS.gris.nombre}</span>{hayIncidentes && <span><i className="linea-medida" />{ESTADO_INCIDENTE.nombre}</span>}<span><b className="flecha-leyenda">➜</b>Dirección del flujo</span>
+                  <section className="cruce-subterraneo">
+                    <strong>Cruce subterráneo documentado</strong>
+                    <p>El canal El Carmen cruza por debajo del río Mapocho. Su bocatoma está aguas arriba del cruce y el tramo administrado llega al partidor de Colina y Batuco, en el km 26,8.</p>
+                    <p>Ubicación exacta y trazado bajo el río pendientes de verificar.</p>
+                    <a href="https://www.scmaipo.cl/canalistas/administracion-de-canales/">Sociedad del Canal de Maipo</a>
+                  </section>
+                </div>
               </details>
             </div>
           </div>
