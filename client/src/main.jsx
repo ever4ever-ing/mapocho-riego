@@ -542,7 +542,7 @@ function App() {
   return (
     <main className={sel ? "visor con-detalle" : "visor"}>
       <header className="cabecera">
-        <a className="marca" href="/"><span><Icono tipo="agua" size={25} /></span><div><b>Mapocho Riego</b><small>Cuenca del Mapocho · Segumiento</small></div></a>
+        <a className="marca" href="/"><span><Icono tipo="agua" size={25} /></span><div><b>Mapocho Riego</b><small>Cuenca del Mapocho · Seguimiento</small></div></a>
         <div className="cabecera-acciones">
           <NavegacionVisor pagina="mapa" />
           <a className="enlace-aporte" href="/aporte">Hacer un aporte</a>
@@ -611,7 +611,7 @@ function PaginaVisor({ pagina, children }) {
   return (
     <main className="pagina-aporte pagina-noticias">
       <header className="cabecera">
-        <a className="marca" href="/"><span><Icono tipo="agua" size={25} /></span><div><b>Mapocho Riego</b><small>Cuenca del Mapocho · Prototipo</small></div></a>
+        <a className="marca" href="/"><span><Icono tipo="agua" size={25} /></span><div><b>Mapocho Riego</b><small>Cuenca del Mapocho · Seguimiento</small></div></a>
         <NavegacionVisor pagina={pagina} />
       </header>
       {children}
