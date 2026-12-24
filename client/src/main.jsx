@@ -35,7 +35,7 @@ function PaginaAporte() {
   return (
     <main className="pagina-aporte">
       <header className="cabecera">
-        <a className="marca" href="/"><span><Icono tipo="agua" size={25} /></span><div><b>Mapocho Riego</b><small>Cuenca del Mapocho · Prototipo</small></div></a>
+        <a className="marca" href="/"><span><Icono tipo="agua" size={25} /></span><div><b>Mapocho Riego</b><small>Cuenca del Mapocho · Seguimiento</small></div></a>
         <a className="enlace-volver" href="/">Volver al mapa</a>
       </header>
       <section className="contenido-aporte">
@@ -213,7 +213,7 @@ function CapaRiegoOSM({ onEstado }) {
 }
 
 function FlechasFlujo({ tramo, zoom, seleccionado }) {
-  if (tramo.contexto || tramo.linea.length < 2) return null;
+  if (tramo.contexto || tramo.tipo !== 'río' || tramo.evidenciaGeometria !== 'OSM' || tramo.linea.length < 2) return null;
   const cantidad = seleccionado ? (zoom >= 12 ? 9 : 6) : (zoom >= 11 ? 3 : 2);
   const puntos = Array.from({ length: cantidad }, (_, indice) => {
     const posicion = Math.floor(((indice + 1) / (cantidad + 1)) * (tramo.linea.length - 2));
@@ -259,6 +259,29 @@ function Ruta({ tramo }) {
   );
 }
 
+function EvidenciaRiego({ tramo }) {
+  const documento = tramo.recorridoDocumentado;
+  return (
+    <section className="evidencia-riego" aria-label="Evidencia del recorrido">
+      <h3>Origen y recorrido documentado</h3>
+      {documento ? (
+        <>
+          <p><strong>Origen.</strong> {documento.origen}</p>
+          <p><strong>Recorrido.</strong> {documento.recorrido}</p>
+          <ul>
+            {documento.fuentes.map(fuente => (
+              <li key={fuente.url}><a href={fuente.url}>{fuente.nombre}</a></li>
+            ))}
+          </ul>
+          <p>La referencia describe la red administrada. El caudal, la operación actual y la entrega a un predio requieren evidencia adicional.</p>
+        </>
+      ) : (
+        <p>Sin respaldo documental incorporado para la captación o el recorrido de este canal. El trazado del mapa sirve como referencia cartográfica.</p>
+      )}
+    </section>
+  );
+}
+
 function PerfilLongitudinal({ tramo }) {
   if (!tramo.perfilElevacion?.length) return null;
   const cotas = tramo.perfilElevacion;
@@ -293,7 +316,7 @@ function PerfilLongitudinal({ tramo }) {
         <div><span>Desnivel</span><strong>{numero(cotas[0] - cotas.at(-1))} m</strong></div>
         <div><span>Caudal</span><strong className="sin-dato">Sin medición</strong></div>
       </div>
-      <p>Elevaciones de modelo digital del terreno; son aproximadas y no representan la lámina real del agua. El caudal requiere una estación o aforo verificable.</p>
+      <p>Elevaciones del terreno estimadas con Open-Meteo; son aproximadas y no representan la lámina real del agua. El caudal requiere una estación o aforo verificable.</p>
     </section>
   );
 }
@@ -355,11 +378,19 @@ function Detalle({ tramo, limites, onCerrar }) {
         </div>
       )}
 
-      <div className="subtitulo"><h3>Ruta del agua</h3><Icono tipo="ruta" size={18} /></div>
+      <div className="subtitulo"><h3>Ruta modelada</h3><Icono tipo="ruta" size={18} /></div>
       <Ruta tramo={tramo} />
+      {tramo.tipo === 'canal' && <EvidenciaRiego tramo={tramo} />}
       <PerfilLongitudinal tramo={tramo} />
+      {tramo.id === 'mapocho-alto' && (
+        <section className="evidencia-riego" aria-label="Pronóstico de caudal">
+          <h3>Caudal pronosticado en Los Almendros</h3>
+          <p>La DGA pronosticó 10,2 m³/s para diciembre de 2026 en la estación Río Mapocho en Los Almendros. Es una estimación mensual de deshielo para esa estación, sin aplicación directa a las bocatomas ni a otros tramos.</p>
+          <p><a href="https://dga.mop.gob.cl/uploads/sites/13/2026/10/Pronostico-DGA-Deshielos-2026-2027.pdf#page=15">DGA · Pronóstico 2026–2027, cuadro 4</a></p>
+        </section>
+      )}
 
-      {tramo.bocatomaCerrada && <p className="nota-cierre">Bocatoma reportada cerrada el {fecha(tramo.bocatomaCerrada)}. Confirmar el estado operativo actual antes de usar esta información.</p>}
+      {tramo.bocatomaCerrada && <p className="nota-cierre">El visor registra un posible cierre de esta bocatoma de riego el {fecha(tramo.bocatomaCerrada)}. Fuente del cierre y estado operativo actual pendientes de confirmar.</p>}
     </section>
   );
 }
@@ -526,7 +557,7 @@ function App() {
   return (
     <main className={sel ? "visor con-detalle" : "visor"}>
       <header className="cabecera">
-        <a className="marca" href="/"><span><Icono tipo="agua" size={25} /></span><div><b>Mapocho Riego</b><small>Cuenca del Mapocho · Prototipo</small></div></a>
+        <a className="marca" href="/"><span><Icono tipo="agua" size={25} /></span><div><b>Mapocho Riego</b><small>Cuenca del Mapocho · Segumiento</small></div></a>
         <div className="cabecera-acciones">
           <NavegacionVisor pagina="mapa" />
           <div className="estado-sistema"><i />Actualizado {fecha(datos.ultimaMedicion)}</div>
@@ -557,7 +588,19 @@ function App() {
               {sel && <a className="enlace-listado" href="#detalle-tramo">Detalle</a>}
               <details className="leyenda-desplegable">
                 <summary>Leyenda</summary>
-                <div className="leyenda-mapa"><span><i className="limite-subcuenca alto" />Mapocho Alto</span><span><i className="limite-subcuenca bajo" />Mapocho Bajo</span><span><i className="linea-medida" />{ESTADOS.rojo.nombre}</span><span><i className="linea-potencial" />{ESTADOS.naranjo.nombre}</span><span><i className="linea-estero" />{ESTADOS.gris.nombre}</span>{hayIncidentes && <span><i className="linea-medida" />{ESTADO_INCIDENTE.nombre}</span>}<span><b className="flecha-leyenda">➜</b>Dirección del flujo</span></div>
+                <div className="leyenda-mapa"><span><i className="limite-subcuenca alto" />Mapocho Alto</span><span><i className="limite-subcuenca bajo" />Mapocho Bajo</span><span><i className="linea-medida" />{ESTADOS.rojo.nombre}</span><span><i className="linea-potencial" />{ESTADOS.naranjo.nombre}</span><span><i className="linea-estero" />{ESTADOS.gris.nombre}</span>{hayIncidentes && <span><i className="linea-medida" />{ESTADO_INCIDENTE.nombre}</span>}<span><b className="flecha-leyenda">➜</b>Sentido modelado del cauce</span>
+                  <section className="cruce-subterraneo">
+                    <strong>Fuentes del trazado</strong>
+                    <p><a href="https://www.openstreetmap.org/relation/7548664">Mapocho</a> y <a href="https://www.openstreetmap.org/relation/7548612">Maipo</a> en OpenStreetMap. El tramo inicial del río San Francisco tiene un trazado aproximado.</p>
+                    <p>Las flechas siguen el orden de las coordenadas. Las conexiones del modelo requieren validación hidrológica.</p>
+                  </section>
+                  <section className="cruce-subterraneo">
+                    <strong>Cruce subterráneo documentado</strong>
+                    <p>El canal El Carmen cruza por debajo del río Mapocho. Su bocatoma está aguas arriba del cruce y el tramo administrado llega al partidor de Colina y Batuco, en el km 26,8.</p>
+                    <p>Ubicación exacta y trazado bajo el río pendientes de verificar.</p>
+                    <a href="https://www.scmaipo.cl/canalistas/administracion-de-canales/">Sociedad del Canal de Maipo</a>
+                  </section>
+                </div>
               </details>
             </div>
           </div>

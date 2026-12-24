@@ -17,6 +17,27 @@ const T = (id, nombre, tipo, desde, comunas, linea, extra = {}) => ({ id, nombre
 const cerrada = { bocatomaCerrada: '2026-12-21' };
 const perfil = (cotas) => ({ perfilElevacion: cotas, caudal: null, fuenteCaudal: null });
 
+const fuenteCanales = {
+  nombre: 'Sociedad del Canal de Maipo · Administración de canales',
+  url: 'https://www.scmaipo.cl/canalistas/administracion-de-canales/',
+};
+
+const recorridosDocumentados = {
+  'la-punta': {
+    origen: 'Bocatoma en el río Mapocho.',
+    recorrido: 'El tramo administrado llega al partidor aguas abajo de la canoa sobre el estero Lampa. El canal alimenta las tomas de Pinto Solar, Lo Boza y Romeral.',
+    fuentes: [fuenteCanales],
+  },
+  'san-carlos': {
+    origen: 'Captación en el río Maipo.',
+    recorrido: 'La red pasa por el Complejo Florida. Desde su descarga, el tramo San Carlos Nuevo desemboca en el río Mapocho.',
+    fuentes: [fuenteCanales, {
+      nombre: 'Sociedad del Canal de Maipo · Historia y bocatomas',
+      url: 'https://www.scmaipo.cl/canalistas/nuestra-historia/',
+    }],
+  },
+};
+
 export const tramos = [
   T('san-francisco','Río San Francisco','río',null,['Lo Barnechea'],[[-33.15,-70.283],[-33.24,-70.33],[-33.30,-70.36],[-33.3737,-70.3972]],{ evidenciaGeometria: 'aproximada', ...perfil([3469, 1701, 1129]) }),
   T('mapocho-alto','Mapocho alto','río','san-francisco',['Lo Barnechea','Las Condes','Vitacura','Providencia'],GEOMETRIA_OSM.mapochoAlto,{ evidenciaGeometria: 'OSM', ...perfil([1129, 765, 586]) }),
@@ -50,7 +71,7 @@ export const tramos = [
     evento: 'andina',
     ...perfil([1276, 635, 0]),
   }),
-];
+].map(tramo => ({ ...tramo, recorridoDocumentado: recorridosDocumentados[tramo.id] ?? null }));
 
 // Mediciones en mg/L o mg/kg. Agregar solo datos con fuente verificable.
 export const mediciones = [
