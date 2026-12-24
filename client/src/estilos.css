@@ -32,8 +32,10 @@ main {
   z-index: 1000;
 }
 
-.visor .cabecera {
-  padding-inline-end: 0;
+.visor .cabecera { padding-inline-end: 0; }
+
+.visor .cabecera,
+.consulta-principal {
   background: linear-gradient(rgb(252 254 253 / 82%), rgb(252 254 253 / 88%)),
     #fcfefd url('./cultivos-consulta.webp') center 42% / cover no-repeat;
 }
@@ -174,15 +176,12 @@ main {
   grid-column: 1 / -1;
   min-width: 0;
   padding: 4px clamp(12px, 3vw, 22px);
-  background: linear-gradient(90deg, rgb(16 34 24 / 86%), rgb(16 34 24 / 58%)),
-    #203a2d url('./cultivos-consulta.webp') center 42% / cover no-repeat;
   border-bottom: 1px solid var(--borde);
 }
 .consulta-principal .consulta-territorial,
 .respuesta-consulta { max-width: 640px; margin: 0; }
-.consulta-principal label { margin-bottom: 3px; font-size: .8125rem; color: #fff; }
+.consulta-principal label { margin-bottom: 3px; font-size: .8125rem; }
 .consulta-principal .consulta-campo input { height: 36px; font-size: 16px; }
-.consulta-principal .error-consulta { color: #ffe0dc; }
 .respuesta-consulta { margin-top: 8px; }
 .respuesta-consulta .resultado-territorial { margin-top: 0; }
 :focus-visible { outline: 2px solid #177774; outline-offset: 2px; }
