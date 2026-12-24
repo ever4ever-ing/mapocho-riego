@@ -84,7 +84,7 @@ export function AccesoEmpresas({ autorizado, cambiarAcceso }) {
 
   return (
     <details className="origen-formulario" open={definirClave || autorizado || undefined}>
-      <summary>Administración de empresas</summary>
+      <summary>Acceso de administrador</summary>
       {autorizado ? (
         <button type="button" onClick={cerrarSesion}>Cerrar sesión</button>
       ) : (

@@ -100,7 +100,7 @@ export function FormularioOrigen() {
   );
 }
 
-export function CultivosVerificados() {
+export function CultivosVerificados({ administracion = false }) {
   const [registros, setRegistros] = useState(null);
   const [error, setError] = useState(false);
   const [autorizado, setAutorizado] = useState(false);
@@ -119,6 +119,13 @@ export function CultivosVerificados() {
   }
 
   useEffect(() => {
+    if (administracion && !autorizado) {
+      setRegistros(null);
+      setError(false);
+      setGuardado(false);
+      return;
+    }
+
     const controlador = new AbortController();
 
     async function cargar() {
@@ -126,7 +133,7 @@ export function CultivosVerificados() {
         const respuesta = await fetch('/origenes-verificados', { signal: controlador.signal });
         if (!respuesta.ok) throw new Error('No se pudo cargar el listado.');
         const listado = await respuesta.json();
-        setRegistros(listado);
+        setRegistros(administracion ? listado.filter(registro => registro.id) : listado);
       } catch {
         if (!controlador.signal.aborted) setError(true);
       }
@@ -134,17 +141,21 @@ export function CultivosVerificados() {
 
     cargar();
     return () => controlador.abort();
-  }, []);
+  }, [administracion, autorizado]);
 
   return (
     <section className="origen-contenido" aria-labelledby="verificados-titulo">
       <div className="origen-intro">
-        <h1 id="verificados-titulo">Empresas y cultivos verificados</h1>
-        <p>Consulta las hortalizas y los datos de su lugar de cultivo.</p>
-        <a className="boton-volver" href="/origen-hortalizas">Volver al formulario de origen</a>
+        <h1 id="verificados-titulo">{administracion ? 'Administración de empresas' : 'Empresas y cultivos verificados'}</h1>
+        {!administracion && (
+          <>
+            <p>Consulta las hortalizas y los datos de su lugar de cultivo.</p>
+            <a className="boton-volver" href="/origen-hortalizas">Volver al formulario de origen</a>
+          </>
+        )}
       </div>
-      <AccesoEmpresas autorizado={autorizado} cambiarAcceso={cambiarAcceso} />
-      <div className="origen-formulario">
+      {administracion && <AccesoEmpresas autorizado={autorizado} cambiarAcceso={cambiarAcceso} />}
+      {(!administracion || autorizado) && <div className="origen-formulario">
         {guardado && <p role="status">Ficha guardada.</p>}
         {error && <p role="alert">No se pudo cargar el listado. Recarga la página para intentarlo de nuevo.</p>}
         {!error && registros === null && <p role="status">Cargando listado…</p>}
@@ -154,7 +165,7 @@ export function CultivosVerificados() {
             {registros.map((registro) => (
               <li key={registro.id ?? JSON.stringify([registro.vendedor, registro.hortalizas, registro.comuna, registro.region])}>
                 <h2>{registro.vendedor}</h2>
-                {autorizado && registro.id && (
+                {administracion && autorizado && registro.id && (
                   editando === registro.id
                     ? <EditarFicha registro={registro} guardar={guardarFicha} cancelar={() => setEditando(null)} />
                     : <button type="button" onClick={() => {
@@ -189,7 +200,7 @@ export function CultivosVerificados() {
             ))}
           </ul>
         )}
-      </div>
+      </div>}
     </section>
   );
 }
