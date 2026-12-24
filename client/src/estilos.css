@@ -481,3 +481,9 @@ p.aviso-mapa { margin: 0; }
   .pagina-noticias .cabecera { flex-wrap: wrap; padding-block: 8px; }
   .pestanas-visor { flex-wrap: wrap; }
 }
+
+.origen-listado { list-style: none; margin: 0; padding: 0; overflow-wrap: anywhere; }
+.origen-listado li { display: grid; gap: 6px; }
+.origen-listado li + li { border-top: 1px solid var(--borde); margin-top: 18px; padding-top: 18px; }
+.origen-listado h2 { color: var(--verde); font-size: 1.15rem; }
+.origen-listado-ubicacion { color: #466166; font-size: .9rem; }
