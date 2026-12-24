@@ -44,8 +44,6 @@ main {
 .marca > span { display: grid; place-items: center; width: 40px; height: 40px; color: white; background: var(--verde); border-radius: 12px; }
 .marca b { display: block; font: 800 16px 'Manrope', sans-serif; letter-spacing: -.2px; }
 .marca small { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; }
-.estado-sistema { display: flex; align-items: center; gap: 8px; color: #627579; font-size: 12px; }
-.estado-sistema i { width: 7px; height: 7px; border-radius: 50%; background: #2c977b; box-shadow: 0 0 0 4px #e1f2ed; }
 .cabecera-acciones { display: flex; align-items: center; gap: 14px; }
 .enlace-aporte, .boton-volver { display: inline-block; padding: 10px 15px; color: white; background: var(--verde); border-radius: 9px; font-size: 12px; font-weight: 700; text-decoration: none; }
 .visor .cabecera-acciones .enlace-aporte { margin-inline-end: 8px; }
@@ -271,7 +269,6 @@ p.aviso-mapa { margin: 0; }
 }
 
 @media (max-width: 520px) {
-  .estado-sistema { display: none; }
   .marca { gap: 8px; }
   .marca > span { width: 36px; height: 36px; }
   .marca b { font-size: 14px; }
