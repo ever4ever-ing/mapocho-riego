@@ -4,6 +4,7 @@ const ENDPOINTS = [
   'https://overpass.private.coffee/api/interpreter',
 ];
 const cache = new Map();
+const pendientes = new Map();
 const CACHE_MS = 15 * 60 * 1000;
 
 export function validarVistaRiego(query) {
@@ -58,10 +59,25 @@ export function normalizarRiegoOSM(datos) {
 
 export async function consultarRiegoOSM(vista, tiempoPorEndpoint = 50000) {
   const bbox = [vista.sur, vista.oeste, vista.norte, vista.este].join(',');
-  const clave = [bbox, vista.zoom].join('|');
-  const guardado = cache.get(clave);
+  const guardado = cache.get(bbox);
   if (guardado && Date.now() - guardado.fecha < CACHE_MS) return guardado.datos;
+  if (pendientes.has(bbox)) return pendientes.get(bbox);
+  if (pendientes.size >= 6) throw new Error('La capa regional está ocupada. Intenta nuevamente en unos segundos.');
 
+  const solicitud = solicitarOverpass(bbox, tiempoPorEndpoint);
+  pendientes.set(bbox, solicitud);
+  try {
+    const datos = await solicitud;
+    cache.delete(bbox);
+    if (cache.size >= 16) cache.delete(cache.keys().next().value);
+    cache.set(bbox, { fecha: Date.now(), datos });
+    return datos;
+  } finally {
+    pendientes.delete(bbox);
+  }
+}
+
+async function solicitarOverpass(bbox, tiempoPorEndpoint) {
   const consulta = `[out:json][timeout:${Math.min(45, Math.floor((tiempoPorEndpoint - 1000) / 1000))}];
     (
       way["waterway"~"^(canal|ditch)$"](${bbox});
@@ -81,9 +97,9 @@ export async function consultarRiegoOSM(vista, tiempoPorEndpoint = 50000) {
         signal: AbortSignal.timeout(tiempoPorEndpoint),
       });
       if (!respuesta.ok) throw new Error(`Overpass respondió ${respuesta.status}`);
-      const datos = normalizarRiegoOSM(await respuesta.json());
-      cache.set(clave, { fecha: Date.now(), datos });
-      return datos;
+      const cuerpo = await respuesta.json();
+      if (cuerpo.remark || !Array.isArray(cuerpo.elements)) throw new Error('Overpass devolvió una consulta incompleta.');
+      return normalizarRiegoOSM(cuerpo);
     } catch (error) {
       ultimoError = error;
     }
