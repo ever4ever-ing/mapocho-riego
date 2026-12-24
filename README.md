@@ -1,32 +1,45 @@
 # Vigía Hídrico — Riego del Mapocho
 
-Prototipo de visualización de mediciones y conectividad hídrica entre el evento de origen, los canales de riego, la confluencia con el Maipo y la desembocadura al Pacífico. Requiere Node 20 o superior.
+Prototipo de visualización de mediciones y conectividad hídrica entre el evento de origen, los canales de riego, la confluencia con el Maipo y la desembocadura al Pacífico. Requiere Node.js 20 a 22; se recomienda la versión 22.
 
-   npm.cmd install
-   npm.cmd run dev      # API en :3001, mapa en http://localhost:5173
-   npm.cmd test
-   npm.cmd run build && npm.cmd start   # producción en :3001
+## Desarrollo local
 
-## Netlify
+En Windows:
 
-El proyecto incluye `netlify.toml` para publicar el mapa y ejecutar la API Express como función de Netlify. No es necesario conectar GitHub para un despliegue manual:
+```powershell
+npm.cmd install
+npm.cmd run dev
+```
 
-    npx.cmd netlify-cli login
-    npx.cmd netlify-cli deploy --build --prod
+El mapa está disponible en `http://localhost:5173` y la API en `http://localhost:3001`. Para ejecutar las pruebas y servir la compilación de producción:
 
-Sigue las indicaciones para crear o vincular el sitio. El comando `--prod` publica directamente en producción. Para obtener despliegues automáticos, conecta el repositorio en Netlify con una cuenta que tenga acceso.
+```powershell
+npm.cmd test
+npm.cmd run build
+npm.cmd start
+```
+
+## Despliegue en Netlify
+
+El proyecto incluye `netlify.toml`: compila el mapa en `client/dist` y ejecuta la API Express como función de Netlify.
+
+1. En Netlify, selecciona **Add new project → Import an existing project → GitHub**.
+2. Autoriza el acceso y selecciona `ever4ever-ing/mapocho-riego`.
+3. Comprueba que la rama elegida incluya `netlify.toml` y la carpeta `netlify/functions`, y selecciona **Deploy**.
+4. Una vez publicado, visita `https://TU-SITIO.netlify.app/api/salud` y comprueba que la respuesta incluya `"estado":"ok"`.
+
+Los cambios enviados a la rama conectada activarán nuevos despliegues. También es posible desplegar manualmente:
+
+```powershell
+npx.cmd netlify-cli login
+npx.cmd netlify-cli deploy --build --prod
+```
+
+Sigue las indicaciones para crear o vincular el sitio. `--prod` publica directamente en producción.
 
 La consulta de canales OSM tiene un máximo de 16 segundos por servidor Overpass (hasta tres intentos) para mantenerse dentro del límite de 60 segundos de Netlify. Una consulta lenta puede fallar; la caché de la función es temporal y no se comparte entre instancias.
 
-## Railway
-
-El repositorio incluye `railway.json`: compila `client/dist`, inicia Express con `npm start` y usa `/api/salud` como healthcheck. Railway aporta `PORT` automáticamente; no es necesario configurar una clave de API para los mapas.
-
-Para desplegar desde la CLI:
-
-    railway login
-    railway init
-    railway up
+## Datos y API
 
 - `server/datos.js`: tramos y mediciones (editar aquí).
 - `server/estado.js`: reglas de color y límites.
