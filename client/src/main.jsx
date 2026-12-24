@@ -213,7 +213,7 @@ function CapaRiegoOSM({ onEstado }) {
 }
 
 function FlechasFlujo({ tramo, zoom, seleccionado }) {
-  if (tramo.contexto || tramo.linea.length < 2) return null;
+  if (tramo.contexto || tramo.tipo !== 'río' || tramo.evidenciaGeometria !== 'OSM' || tramo.linea.length < 2) return null;
   const cantidad = seleccionado ? (zoom >= 12 ? 9 : 6) : (zoom >= 11 ? 3 : 2);
   const puntos = Array.from({ length: cantidad }, (_, indice) => {
     const posicion = Math.floor(((indice + 1) / (cantidad + 1)) * (tramo.linea.length - 2));
@@ -316,7 +316,7 @@ function PerfilLongitudinal({ tramo }) {
         <div><span>Desnivel</span><strong>{numero(cotas[0] - cotas.at(-1))} m</strong></div>
         <div><span>Caudal</span><strong className="sin-dato">Sin medición</strong></div>
       </div>
-      <p>Elevaciones de modelo digital del terreno; son aproximadas y no representan la lámina real del agua. El caudal requiere una estación o aforo verificable.</p>
+      <p>Elevaciones del terreno estimadas con Open-Meteo; son aproximadas y no representan la lámina real del agua. El caudal requiere una estación o aforo verificable.</p>
     </section>
   );
 }
@@ -382,6 +382,13 @@ function Detalle({ tramo, limites, onCerrar }) {
       <Ruta tramo={tramo} />
       {tramo.tipo === 'canal' && <EvidenciaRiego tramo={tramo} />}
       <PerfilLongitudinal tramo={tramo} />
+      {tramo.id === 'mapocho-alto' && (
+        <section className="evidencia-riego" aria-label="Pronóstico de caudal">
+          <h3>Caudal pronosticado en Los Almendros</h3>
+          <p>La DGA pronosticó 10,2 m³/s para diciembre de 2026 en la estación Río Mapocho en Los Almendros. Es una estimación mensual de deshielo para esa estación, sin aplicación directa a las bocatomas ni a otros tramos.</p>
+          <p><a href="https://dga.mop.gob.cl/uploads/sites/13/2026/10/Pronostico-DGA-Deshielos-2026-2027.pdf#page=15">DGA · Pronóstico 2026–2027, cuadro 4</a></p>
+        </section>
+      )}
 
       {tramo.bocatomaCerrada && <p className="nota-cierre">El visor registra un posible cierre de esta bocatoma de riego el {fecha(tramo.bocatomaCerrada)}. Fuente del cierre y estado operativo actual pendientes de confirmar.</p>}
     </section>
@@ -581,7 +588,12 @@ function App() {
               {sel && <a className="enlace-listado" href="#detalle-tramo">Detalle</a>}
               <details className="leyenda-desplegable">
                 <summary>Leyenda</summary>
-                <div className="leyenda-mapa"><span><i className="limite-subcuenca alto" />Mapocho Alto</span><span><i className="limite-subcuenca bajo" />Mapocho Bajo</span><span><i className="linea-medida" />{ESTADOS.rojo.nombre}</span><span><i className="linea-potencial" />{ESTADOS.naranjo.nombre}</span><span><i className="linea-estero" />{ESTADOS.gris.nombre}</span>{hayIncidentes && <span><i className="linea-medida" />{ESTADO_INCIDENTE.nombre}</span>}<span><b className="flecha-leyenda">➜</b>Dirección del flujo</span>
+                <div className="leyenda-mapa"><span><i className="limite-subcuenca alto" />Mapocho Alto</span><span><i className="limite-subcuenca bajo" />Mapocho Bajo</span><span><i className="linea-medida" />{ESTADOS.rojo.nombre}</span><span><i className="linea-potencial" />{ESTADOS.naranjo.nombre}</span><span><i className="linea-estero" />{ESTADOS.gris.nombre}</span>{hayIncidentes && <span><i className="linea-medida" />{ESTADO_INCIDENTE.nombre}</span>}<span><b className="flecha-leyenda">➜</b>Sentido modelado del cauce</span>
+                  <section className="cruce-subterraneo">
+                    <strong>Fuentes del trazado</strong>
+                    <p><a href="https://www.openstreetmap.org/relation/7548664">Mapocho</a> y <a href="https://www.openstreetmap.org/relation/7548612">Maipo</a> en OpenStreetMap. El tramo inicial del río San Francisco tiene un trazado aproximado.</p>
+                    <p>Las flechas siguen el orden de las coordenadas. Las conexiones del modelo requieren validación hidrológica.</p>
+                  </section>
                   <section className="cruce-subterraneo">
                     <strong>Cruce subterráneo documentado</strong>
                     <p>El canal El Carmen cruza por debajo del río Mapocho. Su bocatoma está aguas arriba del cruce y el tramo administrado llega al partidor de Colina y Batuco, en el km 26,8.</p>
