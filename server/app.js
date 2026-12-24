@@ -2,6 +2,7 @@ import express from 'express';
 import { datosMapa, mapa, medicionesPublicadas } from './mapa.js';
 import { evaluarTerritorio, ubicarRiesgo } from './estado.js';
 import { consultarRiegoOSM, validarVistaRiego } from './osm-riego.js';
+import { consultarNoticias, segundosRestantes } from './noticias.js';
 
 export const app = express();
 const geocodificacion = new Map();
@@ -38,6 +39,17 @@ app.get('/api/salud', (req, res) => res.json({
   tramos: mapa.length,
   mediciones: medicionesPublicadas.length,
 }));
+
+app.get('/api/noticias', async (req, res) => {
+  try {
+    const datos = await consultarNoticias();
+    return res.set('Netlify-CDN-Cache-Control', `public, durable, s-maxage=${segundosRestantes(datos.actualizado)}`)
+      .set('Cache-Control', 'public, max-age=0, must-revalidate').json(datos);
+  } catch (error) {
+    console.error('No fue posible consultar Google Noticias:', error);
+    return res.status(503).json({ error: 'No fue posible cargar las noticias. Inténtalo más tarde.' });
+  }
+});
 
 app.get('/api/consulta-territorial', async (req, res) => {
   res.set('Netlify-Vary', 'query=q');

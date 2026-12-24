@@ -41,12 +41,15 @@ La consulta de canales OSM tiene un máximo de 16 segundos por servidor Overpass
 
 La página `/aporte` muestra los datos para realizar un aporte voluntario por transferencia.
 
+La página `/noticias` consulta Google Noticias sobre el Mapocho y la contaminación. Prioriza BioBioChile y Cooperativa, y actualiza los resultados cada 15 minutos mientras está abierta; al abrirla también solicita la información vigente. El feed depende de Google Noticias y la selección no verifica las afirmaciones de los medios.
+
 ## Datos y API
 
 - `server/datos.js`: tramos y mediciones (editar aquí).
 - `server/estado.js`: reglas de color y límites.
 
 La API de datos está en `/api/mapa` y el diagnóstico de servicio en `/api/salud`.
+La API de noticias está en `/api/noticias`; la consulta se almacena hasta 15 minutos en la instancia y en la CDN.
 La consulta territorial está en `/api/consulta-territorial?q=NombreComuna`; devuelve una evaluación orientativa de posible implicación, nunca una certificación sanitaria.
 
 Las líneas discontinuas representan una ruta de propagación modelada, no una detección de contaminantes. Los ejes del Mapocho y el Maipo se derivan de las relaciones 7548664 y 7548612 de OpenStreetMap; el resto de trazados y conexiones siguen siendo aproximados y deben reemplazarse por capas oficiales. El fondo utiliza el mapa limpio de OpenStreetMap, sin requerir API key. La ausencia de una medición no implica que el agua sea segura.

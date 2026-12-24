@@ -320,6 +320,7 @@ p.aviso-mapa { margin: 0; }
 .lista-noticias h2 { margin: 6px 0 0; font: 800 clamp(1.125rem, 2.5vw, 1.5rem)/1.25 'Manrope', sans-serif; }
 .lista-noticias footer { justify-content: space-between; padding-top: 9px; border-top: 1px solid var(--borde); font-size: 13px; }
 .lista-noticias footer a { color: var(--verde); font-weight: 700; }
+.reintentar-noticias { min-height: 44px; padding: 8px 14px; color: white; background: var(--verde); border: 0; border-radius: 8px; cursor: pointer; }
 
 @media (max-width: 680px) {
   .visor .cabecera:has(.pestanas-visor) { flex-wrap: wrap; gap: 0 12px; padding-block: 5px; }
