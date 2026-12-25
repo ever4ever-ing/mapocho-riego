@@ -16,11 +16,11 @@ import bocatomasMapocho from './bocatomas-mapocho.json';
 const ZONA_MAPA = latLngBounds([-34.35, -72.05], [-32.4, -69.75]);
 
 const ESTADOS = {
-  rojo: { color: '#db3d3d', nombre: 'Excedencia medida' },
-  naranjo: { color: '#e88927', nombre: 'Conexión potencial' },
-  amarillo: { color: '#d2a51b', nombre: 'Seguimiento incompleto' },
-  verde: { color: '#25846c', nombre: 'Sin excedencia detectada' },
-  gris: { color: '#7c8c91', nombre: 'Sin datos' },
+  rojo: { color: '#db3d3d', nombre: 'Excedencia registrada en una medición' },
+  naranjo: { color: '#e88927', nombre: 'Conexión potencial sin medición específica' },
+  amarillo: { color: '#d2a51b', nombre: 'Antecedentes incompletos o mediciones insuficientes' },
+  verde: { color: '#25846c', nombre: 'Sin excedencia en mediciones disponibles' },
+  gris: { color: '#7c8c91', nombre: 'Sin medición disponible' },
 };
 
 const ESTADO_INCIDENTE = { color: ESTADOS.rojo.color, nombre: 'Incidente fiscalizado' };
@@ -190,7 +190,7 @@ function CapasMapa() {
             attribution="Trazado del flujo · OpenStreetMap"
           />
           <Polyline positions={flujoAguasAbajo} pane="flujo-rio" pathOptions={{ ...estiloFlujo, color: FLUJO.potencial, className: 'tramo-flujo' }}>
-            <Popup>Conexión potencial aguas abajo · Mapocho → Maipo → Pacífico</Popup>
+            <Popup>Conexión hidrológica modelada aguas abajo · Mapocho → Maipo → Pacífico. Sin medición específica en este recorrido.</Popup>
           </Polyline>
           <Polyline positions={GEOMETRIA_OSM.mapochoAlto} pane="flujo-rio" pathOptions={{ ...estiloFlujo, color: FLUJO.medido, className: 'tramo-flujo' }}>
             <Popup>Excedencia de manganeso en una muestra de agua de Lo Barnechea. No confirma contaminación aguas abajo.</Popup>
@@ -391,18 +391,20 @@ function ResultadoTerritorial({ resultado, onTramo }) {
         clase: 'nivel-critico',
         numero: '1',
         etiqueta: 'PRECAUCIÓN ALTA',
-        respuesta: resultado.resultado === 'incidente_verificado' ? 'Incidente bajo fiscalización' : 'Excedencia registrada en la red asociada',
+        respuesta: resultado.resultado === 'incidente_verificado'
+          ? 'Incidente fiscalizado asociado a la zona'
+          : 'Excedencia medida asociada a la red',
         simbolo: '!',
         accion: resultado.resultado === 'incidente_verificado'
           ? 'Solicita trazabilidad y resultados oficiales de agua, suelo o cultivo vinculados al incidente y a tu predio.'
-          : 'Pide trazabilidad y análisis verificable antes de consumir el producto.',
+          : 'Solicita análisis verificable del agua, suelo o cultivo antes de consumir el producto.',
       }
     : resultado.resultado === 'implicacion_posible'
       ? {
           clase: 'nivel-precaucion',
           numero: '2',
           etiqueta: 'VERIFICAR',
-          respuesta: 'Conexión potencial en la zona',
+          respuesta: 'Conexión posible entre la zona y la red',
           simbolo: '?',
           accion: 'Confirma el agua usada, el predio y la fecha exactos de la cosecha.',
         }
@@ -410,7 +412,7 @@ function ResultadoTerritorial({ resultado, onTramo }) {
           clase: 'nivel-indeterminado',
           numero: '3',
           etiqueta: 'ZONA SIN ALERTA CONOCIDA',
-          respuesta: 'No se detecta vínculo con la red afectada',
+          respuesta: 'Sin vínculo conocido con la red afectada',
           simbolo: '✓',
           accion: 'Confirma la fuente de riego y la trazabilidad de tu cosecha con el productor.',
         };
@@ -575,6 +577,11 @@ function App() {
                 <div className="leyenda-mapa">
                   <span><i style={{ borderTopColor: FLUJO.medido }} />Excedencia de manganeso registrada en Lo Barnechea</span>
                   <span><i style={{ borderTopColor: FLUJO.potencial }} />Conexión potencial aguas abajo, sin muestra específica</span>
+                  <span><i className="estado-tramo" style={{ background: ESTADOS.rojo.color }} />Excedencia registrada en una medición</span>
+                  <span><i className="estado-tramo" style={{ background: ESTADOS.naranjo.color }} />Conexión potencial sin medición específica</span>
+                  <span><i className="estado-tramo" style={{ background: ESTADOS.amarillo.color }} />Antecedentes incompletos o mediciones insuficientes</span>
+                  <span><i className="estado-tramo" style={{ background: ESTADOS.verde.color }} />Sin excedencia en mediciones disponibles</span>
+                  <span><i className="estado-tramo" style={{ background: ESTADOS.gris.color }} />Sin medición disponible</span>
                   <span><i className="limite-subcuenca alto" />Mapocho Alto (DGA)</span>
                   <span><i className="limite-subcuenca bajo" />Mapocho Bajo (DGA)</span>
                   <span><i className="limite-cuenca-maipo" />Cuenca del Maipo</span>

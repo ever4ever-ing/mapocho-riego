@@ -131,6 +131,7 @@ main {
 .leyenda-mapa { position: absolute; top: 100%; right: 0; display: flex; flex-direction: column; gap: 8px; width: max-content; max-width: calc(100vw - 32px); padding: 12px; color: #36585c; background: #fcfefd; border: 1px solid var(--borde); border-radius: 10px; box-shadow: 0 5px 24px rgba(27, 59, 62, .18); font-size: 12px; }
 .leyenda-mapa span { display: flex; align-items: center; gap: 7px; }
 .leyenda-mapa i { display: block; width: 22px; flex: none; border-top: 3px solid #db3d3d; }
+.leyenda-mapa .estado-tramo { width: 10px; height: 10px; margin-inline: 6px; border: 0; border-radius: 50%; }
 .leyenda-mapa .linea-potencial { border-top-color: #e88927; border-top-style: dashed; }
 .leyenda-mapa .linea-estero { border-top-color: #9db9c0; border-top-style: dotted; }
 .leyenda-mapa .limite-subcuenca { border-top-style: dashed; }
