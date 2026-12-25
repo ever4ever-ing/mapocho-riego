@@ -1,5 +1,5 @@
 import { CultivosVerificados, FormularioOrigen } from './origen-hortalizas.jsx';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { latLngBounds } from 'leaflet';
 import { CircleMarker, GeoJSON, LayerGroup, LayersControl, MapContainer, Pane, Polyline, Popup, ScaleControl, TileLayer, Tooltip, useMap } from 'react-leaflet';
@@ -415,7 +415,6 @@ function ResultadoTerritorial({ resultado, onTramo }) {
         respuesta: resultado.resultado === 'incidente_verificado'
           ? 'Incidente fiscalizado asociado a la zona'
           : 'Excedencia medida asociada a la red',
-        simbolo: '!',
         accion: resultado.resultado === 'incidente_verificado'
           ? 'Solicita trazabilidad y resultados oficiales de agua, suelo o cultivo vinculados al incidente y a tu predio.'
           : 'Solicita análisis verificable del agua, suelo o cultivo antes de consumir el producto.',
@@ -424,24 +423,25 @@ function ResultadoTerritorial({ resultado, onTramo }) {
       ? {
           clase: 'nivel-precaucion',
           numero: '2',
-          etiqueta: 'VERIFICAR',
+          etiqueta: 'PRECAUCIÓN · POSIBLE CONEXIÓN',
           respuesta: 'Conexión posible entre la zona y la red',
-          simbolo: '?',
-          accion: 'Confirma el agua usada, el predio y la fecha exactos de la cosecha.',
+          accion: 'Para lechugas y otras hortalizas, verifica el predio y el lote, y pide un análisis de metales del producto antes de consumirlo.',
         }
       : {
           clase: 'nivel-indeterminado',
           numero: '3',
-          etiqueta: 'ZONA SIN ALERTA CONOCIDA',
+          etiqueta: 'ANTECEDENTES INSUFICIENTES',
           respuesta: 'Sin vínculo conocido con la red afectada',
-          simbolo: '✓',
           accion: 'Confirma la fuente de riego y la trazabilidad de tu cosecha con el productor.',
         };
   return (
     <section className={`resultado-territorial ${nivel.clase}`} aria-live="polite">
+      {nivel.numero !== '3' && (
+        <p className="resultado-accion">{nivel.accion}</p>
+      )}
       <details>
         <summary className="veredicto-visual">
-          <span className="veredicto-simbolo" aria-hidden="true">{nivel.simbolo}</span>
+          <span className="veredicto-simbolo" aria-hidden="true">{nivel.numero === '3' ? '?' : <Icono tipo="alerta" size={25} />}</span>
           <span className="veredicto-texto">
             <span>{nivel.etiqueta}</span>
             <strong>{nivel.respuesta}</strong>
@@ -480,28 +480,13 @@ function ResultadoTerritorial({ resultado, onTramo }) {
             </div>
           )}
           <p>La consulta usa la comuna y la red hídrica disponible. El abastecimiento de cada predio sigue pendiente de verificación.</p>
-          <p className="recomendacion"><b>Qué hacer ahora:</b> {nivel.accion}</p>
+          {nivel.numero === '3'
+            ? <p className="recomendacion">{nivel.accion}</p>
+            : <p className="recomendacion">Para confirmar la presencia de metales en una lechuga hace falta un análisis del lote. Los datos del agua y la conexión con la red sirven para orientar esa verificación.</p>}
           <small>Confianza {resultado.confianza} · Este resultado orienta la verificación; no reemplaza análisis sanitario de agua, suelo o cultivo.</small>
         </div>
       </details>
     </section>
-  );
-}
-
-function AvisoDeIngreso() {
-  const aviso = useRef(null);
-
-  useEffect(() => {
-    aviso.current.showModal();
-  }, []);
-
-  return (
-    <dialog ref={aviso} className="aviso-ingreso" aria-labelledby="mensaje-ingreso">
-      <p id="mensaje-ingreso">Revisa el origen en el envase de tus verduras y consulta acá si son seguras.</p>
-      <form method="dialog">
-        <button>Cerrar</button>
-      </form>
-    </dialog>
   );
 }
 
@@ -554,13 +539,13 @@ function App() {
     }
   }
 
-  async function consultarTerritorio(evento) {
-    evento.preventDefault();
-    const valor = consulta.trim();
+  async function consultarTerritorio(comuna) {
+    const valor = comuna.trim();
     if (valor.length < 2) {
       setErrorConsulta('Ingresa una ciudad o comuna.');
       return;
     }
+    setConsulta(valor);
     setTerritorio(null);
     setConsultando(true);
     setErrorConsulta('');
@@ -593,12 +578,11 @@ function App() {
         </div>
       </header>
 
-      <AvisoDeIngreso />
       <section className="consulta-principal" aria-labelledby="etiqueta-consulta">
-        <form className="consulta-territorial" onSubmit={consultarTerritorio}>
+        <form className="consulta-territorial" onSubmit={evento => { evento.preventDefault(); consultarTerritorio(consulta); }}>
           <label id="etiqueta-consulta" htmlFor="consulta-comuna">Consulta de antecedentes de riego</label>
           <div className="consulta-campo">
-            <input id="consulta-comuna" value={consulta} onChange={e => setConsulta(e.target.value)} placeholder="Ingresa comuna, ej. Tiltil" autoComplete="address-level2" maxLength="80" />
+            <input id="consulta-comuna" value={consulta} onChange={e => setConsulta(e.target.value)} placeholder="Ej. Peñaflor o Talagante" autoComplete="address-level2" maxLength="80" />
             <button type="submit" disabled={consultando}>{consultando ? 'Consultando…' : 'Consultar'}</button>
           </div>
           {errorConsulta && <p className="error-consulta" role="alert">{errorConsulta}</p>}

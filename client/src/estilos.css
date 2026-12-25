@@ -78,7 +78,7 @@ main {
 .resultado-territorial.nivel-precaucion { --nivel: #9b4d11; --nivel-fondo: #fff7e9; }
 .resultado-territorial.nivel-indeterminado { --nivel: #176a56; --nivel-fondo: #edf9f3; }
 .veredicto-visual { display: flex; gap: 9px; align-items: center; min-height: 48px; padding: 6px 9px; color: white; background: var(--nivel); border-radius: 9px; cursor: pointer; list-style: none; }
-.veredicto-simbolo { display: grid; place-items: center; width: 28px; height: 28px; flex: none; color: var(--nivel); background: white; border-radius: 50%; font: 800 22px/1 'Manrope', sans-serif; box-shadow: inset 0 0 0 4px color-mix(in srgb, var(--nivel) 15%, white); }
+.veredicto-simbolo { display: grid; place-items: center; width: 36px; height: 36px; flex: none; color: var(--nivel); background: white; border-radius: 9px; font: 800 22px/1 'Manrope', sans-serif; }
 .veredicto-texto > span { display: block; font-size: 12px; font-weight: 700; letter-spacing: 1.1px; opacity: .85; }
 .veredicto-texto strong { display: block; margin-top: 2px; font: 800 14px/1.2 'Manrope', sans-serif; }
 .veredicto-visual::-webkit-details-marker { display: none; }
@@ -451,37 +451,6 @@ p.aviso-mapa { margin: 0; }
   .espacio-mapa .lienzo-mapa { height: clamp(303px, 62svh, 640px); }
 }
 
-.aviso-ingreso {
-  width: min(420px, calc(100% - 32px));
-  padding: clamp(16px, 4vw, 20px);
-  border: 1px solid var(--borde);
-  border-radius: 16px;
-  background: linear-gradient(rgb(14 33 28 / 78%), rgb(14 33 28 / 62%)),
-    #183239 url('./frutas-hortalizas-ingreso.webp') center / cover no-repeat;
-  color: white;
-}
-
-.aviso-ingreso::backdrop { background: rgb(24 50 57 / 50%); }
-
-.aviso-ingreso p {
-  margin: 0 0 12px;
-  font-size: clamp(1rem, 2.5vw, 1.125rem);
-  line-height: 1.4;
-  font-weight: 700;
-}
-
-.aviso-ingreso form { text-align: right; }
-
-.aviso-ingreso button {
-  min-height: 44px;
-  padding: 8px 18px;
-  border: 0;
-  border-radius: 8px;
-  background: var(--verde);
-  color: white;
-  cursor: pointer;
-}
-
 .evidencia-riego {
   margin: 12px 0;
   padding: 10px 12px;
@@ -819,3 +788,14 @@ p.aviso-mapa { margin: 0; }
 .popup-medicion .leaflet-popup-tip {
   background: #fcfefd;
 }
+
+.resultado-accion {
+  margin: 0;
+  padding: 8px 10px;
+  border-inline-start: 3px solid var(--nivel);
+  background: var(--nivel-fondo);
+  color: #30241e;
+  font-size: .8125rem;
+  line-height: 1.4;
+}
+.resultado-territorial.nivel-indeterminado { --nivel: #465762; --nivel-fondo: #f0f4f6; }
