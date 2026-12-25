@@ -1,3 +1,5 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
 [build]
   command = "npm run build"
   publish = "client/dist"
@@ -37,11 +39,21 @@
 
 [[redirects]]
   from = "/origen-hortalizas"
+  to = "/registrate"
+  status = 301
+
+[[redirects]]
+  from = "/registrate"
   to = "/index.html"
   status = 200
 
 [[redirects]]
   from = "/origen-hortalizas/"
+  to = "/registrate"
+  status = 301
+
+[[redirects]]
+  from = "/registrate/"
   to = "/index.html"
   status = 200
 

@@ -673,11 +673,11 @@ function PaginaVisor({ pagina, children }) {
 
 const ruta = window.location.pathname.replace(/\/$/, '');
 const paginas = { '/aporte': <PaginaAporte />, '/noticias': <PaginaVisor pagina="noticias"><NoticiasMapocho /></PaginaVisor>,
-  '/origen-hortalizas': <PaginaVisor pagina="origen"><FormularioOrigen /></PaginaVisor>,
-  '/cultivos-verificados': <PaginaVisor pagina="origen"><CultivosVerificados /></PaginaVisor>,
+  '/registrate': <PaginaVisor pagina="origen"><FormularioOrigen /></PaginaVisor>,
+  '/cultivos-verificados': <PaginaVisor pagina="directorio"><CultivosVerificados /></PaginaVisor>,
   '/admin': <PaginaVisor><CultivosVerificados administracion /></PaginaVisor> };
 if (ruta === '/noticias') document.title = 'Noticias de la causa Mapocho | Verdura Segura';
-if (ruta === '/origen-hortalizas') document.title = 'Origen de las hortalizas | Verdura Segura';
+if (ruta === '/registrate') document.title = 'Regístrate | Verdura Segura';
 if (ruta === '' && /(?:^#|&)(?:confirmation_token|recovery_token|invite_token)=/.test(window.location.hash)) {
   window.location.replace('/admin' + window.location.hash);
 }
