@@ -10,6 +10,7 @@ import rioMapochoGeoJSON from './rio-mapocho.geojson?raw';
 import subcuencasMapocho from './subcuencas-mapocho.json';
 import { GEOMETRIA_OSM } from '../../server/geometria-osm.js';
 import bocatomasMapocho from './bocatomas-mapocho.json';
+import { evaluar } from '../../server/estado.js';
 
 // Región Metropolitana y cuencas vecinas, con margen costero en ambas desembocaduras.
 const ZONA_MAPA = latLngBounds([-34.35, -72.05], [-32.4, -69.75]);
@@ -477,8 +478,29 @@ function App() {
   const [consultando, setConsultando] = useState(false);
   const [errorConsulta, setErrorConsulta] = useState('');
   useEffect(() => {
-    fetch('/datos/mapa.json').then(r => { if (!r.ok) throw new Error('API no disponible'); return r.json(); })
-      .then(resultado => { setDatos(resultado); setId(resultado.tramos.find(t => t.estado === 'rojo')?.id || resultado.tramos[0]?.id); })
+    Promise.all([
+      fetch('/datos/mapa.json').then(respuesta => {
+        if (!respuesta.ok) throw new Error('API no disponible');
+        return respuesta.json();
+      }),
+      fetch('/mediciones-agua').then(respuesta => respuesta.ok ? respuesta.json() : []).catch(() => []),
+      fetch('/mediciones-externas').then(respuesta => respuesta.ok ? respuesta.json() : []).catch(() => []),
+    ])
+      .then(([resultado, medicionesAdministrativas, medicionesExternas]) => {
+        const mediciones = [
+          ...resultado.tramos.flatMap(tramo => tramo.mediciones),
+          ...(Array.isArray(medicionesAdministrativas) ? medicionesAdministrativas : []),
+          ...(Array.isArray(medicionesExternas) ? medicionesExternas : []),
+        ].sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
+        const tramos = resultado.tramos.map(tramo => ({
+          ...tramo,
+          mediciones: mediciones.filter(medicion => medicion.tramo === tramo.id),
+          estado: evaluar(resultado.tramos, mediciones, tramo.id),
+        }));
+        const datosActualizados = { ...resultado, tramos };
+        setDatos(datosActualizados);
+        setId(tramos.find(tramo => tramo.estado === 'rojo')?.id || tramos[0]?.id);
+      })
       .catch(() => setError(true));
   }, []);
 

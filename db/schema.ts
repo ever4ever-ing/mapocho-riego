@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
+import { doublePrecision, pgTable, text, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
 
 export const solicitudesOrigen = pgTable('solicitudes_origen', {
   folio: uuid().defaultRandom().primaryKey(),
@@ -33,4 +33,17 @@ export const empresasHorticolas = pgTable('empresas_horticolas', {
   correo: text(),
   instagram: text(),
   observaciones: text(),
+});
+
+export const medicionesAgua = pgTable('mediciones_agua', {
+  id: uuid().defaultRandom().primaryKey(),
+  tramo: varchar({ length: 50 }).notNull(),
+  fecha: varchar({ length: 10 }).notNull(),
+  matriz: varchar({ length: 20 }).default('agua').notNull(),
+  metal: varchar({ length: 30 }).notNull(),
+  valor: doublePrecision().notNull(),
+  fuente: varchar({ length: 500 }).notNull(),
+  puntoMuestreo: varchar('punto_muestreo', { length: 200 }),
+  observaciones: text(),
+  registradaEn: timestamp('registrada_en', { withTimezone: true }).defaultNow().notNull(),
 });

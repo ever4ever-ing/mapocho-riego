@@ -626,6 +626,89 @@ p.aviso-mapa { margin: 0; }
 .origen-ficha dt { font-weight: 600; }
 .origen-ficha dd { margin: 0; }
 
+.mediciones-admin {
+  width: 100%;
+  margin-top: 18px;
+  border: 1px solid var(--borde);
+}
+
+.mediciones-admin h2,
+.mediciones-admin h3 {
+  color: var(--verde);
+  margin: 0;
+}
+
+.mediciones-formulario fieldset {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.mediciones-fuente,
+.mediciones-observaciones {
+  grid-column: 1 / -1;
+}
+
+.mediciones-mensaje {
+  color: #176a56;
+  font-weight: 700;
+}
+
+.mediciones-historial {
+  display: grid;
+  gap: 10px;
+}
+
+.mediciones-historial ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mediciones-historial li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  padding: 12px;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.mediciones-historial li div {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.mediciones-historial small,
+.mediciones-historial li span {
+  color: #687b7f;
+  overflow-wrap: anywhere;
+}
+
+.mediciones-historial button {
+  flex: none;
+  justify-self: end;
+  color: #a42836;
+  background: #fff;
+  border: 1px solid #dfb7bc;
+}
+
+@media (max-width: 620px) {
+  .mediciones-formulario fieldset,
+  .mediciones-historial li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mediciones-historial li {
+    display: grid;
+  }
+}
+
 .corriente-rio {
   animation: corriente-rio 2.2s linear infinite;
 }

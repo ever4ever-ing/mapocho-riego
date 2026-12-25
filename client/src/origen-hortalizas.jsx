@@ -1,4 +1,5 @@
 import { AccesoEmpresas, EditarFicha } from './edicion-empresa.jsx';
+import { ActualizacionesAgua } from './mediciones-agua.jsx';
 import { useEffect, useState } from 'react';
 import { regionesChile } from '../../compartido/territorio-chile.js';
 
@@ -167,6 +168,7 @@ export function CultivosVerificados({ administracion = false }) {
         )}
       </div>
       {administracion && <AccesoEmpresas autorizado={autorizado} cambiarAcceso={cambiarAcceso} />}
+      {administracion && <ActualizacionesAgua autorizado={autorizado} />}
       {(!administracion || autorizado) && <div className="origen-formulario origen-resultados">
         {guardado && <p role="status">Ficha guardada.</p>}
         {error && <p role="alert">No se pudo cargar el listado. Recarga la página para intentarlo de nuevo.</p>}
