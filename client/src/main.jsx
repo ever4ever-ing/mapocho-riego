@@ -193,7 +193,7 @@ function CapasMapa() {
             <Popup>Conexión potencial aguas abajo · Mapocho → Maipo → Pacífico</Popup>
           </Polyline>
           <Polyline positions={GEOMETRIA_OSM.mapochoAlto} pane="flujo-rio" pathOptions={{ ...estiloFlujo, color: FLUJO.medido, className: 'tramo-flujo' }}>
-            <Popup>Mapocho Alto · Tramo asociado al registro de excedencia de manganeso en Lo Barnechea</Popup>
+            <Popup>Excedencia de manganeso en una muestra de agua de Lo Barnechea. No confirma contaminación aguas abajo.</Popup>
           </Polyline>
         </LayerGroup>
       </LayersControl.Overlay>
@@ -573,8 +573,8 @@ function App() {
               <details className="leyenda-desplegable">
                 <summary>Leyenda</summary>
                 <div className="leyenda-mapa">
-                  <span><i style={{ borderTopColor: FLUJO.medido }} />Tramo asociado a excedencia de manganeso</span>
-                  <span><i style={{ borderTopColor: FLUJO.potencial }} />Conexión potencial aguas abajo</span>
+                  <span><i style={{ borderTopColor: FLUJO.medido }} />Excedencia de manganeso registrada en Lo Barnechea</span>
+                  <span><i style={{ borderTopColor: FLUJO.potencial }} />Conexión potencial aguas abajo, sin muestra específica</span>
                   <span><i className="limite-subcuenca alto" />Mapocho Alto (DGA)</span>
                   <span><i className="limite-subcuenca bajo" />Mapocho Bajo (DGA)</span>
                   <span><i className="limite-cuenca-maipo" />Cuenca del Maipo</span>
@@ -599,7 +599,7 @@ function App() {
             <Enfocar tramo={sel} territorio={territorio} seleccion={seleccion} />
           </MapContainer>
           </div>
-          <p className="aviso-mapa">El flujo sigue el Mapocho y el Maipo hasta el Pacífico. El rojo identifica el tramo asociado al registro de manganeso y el naranjo indica la conexión potencial aguas abajo. Puedes ocultar el flujo para consultar los tramos del cauce azul del GeoJSON.</p>
+          <p className="aviso-mapa">El flujo sigue el Mapocho y el Maipo hasta el Pacífico. El rojo indica una muestra con excedencia de manganeso en Lo Barnechea; no implica contaminación confirmada en el resto del tramo. El naranjo representa una conexión potencial aguas abajo sin medición específica. Puedes ocultar el flujo para consultar los tramos del cauce azul del GeoJSON.</p>
         </section>
         <Detalle tramo={sel} limites={datos.limites} onCerrar={() => setId(null)} />
       </div>
