@@ -453,8 +453,8 @@ function ResultadoTerritorial({ resultado, onTramo }) {
       : {
           clase: 'nivel-indeterminado',
           numero: '3',
-          etiqueta: 'ANTECEDENTES INSUFICIENTES',
-          respuesta: 'Sin vínculo conocido con la red afectada',
+          etiqueta: 'BUENAS NOTICIAS',
+          respuesta: 'No se conoce una conexión con la red afectada',
           accion: 'Confirma la fuente de riego y la trazabilidad de tu cosecha con el productor.',
         };
   return (
