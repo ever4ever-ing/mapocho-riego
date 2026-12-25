@@ -204,16 +204,20 @@ main {
 .subtitulo { margin: 17px 0 10px; }
 .subtitulo h3 { margin: 0; font: 700 12px 'Manrope', sans-serif; }
 .subtitulo span, .subtitulo svg { color: #859597; font-size: 12px; }
-.medicion { padding: 12px; background: #f6f8f8; border-radius: 9px; }
-.medicion-valores, .escala { display: flex; justify-content: space-between; align-items: end; }
-.medicion-valores strong { color: #c53c3e; font: 800 20px 'Manrope', sans-serif; }
-.medicion-valores small { color: #718386; font-size: 12px; text-transform: capitalize; }
-.medicion-valores > span { color: #bd4d37; font-size: 12px; font-weight: 700; }
-.barra { position: relative; height: 5px; margin: 10px 0 5px; overflow: visible; background: #dbe4e1; border-radius: 3px; }
-.barra i { display: block; height: 100%; border-radius: 3px; background: #df5750; }
-.barra b { position: absolute; top: -3px; width: 2px; height: 11px; background: #203e42; }
-.escala { color: #879497; font-size: 12px; }
-.fuente { margin: 10px 0 0; color: #748488; font-size: 12px; line-height: 1.4; }
+.mediciones-nota { margin: 0 0 12px; color: #50686c; font-size: 12px; line-height: 1.5; }
+.informe-agua { margin-top: 12px; border: 1px solid #dbe4e1; border-radius: 10px; overflow: hidden; }
+.informe-agua header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; padding: 10px 12px; background: #eaf2ef; }
+.informe-agua h4 { margin: 0; color: #203e42; font-size: 13px; overflow-wrap: anywhere; }
+.informe-agua header span { color: #50686c; font-size: 12px; }
+.informe-agua table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+.informe-agua th, .informe-agua td { padding: 7px clamp(5px, 1.5vw, 12px); text-align: right; vertical-align: top; }
+.informe-agua th:first-child { text-align: left; }
+.informe-agua thead { color: #50686c; background: #f6f8f8; }
+.informe-agua tbody tr { border-top: 1px solid #e6edeb; }
+.informe-agua tbody th { text-transform: capitalize; }
+.informe-agua small { color: #50686c; white-space: nowrap; }
+.comparacion-agua { display: block; margin-top: 2px; color: #50686c; }
+.excedencia-agua { color: #a02e29; font-weight: 800; }
 .sin-medicion { display: flex; gap: 10px; margin-top: 15px; padding: 12px; color: #9a6527; background: #fff7ea; border-radius: 9px; }
 .sin-medicion svg { flex: none; }
 .sin-medicion strong { font-size: 12px; }
@@ -289,7 +293,6 @@ p.aviso-mapa { margin: 0; }
   .estado-riego i, .contenedor-flecha-flujo span::before { animation: none; }
 }
 
-.medicion-valores small { text-transform: none; }
 
 .pestanas-visor { display: flex; gap: 4px; }
 .pestanas-visor a {
