@@ -61,13 +61,22 @@ function Icono({ tipo = 'agua', size = 20 }) {
   return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill={tipo === 'documento' ? 'currentColor' : 'none'} fillRule="evenodd" stroke={tipo === 'documento' ? 'none' : 'currentColor'} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={paths[tipo]} /></svg>;
 }
 
+function CabeceraPrincipal({ pagina }) {
+  return (
+    <header className="cabecera">
+      <a className="marca" href="/"><span><Icono tipo="agua" size={25} /></span><div><b>Verdura Segura</b><small>Cuenca del Mapocho · Seguimiento</small></div></a>
+      <div className="cabecera-acciones">
+        <NavegacionVisor pagina={pagina} />
+        <a className="enlace-aporte" href="/aporte" aria-current={pagina === 'aporte' ? 'page' : undefined}>Hacer un aporte</a>
+      </div>
+    </header>
+  );
+}
+
 function PaginaAporte() {
   return (
     <main className="pagina-aporte">
-      <header className="cabecera">
-        <a className="marca" href="/"><span><Icono tipo="agua" size={25} /></span><div><b>Verdura Segura</b><small>Cuenca del Mapocho · Seguimiento</small></div></a>
-        <a className="enlace-volver" href="/">Volver al mapa</a>
-      </header>
+      <CabeceraPrincipal pagina="aporte" />
       <section className="contenido-aporte">
         <div className="tarjeta-aporte">
           <span className="eyebrow">Apoya el proyecto</span>
@@ -587,20 +596,32 @@ function App() {
     }
   }
 
-  if (error) return <div className="pantalla-estado"><Icono tipo="alerta" size={34} /><h1>No se pudo cargar el mapa</h1><p>Vuelve a intentar cargar la red hídrica.</p><button onClick={() => location.reload()}>Reintentar</button></div>;
-  if (!datos) return <div className="pantalla-estado"><span className="cargador" /><p>Cargando red hídrica…</p></div>;
+  if (!datos) {
+    return (
+      <main className="visor visor-estado">
+        <CabeceraPrincipal pagina="mapa" />
+        {error ? (
+          <div className="pantalla-estado">
+            <Icono tipo="alerta" size={34} />
+            <h1>No se pudo cargar el mapa</h1>
+            <p>Vuelve a intentar cargar la red hídrica.</p>
+            <button onClick={() => location.reload()}>Reintentar</button>
+          </div>
+        ) : (
+          <div className="pantalla-estado" role="status">
+            <span className="cargador" />
+            <p>Cargando red hídrica…</p>
+          </div>
+        )}
+      </main>
+    );
+  }
 
   const sel = datos.tramos.find(t => t.id === id);
 
   return (
     <main className={sel ? "visor con-detalle" : "visor"}>
-      <header className="cabecera">
-        <a className="marca" href="/"><span><Icono tipo="agua" size={25} /></span><div><b>Verdura Segura</b><small>Cuenca del Mapocho · Seguimiento</small></div></a>
-        <div className="cabecera-acciones">
-          <NavegacionVisor pagina="mapa" />
-          <a className="enlace-aporte" href="/aporte">Hacer un aporte</a>
-        </div>
-      </header>
+      <CabeceraPrincipal pagina="mapa" />
 
       <section className="consulta-principal" aria-labelledby="etiqueta-consulta">
         <form className="consulta-territorial" onSubmit={evento => { evento.preventDefault(); consultarTerritorio(consulta); }}>
@@ -662,10 +683,7 @@ function App() {
 function PaginaVisor({ pagina, children }) {
   return (
     <main className="pagina-aporte pagina-noticias">
-      <header className="cabecera">
-        <a className="marca" href="/"><span><Icono tipo="agua" size={25} /></span><div><b>Verdura Segura</b><small>Cuenca del Mapocho · Seguimiento</small></div></a>
-        <NavegacionVisor pagina={pagina} />
-      </header>
+      <CabeceraPrincipal pagina={pagina} />
       {children}
     </main>
   );
