@@ -26,15 +26,14 @@ main {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  min-height: 56px;
   padding: 0 26px;
   background: #fcfefd;
   border-bottom: 1px solid var(--borde);
   z-index: 1000;
 }
 
-.visor .cabecera { padding-inline-end: 0; }
-
-.visor .cabecera,
+.cabecera,
 .consulta-principal {
   background: linear-gradient(rgb(252 254 253 / 82%), rgb(252 254 253 / 88%)),
     #fcfefd url('./cultivos-consulta.webp') center 42% / cover no-repeat;
@@ -46,13 +45,9 @@ main {
 .marca small { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; }
 .cabecera-acciones { display: flex; align-items: center; gap: 14px; }
 .enlace-aporte, .boton-volver { display: inline-block; padding: 10px 15px; color: white; background: var(--verde); border-radius: 9px; font-size: 12px; font-weight: 700; text-decoration: none; }
-.visor .cabecera-acciones .enlace-aporte { margin-inline-end: 8px; }
 .enlace-aporte:hover, .boton-volver:hover { background: #094a4b; }
-.enlace-volver { color: var(--verde); font-size: 12px; font-weight: 700; text-decoration: none; }
-.enlace-volver:hover { text-decoration: underline; }
 
 .pagina-aporte { display: block; min-height: 100%; height: auto; overflow: visible; }
-.pagina-aporte .cabecera { min-height: 60px; }
 .contenido-aporte { display: flex; justify-content: center; padding: clamp(20px, 4vw, 48px) 16px; }
 .tarjeta-aporte { width: min(100%, 520px); padding: clamp(16px, 4vw, 28px); background: #fcfefd; border: 1px solid var(--borde); border-radius: 16px; box-shadow: 0 12px 40px rgba(23, 52, 56, .08); }
 .tarjeta-aporte h1 { margin: 6px 0 8px; font: 800 clamp(1.375rem, 3vw, 1.625rem)/1.2 'Manrope', sans-serif; }
@@ -247,7 +242,8 @@ main {
 .aviso-mapa svg { flex: none; }
 p.aviso-mapa { margin: 0; }
 
-.pantalla-estado { display: flex; height: 100%; flex-direction: column; align-items: center; justify-content: center; color: #536c70; }
+.visor-estado { min-height: 100dvh; }
+.pantalla-estado { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; color: #536c70; }
 .pantalla-estado h1 { margin-bottom: 4px; font: 800 24px 'Manrope', sans-serif; }
 .pantalla-estado p { font-size: 13px; }
 .pantalla-estado button { margin-top: 14px; padding: 9px 16px; color: white; background: var(--verde); border: 0; border-radius: 8px; cursor: pointer; }
@@ -261,7 +257,6 @@ p.aviso-mapa { margin: 0; }
     overflow: visible;
   }
   .cabecera { grid-column: 1; padding: 0 16px; }
-  .visor .cabecera { min-height: 56px; padding-inline-end: 0; }
   .contenido-mapa { overflow: visible; }
   .lienzo-mapa { flex: none; height: clamp(300px, 62svh, 640px); }
   .enlace-listado { display: inline-flex; align-items: center; min-height: 44px; color: var(--verde); font-size: 12px; font-weight: 700; }
@@ -339,7 +334,7 @@ p.aviso-mapa { margin: 0; }
 .reintentar-noticias { min-height: 44px; padding: 8px 14px; color: white; background: var(--verde); border: 0; border-radius: 8px; cursor: pointer; }
 
 @media (max-width: 680px) {
-  .cabecera:has(.pestanas-visor) {
+  .cabecera {
     flex-wrap: wrap;
     gap: 6px 12px;
     padding-block: 8px;
@@ -368,7 +363,7 @@ p.aviso-mapa { margin: 0; }
 }
 
 @media (max-width: 520px) {
-  .visor .cabecera {
+  .cabecera {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 84px;
     grid-template-rows: 44px auto;
@@ -377,25 +372,27 @@ p.aviso-mapa { margin: 0; }
     gap: 0;
   }
 
-  .visor .cabecera-acciones { display: contents; }
-  .visor .cabecera-acciones .enlace-aporte {
+  .cabecera-acciones { display: contents; }
+  .cabecera-acciones .enlace-aporte {
     grid-column: 2;
     grid-row: 1;
-    width: calc(100% - 8px);
+    width: 100%;
     padding: 0 10px;
     line-height: 1.2;
   }
 
-  .visor .pestanas-visor {
+  .pestanas-visor {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     grid-column: 1 / -1;
     grid-row: 2;
-    margin-inline-end: 16px;
   }
+  .pestanas-visor a { padding-inline: 2px; text-align: center; }
 }
 
 @media (max-width: 360px) {
-  .visor .cabecera .marca { align-items: flex-start; }
-  .visor .cabecera .marca b { max-width: 80px; margin-top: 8px; }
+  .cabecera .marca { align-items: flex-start; }
+  .cabecera .marca b { max-width: 80px; margin-top: 8px; }
 }
 
 .espacio-mapa { display: flex; flex-direction: column; min-width: 0; }
