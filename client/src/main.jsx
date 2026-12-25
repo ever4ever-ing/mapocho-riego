@@ -449,7 +449,6 @@ function ResultadoTerritorial({ resultado, onTramo }) {
           numero: '2',
           etiqueta: 'EVIDENCIA DE LA RED HÍDRICA',
           respuesta: evidencia || 'Tramos asociados con distintos niveles de evidencia',
-          accion: 'Para lechugas y otras hortalizas, verifica el predio y el lote, y pide un análisis de metales del producto antes de consumirlo.',
         }
       : {
           clase: 'nivel-indeterminado',
@@ -460,7 +459,7 @@ function ResultadoTerritorial({ resultado, onTramo }) {
         };
   return (
     <section className={`resultado-territorial ${nivel.clase}`} aria-live="polite">
-      {nivel.numero !== '3' && (
+      {nivel.numero === '1' && (
         <p className="resultado-accion">{nivel.accion}</p>
       )}
       <details>
