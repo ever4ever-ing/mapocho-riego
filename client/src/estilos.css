@@ -816,3 +816,14 @@ p.aviso-mapa { margin: 0; }
   font-size: .8125rem;
   line-height: 1.4;
 }
+
+.mapa-cultivo {
+  margin-block: 0.75rem;
+}
+
+.mapa-cultivo-lienzo {
+  height: 270px;
+  border: 1px solid #d5e3d8;
+  border-radius: 12px;
+  isolation: isolate;
+}
