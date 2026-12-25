@@ -43,7 +43,7 @@ function PaginaAporte() {
   return (
     <main className="pagina-aporte">
       <header className="cabecera">
-        <a className="marca" href="/"><span><Icono tipo="agua" size={25} /></span><div><b>Mapocho Riego</b><small>Cuenca del Mapocho · Seguimiento</small></div></a>
+        <a className="marca" href="/"><span><Icono tipo="agua" size={25} /></span><div><b>Verdura Segura</b><small>Cuenca del Mapocho · Seguimiento</small></div></a>
         <a className="enlace-volver" href="/">Volver al mapa</a>
       </header>
       <section className="contenido-aporte">
@@ -407,6 +407,8 @@ function Detalle({ tramo, limites, onCerrar }) {
 
 function ResultadoTerritorial({ resultado, onTramo }) {
   if (!resultado) return null;
+  const estados = new Set(resultado.tramos.map(tramo => tramo.estado));
+  const evidencia = estados.size === 1 ? ESTADOS[resultado.tramos[0].estado]?.nombre : null;
   const nivel = ['implicacion_posible_medicion', 'incidente_verificado'].includes(resultado.resultado)
     ? {
         clase: 'nivel-critico',
@@ -414,7 +416,7 @@ function ResultadoTerritorial({ resultado, onTramo }) {
         etiqueta: 'PRECAUCIÓN ALTA',
         respuesta: resultado.resultado === 'incidente_verificado'
           ? 'Incidente fiscalizado asociado a la zona'
-          : 'Excedencia medida asociada a la red',
+          : 'Excedencia registrada en un tramo asociado',
         accion: resultado.resultado === 'incidente_verificado'
           ? 'Solicita trazabilidad y resultados oficiales de agua, suelo o cultivo vinculados al incidente y a tu predio.'
           : 'Solicita análisis verificable del agua, suelo o cultivo antes de consumir el producto.',
@@ -423,8 +425,8 @@ function ResultadoTerritorial({ resultado, onTramo }) {
       ? {
           clase: 'nivel-precaucion',
           numero: '2',
-          etiqueta: 'PRECAUCIÓN · POSIBLE CONEXIÓN',
-          respuesta: 'Conexión posible entre la zona y la red',
+          etiqueta: 'EVIDENCIA DE LA RED HÍDRICA',
+          respuesta: evidencia || 'Tramos asociados con distintos niveles de evidencia',
           accion: 'Para lechugas y otras hortalizas, verifica el predio y el lote, y pide un análisis de metales del producto antes de consumirlo.',
         }
       : {
@@ -474,7 +476,7 @@ function ResultadoTerritorial({ resultado, onTramo }) {
               <span>Tramos asociados a la consulta</span>
               {resultado.tramos.map(tramo => (
                 <button key={tramo.id} onClick={() => onTramo(tramo.id)}>
-                  <i style={{ background: ESTADOS[tramo.estado].color }} />{tramo.nombre}
+                  <i style={{ background: ESTADOS[tramo.estado].color }} />{tramo.nombre} · {ESTADOS[tramo.estado].nombre}
                 </button>
               ))}
             </div>
@@ -571,7 +573,7 @@ function App() {
   return (
     <main className={sel ? "visor con-detalle" : "visor"}>
       <header className="cabecera">
-        <a className="marca" href="/"><span><Icono tipo="agua" size={25} /></span><div><b>Mapocho Riego</b><small>Cuenca del Mapocho · Seguimiento</small></div></a>
+        <a className="marca" href="/"><span><Icono tipo="agua" size={25} /></span><div><b>Verdura Segura</b><small>Cuenca del Mapocho · Seguimiento</small></div></a>
         <div className="cabecera-acciones">
           <NavegacionVisor pagina="mapa" />
           <a className="enlace-aporte" href="/aporte">Hacer un aporte</a>
@@ -639,7 +641,7 @@ function PaginaVisor({ pagina, children }) {
   return (
     <main className="pagina-aporte pagina-noticias">
       <header className="cabecera">
-        <a className="marca" href="/"><span><Icono tipo="agua" size={25} /></span><div><b>Mapocho Riego</b><small>Cuenca del Mapocho · Seguimiento</small></div></a>
+        <a className="marca" href="/"><span><Icono tipo="agua" size={25} /></span><div><b>Verdura Segura</b><small>Cuenca del Mapocho · Seguimiento</small></div></a>
         <NavegacionVisor pagina={pagina} />
       </header>
       {children}
@@ -652,11 +654,11 @@ const paginas = { '/aporte': <PaginaAporte />, '/noticias': <PaginaVisor pagina=
   '/origen-hortalizas': <PaginaVisor pagina="origen"><FormularioOrigen /></PaginaVisor>,
   '/cultivos-verificados': <PaginaVisor pagina="origen"><CultivosVerificados /></PaginaVisor>,
   '/admin': <PaginaVisor><CultivosVerificados administracion /></PaginaVisor> };
-if (ruta === '/noticias') document.title = 'Noticias de la causa Mapocho | Mapocho Riego';
-if (ruta === '/origen-hortalizas') document.title = 'Origen de las hortalizas | Mapocho Riego';
+if (ruta === '/noticias') document.title = 'Noticias de la causa Mapocho | Verdura Segura';
+if (ruta === '/origen-hortalizas') document.title = 'Origen de las hortalizas | Verdura Segura';
 if (ruta === '' && /(?:^#|&)(?:confirmation_token|recovery_token|invite_token)=/.test(window.location.hash)) {
   window.location.replace('/admin' + window.location.hash);
 }
-if (ruta === '/admin') document.title = 'Administración de empresas | Mapocho Riego';
-if (ruta === '/cultivos-verificados') document.title = 'Empresas y cultivos verificados | Mapocho Riego';
+if (ruta === '/admin') document.title = 'Administración de empresas | Verdura Segura';
+if (ruta === '/cultivos-verificados') document.title = 'Empresas y cultivos verificados | Verdura Segura';
 createRoot(document.getElementById('root')).render(paginas[ruta] ?? <App />);

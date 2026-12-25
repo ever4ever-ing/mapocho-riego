@@ -51,12 +51,12 @@ export function evaluarTerritorio(tramos, consulta) {
     resultado: incidentes.length ? 'incidente_verificado' : medidos.length ? 'implicacion_posible_medicion' : 'implicacion_posible',
     titulo: incidentes.length
       ? 'Incidente ambiental oficial en la cuenca'
-      : medidos.length ? 'Implicación posible con una excedencia medida' : 'La cosecha puede estar implicada',
+      : medidos.length ? 'Implicación posible con una excedencia medida' : 'Tramos asociados a la comuna',
     detalle: incidentes.length
       ? 'La comuna figura en un tramo con un incidente ambiental fiscalizado. Esto no equivale, por sí solo, a una excedencia medida ni a contaminación confirmada de una cosecha.'
       : medidos.length
         ? `La comuna figura en ${medidos.length} tramo${medidos.length === 1 ? '' : 's'} con una excedencia medida aguas arriba o en el propio tramo.`
-        : 'La comuna figura en un curso o canal conectado a la ruta afectada, pero no hay una muestra específica que confirme contaminación del cultivo.',
+        : 'La comuna figura en los tramos listados. Revisa el estado de evidencia de cada tramo y confirma la fuente de riego y el lote con el productor.',
     tramos: vinculados.map(({ id, nombre, tipo, estado }) => ({ id, nombre, tipo, estado })),
     recomendacion: 'Solicita el origen exacto del agua y análisis verificables del lote. No se debe inferir la condición del alimento solo por la comuna.',
     confianza: 'baja',
