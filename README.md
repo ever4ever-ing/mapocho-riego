@@ -1,4 +1,4 @@
-# Vigía Hídrico — Riego del Mapocho
+# Verdura Segura
 
 Prototipo de visualización de mediciones y conectividad hídrica entre el evento de origen, los canales de riego, la confluencia con el Maipo y la desembocadura al Pacífico. Requiere Node.js 20 a 22; se recomienda la versión 22.
 
