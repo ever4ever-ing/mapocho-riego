@@ -43,7 +43,7 @@ export function FormularioOrigen() {
       <div className="origen-intro">
         <h1 id="origen-titulo">Origen de las hortalizas</h1>
         <p>Si vendes hortalizas, inscríbete y declara dónde se cultivaron para solicitar la certificación de su origen.</p>
-        <a className="enlace-aporte" href="/cultivos-verificados">Ver empresas y cultivos verificados</a>
+        <a className="enlace-aporte" href="/cultivos-verificados">Ver directorio de vendedores</a>
       </div>
       {folio ? (
         <div className="origen-formulario" role="status" tabIndex={-1} ref={nodo => nodo?.focus()}>
@@ -150,8 +150,8 @@ export function CultivosVerificados({ administracion = false }) {
 
   const terminos = normalizarBusqueda(busqueda).trim().split(/\s+/).filter(Boolean);
   const resultados = !administracion && terminos.length > 0
-    ? registros?.filter(({ vendedor, hortalizas, predio, comuna, region }) => {
-        const texto = normalizarBusqueda([vendedor, hortalizas, predio, comuna, region].join(' '));
+    ? registros?.filter(({ vendedor, hortalizas, predio, comuna, region, instagram }) => {
+        const texto = normalizarBusqueda([vendedor, hortalizas, predio, comuna, region, instagram].join(' '));
         return terminos.every(termino => texto.includes(termino));
       })
     : registros;
@@ -159,10 +159,10 @@ export function CultivosVerificados({ administracion = false }) {
   return (
     <section className="origen-contenido origen-directorio" aria-labelledby="verificados-titulo">
       <div className="origen-intro">
-        <h1 id="verificados-titulo">{administracion ? 'Administración de empresas' : 'Empresas y cultivos verificados'}</h1>
+        <h1 id="verificados-titulo">{administracion ? 'Administración de empresas' : 'Directorio de vendedores'}</h1>
         {!administracion && (
           <>
-            <p>Consulta las hortalizas y los datos de su lugar de cultivo.</p>
+            <p>Consulta los datos de contacto y origen disponibles. La inclusión en el directorio no certifica la inocuidad de los productos.</p>
             <a className="boton-volver" href="/origen-hortalizas">Volver al formulario de origen</a>
           </>
         )}
@@ -173,11 +173,11 @@ export function CultivosVerificados({ administracion = false }) {
         {guardado && <p role="status">Ficha guardada.</p>}
         {error && <p role="alert">No se pudo cargar el listado. Recarga la página para intentarlo de nuevo.</p>}
         {!error && registros === null && <p role="status">Cargando listado…</p>}
-        {registros?.length === 0 && <p role="status">Aún no hay empresas ni cultivos verificados.</p>}
+        {registros?.length === 0 && <p role="status">Aún no hay vendedores en el directorio.</p>}
         {!administracion && registros?.length > 0 && (
           <div className="origen-busqueda">
             <label>
-              Buscar por empresa, hortaliza o lugar de cultivo
+              Buscar por empresa, Instagram, hortaliza o lugar de cultivo
               <input type="search" value={busqueda} onChange={evento => setBusqueda(evento.target.value)} />
             </label>
             <p role="status">
@@ -197,6 +197,11 @@ export function CultivosVerificados({ administracion = false }) {
                     <p className="origen-listado-ubicacion">
                       {[registro.comuna, registro.region].filter(Boolean).join(' · ')}
                     </p>
+                    {/^@?[a-z0-9._]{1,30}$/i.test(registro.instagram ?? '') && (
+                      <a className="origen-instagram" href={`https://www.instagram.com/${registro.instagram.replace(/^@/, '')}/`}>
+                        Instagram · @{registro.instagram.replace(/^@/, '')}
+                      </a>
+                    )}
                   </div>
                   <p className="origen-hortalizas">{registro.hortalizas}</p>
                   {administracion && editando !== registro.id && (
@@ -218,7 +223,6 @@ export function CultivosVerificados({ administracion = false }) {
                         ['Comuna de cultivo', registro.comuna],
                         ['Región de cultivo', registro.region],
                         ['Correo electrónico', registro.correo],
-                        ['Instagram', registro.instagram],
                       ].map(([etiqueta, valor]) => (
                         <div key={etiqueta}>
                           <dt>{etiqueta}</dt>

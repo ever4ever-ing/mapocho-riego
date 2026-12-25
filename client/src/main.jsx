@@ -682,5 +682,5 @@ if (ruta === '' && /(?:^#|&)(?:confirmation_token|recovery_token|invite_token)=/
   window.location.replace('/admin' + window.location.hash);
 }
 if (ruta === '/admin') document.title = 'Administración de empresas | Verdura Segura';
-if (ruta === '/cultivos-verificados') document.title = 'Empresas y cultivos verificados | Verdura Segura';
+if (ruta === '/cultivos-verificados') document.title = 'Directorio de vendedores | Verdura Segura';
 createRoot(document.getElementById('root')).render(paginas[ruta] ?? <App />);
