@@ -190,10 +190,24 @@ function CapasMapa() {
             attribution="Trazado del flujo · OpenStreetMap"
           />
           <Polyline positions={flujoAguasAbajo} pane="flujo-rio" pathOptions={{ ...estiloFlujo, color: FLUJO.potencial, className: 'tramo-flujo' }}>
-            <Popup>Conexión hidrológica modelada aguas abajo · Mapocho → Maipo → Pacífico. Sin medición específica en este recorrido.</Popup>
+            <Popup className="popup-informacion popup-potencial">
+              <div className="popup-titulo">
+                <span className="popup-indicador" aria-hidden="true" />
+                <strong>Conexión hidrológica modelada</strong>
+              </div>
+              <div className="popup-ruta">Mapocho <span>→</span> Maipo <span>→</span> Pacífico</div>
+              <p>Sin medición específica en este recorrido.</p>
+            </Popup>
           </Polyline>
           <Polyline positions={GEOMETRIA_OSM.mapochoAlto} pane="flujo-rio" pathOptions={{ ...estiloFlujo, color: FLUJO.medido, className: 'tramo-flujo' }}>
-            <Popup>Excedencia de manganeso en una muestra de agua de Lo Barnechea. No confirma contaminación aguas abajo.</Popup>
+            <Popup className="popup-informacion popup-medicion">
+              <div className="popup-titulo">
+                <span className="popup-indicador" aria-hidden="true" />
+                <strong>Excedencia de manganeso registrada</strong>
+              </div>
+              <div className="popup-ruta">Lo Barnechea · Una muestra de agua</div>
+              <p>No confirma contaminación aguas abajo.</p>
+            </Popup>
           </Polyline>
         </LayerGroup>
       </LayersControl.Overlay>
