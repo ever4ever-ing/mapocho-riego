@@ -33,10 +33,11 @@ function Icono({ tipo = 'agua', size = 20 }) {
   const paths = {
     agua: 'M12 2S5 9.2 5 15a7 7 0 0 0 14 0c0-5.8-7-13-7-13Zm-3 13.5a3.5 3.5 0 0 0 3 3.5',
     alerta: 'M12 9v4m0 4h.01M10.3 3.7 2.5 17.2A2 2 0 0 0 4.2 20h15.6a2 2 0 0 0 1.7-2.8L13.7 3.7a2 2 0 0 0-3.4 0Z',
+    documento: 'M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm2 10v2h7v-2Zm0 4v2h7v-2Z',
     ruta: 'M5 18a2 2 0 1 0 0 .1M19 6a2 2 0 1 0 0 .1M5 18c0-7 14-5 14-12',
     cerrar: 'm6 6 12 12M18 6 6 18',
   };
-  return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={paths[tipo]} /></svg>;
+  return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill={tipo === 'documento' ? 'currentColor' : 'none'} fillRule="evenodd" stroke={tipo === 'documento' ? 'none' : 'currentColor'} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={paths[tipo]} /></svg>;
 }
 
 function PaginaAporte() {
@@ -443,7 +444,7 @@ function ResultadoTerritorial({ resultado, onTramo }) {
       )}
       <details>
         <summary className="veredicto-visual">
-          <span className="veredicto-simbolo" aria-hidden="true">{nivel.numero === '3' ? '?' : <Icono tipo="alerta" size={25} />}</span>
+          <span className="veredicto-simbolo" aria-hidden="true"><Icono tipo={nivel.numero === '3' ? 'documento' : 'alerta'} size={25} /></span>
           <span className="veredicto-texto">
             <span>{nivel.etiqueta}</span>
             <strong>{nivel.respuesta}</strong>
