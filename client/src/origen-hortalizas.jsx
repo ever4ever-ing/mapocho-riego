@@ -197,6 +197,11 @@ export function CultivosVerificados({ administracion = false }) {
                     <p className="origen-listado-ubicacion">
                       {[registro.comuna, registro.region].filter(Boolean).join(' · ')}
                     </p>
+                    {/^@?[a-z0-9._]{1,30}$/i.test(registro.instagram ?? '') && (
+                      <a className="origen-instagram" href={`https://www.instagram.com/${registro.instagram.replace(/^@/, '')}/`}>
+                        Instagram · @{registro.instagram.replace(/^@/, '')}
+                      </a>
+                    )}
                   </div>
                   <p className="origen-hortalizas">{registro.hortalizas}</p>
                   {administracion && editando !== registro.id && (
@@ -218,15 +223,10 @@ export function CultivosVerificados({ administracion = false }) {
                         ['Comuna de cultivo', registro.comuna],
                         ['Región de cultivo', registro.region],
                         ['Correo electrónico', registro.correo],
-                        ['Instagram', registro.instagram],
                       ].map(([etiqueta, valor]) => (
                         <div key={etiqueta}>
                           <dt>{etiqueta}</dt>
-                          <dd>
-                            {etiqueta === 'Instagram' && /^@?[a-z0-9._]{1,30}$/i.test(valor ?? '')
-                              ? <a href={`https://www.instagram.com/${valor.replace(/^@/, '')}/`}>{valor}</a>
-                              : valor ?? 'Sin antecedentes confirmados'}
-                          </dd>
+                          <dd>{valor ?? 'Sin antecedentes confirmados'}</dd>
                         </div>
                       ))}
                     </dl>
