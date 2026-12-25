@@ -294,10 +294,65 @@ function PerfilLongitudinal({ tramo }) {
   );
 }
 
+const numeroMedicion = new Intl.NumberFormat('es-CL', { maximumSignificantDigits: 10 });
+const numeroRelacion = new Intl.NumberFormat('es-CL', { maximumFractionDigits: 4 });
+
+function MedicionesTramo({ mediciones, limites }) {
+  const grupos = new Map();
+  for (const medicion of mediciones) {
+    const clave = JSON.stringify([medicion.fecha, medicion.fuente]);
+    const grupo = grupos.get(clave) ?? [];
+    grupo.push(medicion);
+    grupos.set(clave, grupo);
+  }
+  return (
+    <section className="mediciones" aria-label="Medición de agua">
+      <div className="subtitulo"><h3>Medición de agua</h3></div>
+      <p className="mediciones-nota">Referencia de riego NCh 1333. Informe original y punto exacto de muestreo pendientes de verificación.</p>
+      {Array.from(grupos, ([clave, resultados]) => {
+        const [dia, fuente] = JSON.parse(clave);
+        return (
+          <article className="informe-agua" key={clave}>
+            <header>
+              <h4>{fuente || 'Fuente sin identificar'}</h4>
+              <span>{fecha(dia)}</span>
+            </header>
+            <table>
+              <thead><tr><th scope="col">Metal</th><th scope="col">Medido</th><th scope="col">Límite</th></tr></thead>
+              <tbody>
+                {resultados.map((m, indice) => {
+                  const limite = limites[m.metal];
+                  const relacion = limite > 0 ? m.valor / limite : null;
+                  const excede = relacion > 1;
+                  return (
+                    <tr key={`${m.metal}-${indice}`}>
+                      <th scope="row">{m.metal}</th>
+                      <td><strong>{numeroMedicion.format(m.valor)}</strong><small>mg/L</small></td>
+                      <td>
+                        {relacion === null ? 'Sin referencia' : (
+                          <>
+                            {numeroMedicion.format(limite)} <small>mg/L</small>
+                            <span className={excede ? 'comparacion-agua excedencia-agua' : 'comparacion-agua'}>
+                              {relacion > 0 && relacion < 0.0001 ? '<0,0001' : numeroRelacion.format(relacion)}× · {excede ? 'Supera' : relacion === 1 ? 'Igual al límite' : 'Por debajo'}
+                            </span>
+                          </>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </article>
+        );
+      })}
+    </section>
+  );
+}
+
 function Detalle({ tramo, limites, onCerrar }) {
   if (!tramo) return null;
   const estado = estadoTramo(tramo);
-  const medicion = tramo.mediciones[0];
   return (
     <section className="detalle" id="detalle-tramo" aria-labelledby="titulo-tramo">
       <div className="detalle-cabecera">
@@ -310,25 +365,7 @@ function Detalle({ tramo, limites, onCerrar }) {
 
       <div className="pill-grande" style={{ '--estado': estado.color }}><i />{estado.nombre}</div>
       {tramo.mediciones.length > 0 ? (
-        <div className="mediciones">
-          <div className="subtitulo"><h3>Medición de agua</h3><span>{fecha(medicion.fecha)}</span></div>
-          {tramo.mediciones.map((m, indice) => {
-            const limite = limites[m.metal];
-            const porcentaje = Math.min((m.valor / limite) * 100, 100);
-            return (
-              <div className="medicion" key={`${m.metal}-${indice}`}>
-                <div className="medicion-valores">
-                  <div><strong>{numero(m.valor)}</strong><small> mg/L {m.metal}</small></div>
-                  <span>{numero(m.valor / limite)}× el límite</span>
-                </div>
-                <div className="barra"><i style={{ width: `${porcentaje}%` }} /><b style={{ left: `${Math.min((limite / Math.max(m.valor, limite)) * 100, 100)}%` }} /></div>
-                <div className="escala"><span>0</span><span>Límite: {numero(limite)} mg/L</span></div>
-                <p className="fuente">{m.fuente}</p>
-                <p className="fuente">Referencia de riego: NCh 1333. Informe original y punto exacto de muestreo pendientes de verificación.</p>
-              </div>
-            );
-          })}
-        </div>
+        <MedicionesTramo mediciones={tramo.mediciones} limites={limites} />
       ) : (
         <div className="sin-medicion">
           <Icono tipo="alerta" />
