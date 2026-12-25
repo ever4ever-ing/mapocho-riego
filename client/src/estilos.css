@@ -558,6 +558,16 @@ p.aviso-mapa { margin: 0; }
 }
 .origen-directorio h1 { font-size: clamp(1.8rem, 4vw, 2.65rem); }
 .origen-directorio .origen-intro p { margin-block: 8px; }
+.origen-intro-vendedores {
+  padding: clamp(20px, 4vw, 40px);
+  border-radius: 18px;
+  color: #fff;
+  background:
+    linear-gradient(105deg, rgb(12 28 22 / 94%), rgb(12 28 22 / 62%)),
+    #152e25 url('./frutas-hortalizas-ingreso.webp') center / cover no-repeat;
+}
+.origen-intro-vendedores p { max-width: 62ch; color: #fff; }
+
 .origen-acceso { width: min(100%, 460px); }
 .origen-sesion { width: auto; justify-self: end; padding: 0; border: 0; background: transparent; }
 .origen-resultados { padding: 0; gap: 0; overflow: hidden; }
