@@ -14,6 +14,11 @@ function responder(datos: object, status = 200) {
   return Response.json(datos, { status, headers: { 'Cache-Control': 'no-store' } });
 }
 
+// Código de Postgres (p. ej. 42P01: la tabla no existe), sin exponer la conexión.
+function motivo(error: any) {
+  return error?.cause?.code ?? error?.code ?? error?.name ?? 'desconocido';
+}
+
 async function esAdministrador() {
   const usuario = await getUser();
   if (!usuario) return { permitida: false, status: 401, error: 'Inicia sesión para actualizar mediciones.' };
@@ -32,8 +37,8 @@ export default async function medicionesAgua(request: Request, context: { params
     try {
       const mediciones = await drizzle().select().from(medicionesAgua).orderBy(asc(medicionesAgua.fecha));
       return responder(mediciones);
-    } catch {
-      console.error('No se pudieron consultar las mediciones de agua.');
+    } catch (error) {
+      console.error('No se pudieron consultar las mediciones de agua:', motivo(error));
       return responder({ error: 'No se pudieron cargar las mediciones.' }, 503);
     }
   }
@@ -109,8 +114,8 @@ export default async function medicionesAgua(request: Request, context: { params
       observaciones: observaciones || null,
     }).returning();
     return responder(medicion, 201);
-  } catch {
-    console.error('No se pudo guardar la medición de agua.');
+  } catch (error) {
+    console.error('No se pudo guardar la medición de agua:', motivo(error));
     return responder({ error: 'No se pudo guardar la medición.' }, 503);
   }
 }

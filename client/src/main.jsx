@@ -10,7 +10,27 @@ import rioMapochoGeoJSON from './rio-mapocho.geojson?raw';
 import subcuencasMapocho from './subcuencas-mapocho.json';
 import { GEOMETRIA_OSM } from '../../server/geometria-osm.js';
 import bocatomasMapocho from './bocatomas-mapocho.json';
-import { evaluar } from '../../server/estado.js';
+import { evaluar, evaluarTerritorio, normalizarLugar } from '../../server/estado.js';
+import { regionesChile } from '../../compartido/territorio-chile.js';
+
+const COMUNAS = new Map(regionesChile.flatMap(({ comunas }) => comunas).map(nombre => [normalizarLugar(nombre), nombre]));
+
+// Las lecturas guardadas se repiten en el monitoreo externo: se conserva una sola fila.
+function unirMediciones(...listas) {
+  const unicas = new Map();
+  for (const m of listas.flat()) unicas.set([m.tramo, m.fecha, m.matriz, m.metal, m.valor].join('|'), m);
+  return [...unicas.values()].sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
+}
+
+async function pedirMediciones(ruta) {
+  try {
+    const respuesta = await fetch(ruta);
+    const datos = await respuesta.json();
+    return respuesta.ok && Array.isArray(datos) ? datos : null;
+  } catch {
+    return null;
+  }
+}
 
 // Región Metropolitana y cuencas vecinas, con margen costero en ambas desembocaduras.
 const ZONA_MAPA = latLngBounds([-34.35, -72.05], [-32.4, -69.75]);
@@ -174,10 +194,10 @@ function CapasMapa() {
             <Popup className="popup-informacion popup-medicion">
               <div className="popup-titulo">
                 <span className="popup-indicador" aria-hidden="true" />
-                <strong>Excedencia de manganeso registrada</strong>
+                <strong>Metales sobre el límite de riego</strong>
               </div>
-              <div className="popup-ruta">Lo Barnechea · Una muestra de agua</div>
-              <p>No confirma contaminación aguas abajo.</p>
+              <div className="popup-ruta">Lo Barnechea · Mediciones de agua</div>
+              <p>Revisa fechas y valores en el detalle del tramo.</p>
             </Popup>
           </Polyline>
         </LayerGroup>
@@ -309,13 +329,13 @@ function MedicionesTramo({ mediciones, limites }) {
   return (
     <section className="mediciones" aria-label="Medición de agua">
       <div className="subtitulo"><h3>Medición de agua</h3></div>
-      <p className="mediciones-nota">Referencia de riego NCh 1333. Informe original y punto exacto de muestreo pendientes de verificación.</p>
+      <p className="mediciones-nota">Límites de riego según la NCh 1333.</p>
       {Array.from(grupos, ([clave, resultados]) => {
         const [dia, fuente] = JSON.parse(clave);
         return (
           <article className="informe-agua" key={clave}>
             <header>
-              <h4>{fuente || 'Fuente sin identificar'}</h4>
+              <h4>{resultados[0].url ? <a style={{ color: 'inherit' }} href={resultados[0].url} target="_blank" rel="noreferrer">{fuente}</a> : fuente || 'Fuente sin identificar'}</h4>
               <span>{fecha(dia)}</span>
             </header>
             <table>
@@ -328,7 +348,7 @@ function MedicionesTramo({ mediciones, limites }) {
                   return (
                     <tr key={`${m.metal}-${indice}`}>
                       <th scope="row">{m.metal}</th>
-                      <td><strong>{numeroMedicion.format(m.valor)}</strong><small>mg/L</small></td>
+                      <td><strong>{m.bajoDeteccion && '<'}{numeroMedicion.format(m.valor)}</strong><small>mg/L</small></td>
                       <td>
                         {relacion === null ? 'Sin referencia' : (
                           <>
@@ -401,7 +421,7 @@ function Detalle({ tramo, limites, onCerrar }) {
         </section>
       )}
 
-      {tramo.bocatomaCerrada && <p className="nota-cierre">El visor registra un posible cierre de esta bocatoma de riego el {fecha(tramo.bocatomaCerrada)}. Fuente del cierre y estado operativo actual pendientes de confirmar.</p>}
+      {tramo.bocatoma && <p className="nota-cierre">Bocatoma {tramo.bocatoma.abierta ? 'reabierta' : 'cerrada'} desde el {fecha(tramo.bocatoma.desde)}, según el Ministerio de Salud.</p>}
     </section>
   );
 }
@@ -508,23 +528,21 @@ function App() {
         if (!respuesta.ok) throw new Error('API no disponible');
         return respuesta.json();
       }),
-      fetch('/mediciones-agua').then(respuesta => respuesta.ok ? respuesta.json() : []).catch(() => []),
-      fetch('/mediciones-externas').then(respuesta => respuesta.ok ? respuesta.json() : []).catch(() => []),
+      pedirMediciones('/mediciones-agua'),
+      pedirMediciones('/mediciones-externas'),
     ])
       .then(([resultado, medicionesAdministrativas, medicionesExternas]) => {
-        const mediciones = [
-          ...resultado.tramos.flatMap(tramo => tramo.mediciones),
-          ...(Array.isArray(medicionesAdministrativas) ? medicionesAdministrativas : []),
-          ...(Array.isArray(medicionesExternas) ? medicionesExternas : []),
-        ].sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
+        const mediciones = unirMediciones(
+          resultado.tramos.flatMap(tramo => tramo.mediciones), medicionesAdministrativas ?? [], medicionesExternas ?? [],
+        );
         const tramos = resultado.tramos.map(tramo => ({
           ...tramo,
           mediciones: mediciones.filter(medicion => medicion.tramo === tramo.id),
           estado: evaluar(resultado.tramos, mediciones, tramo.id),
         }));
-        const datosActualizados = { ...resultado, tramos };
+        const datosActualizados = { ...resultado, tramos, incompleto: !medicionesAdministrativas || !medicionesExternas };
         setDatos(datosActualizados);
-        setId(tramos.find(tramo => tramo.estado === 'rojo')?.id || tramos[0]?.id);
+        setId(tramos.find(tramo => tramo.id === 'mapocho-alto' && tramo.estado === 'rojo')?.id || tramos.find(tramo => tramo.estado === 'rojo')?.id || tramos[0]?.id);
       })
       .catch(() => setError(true));
   }, []);
@@ -543,11 +561,16 @@ function App() {
   }
 
   async function consultarTerritorio(comuna) {
-    const valor = comuna.trim();
-    if (valor.length < 2) {
-      setErrorConsulta('Ingresa una ciudad o comuna.');
+    const clave = normalizarLugar(comuna);
+    const valor = COMUNAS.get(clave) ?? datos.tramos.flatMap(tramo => tramo.comunas).find(nombre => normalizarLugar(nombre) === clave);
+    // Un nombre mal escrito no puede terminar en un falso "sin vínculo".
+    if (!valor) {
+      setTerritorio(null);
+      setErrorConsulta(clave ? 'No encontramos esa comuna. Revisa el nombre.' : 'Ingresa una comuna.');
       return;
     }
+    // El nivel se calcula con las mediciones en pantalla; el servidor agrega la ubicación.
+    const evaluacion = evaluarTerritorio(datos.tramos, valor);
     setConsulta(valor);
     setTerritorio(null);
     setConsultando(true);
@@ -555,13 +578,11 @@ function App() {
     try {
       const respuesta = await fetch(`/api/consulta-territorial?q=${encodeURIComponent(valor)}`);
       const resultado = await respuesta.json();
-      if (resultado.error) throw new Error(resultado.error);
-      if (!respuesta.ok && !resultado.resultado) throw new Error(resultado.errorUbicacion || 'No se pudo realizar la consulta.');
-      setTerritorio(resultado);
-      if (resultado.tramos[0]) setId(resultado.tramos[0].id);
-    } catch (err) {
-      setErrorConsulta(err.message);
+      setTerritorio({ ...resultado, ...evaluacion });
+    } catch {
+      setTerritorio({ ...evaluacion, errorUbicacion: 'No pudimos ubicar la comuna en el mapa.' });
     } finally {
+      if (evaluacion.tramos[0]) setId(evaluacion.tramos[0].id);
       setConsultando(false);
     }
   }
@@ -604,7 +625,7 @@ function App() {
               <details className="leyenda-desplegable">
                 <summary>Leyenda</summary>
                 <div className="leyenda-mapa">
-                  <span><i style={{ borderTopColor: FLUJO.medido }} />Excedencia de manganeso registrada en Lo Barnechea</span>
+                  <span><i style={{ borderTopColor: FLUJO.medido }} />Metales sobre el límite de riego en Lo Barnechea</span>
                   <span><i style={{ borderTopColor: FLUJO.potencial }} />Conexión potencial aguas abajo, sin muestra específica</span>
                   <span><i className="estado-tramo" style={{ background: ESTADOS.rojo.color }} />Excedencia registrada en una medición</span>
                   <span><i className="estado-tramo" style={{ background: ESTADOS.naranjo.color }} />Conexión potencial sin medición específica</span>
@@ -630,7 +651,7 @@ function App() {
             <Enfocar tramo={sel} territorio={territorio} seleccion={seleccion} />
           </MapContainer>
           </div>
-          <p className="aviso-mapa">El flujo sigue el Mapocho y el Maipo hasta el Pacífico. El rojo indica una muestra con excedencia de manganeso en Lo Barnechea; no implica contaminación confirmada en el resto del tramo. El naranjo representa una conexión potencial aguas abajo sin medición específica. Puedes ocultar el flujo para consultar los tramos del cauce azul del GeoJSON.</p>
+          <p className="aviso-mapa"><span>El flujo sigue el Mapocho y el Maipo hasta el Pacífico. {datos.incompleto && <strong>No pudimos actualizar todas las mediciones; puede haber otras más nuevas. </strong>}El rojo indica mediciones sobre el límite de riego en Lo Barnechea. El naranjo representa una conexión potencial aguas abajo sin medición específica. Puedes ocultar el flujo para consultar los tramos del cauce azul del GeoJSON.</span></p>
         </section>
         <Detalle tramo={sel} limites={datos.limites} onCerrar={() => setId(null)} />
       </div>

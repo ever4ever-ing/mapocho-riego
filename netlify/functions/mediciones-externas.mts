@@ -1,12 +1,16 @@
-import { LIMITES } from '../../server/estado.js';
-
 export const config = { path: '/mediciones-externas' };
 
 const CSV_URL = 'https://alertasanitaria.cl/data/mediciones.csv';
-const CACHE_DURACION_MS = 24 * 60 * 60 * 1000;
+// En plena emergencia, una lectura nueva no puede tardar un día en aparecer.
+// Estaciones del expediente que corresponden a un tramo del mapa.
+const ESTACIONES: Record<string, { tramo: string; punto: string }> = {
+  'RM-LA': { tramo: 'mapocho-alto', punto: 'Río Mapocho en Los Almendros' },
+  'SF-AYL': { tramo: 'san-francisco', punto: 'Río San Francisco, antes del Yerba Loca' },
+};
+const CACHE_DURACION_MS = 30 * 60 * 1000;
 const CACHE_HEADERS = {
-  'Cache-Control': 'public, max-age=86400',
-  'Netlify-CDN-Cache-Control': 'public, durable, s-maxage=86400',
+  'Cache-Control': 'public, max-age=300',
+  'Netlify-CDN-Cache-Control': 'public, durable, s-maxage=1800, stale-while-revalidate=3600',
 };
 let cache: { actualizado: number; datos: object[] } | null = null;
 
@@ -80,11 +84,11 @@ export default async function medicionesExternas(request: Request) {
     const porMuestraYParametro = new Map<string, any>();
 
     for (const fila of filas) {
-      if (fila.estacion !== 'RM-LA') continue;
+      if (!Object.hasOwn(ESTACIONES, fila.estacion)) continue;
       const metal = normalizarParametro(fila.parametro);
       const valor = Number(fila.valor_o_limite);
       if (!metal || !Number.isFinite(valor)) continue;
-      const clave = `${fila.fecha_utc}-${fila.muestra}-${metal}`;
+      const clave = `${fila.estacion}-${fila.fecha_utc}-${fila.muestra}-${metal}`;
       const actual = porMuestraYParametro.get(clave);
       if (!actual || fila.fecha_utc >= actual.fecha_utc) porMuestraYParametro.set(clave, fila);
     }
@@ -92,18 +96,18 @@ export default async function medicionesExternas(request: Request) {
     const datos = [...porMuestraYParametro.values()].map(fila => {
       const metal = normalizarParametro(fila.parametro);
       const valor = Number(fila.valor_o_limite);
-      const limite = LIMITES[metal as keyof typeof LIMITES];
-      const relacionLimite = limite ? `${(valor / limite).toFixed(1)} veces el límite de riego.` : '';
       return {
         externa: true,
-        tramo: 'mapocho-alto',
+        tramo: ESTACIONES[fila.estacion].tramo,
         fecha: fila.fecha_utc.slice(0, 10),
         matriz: 'agua',
         metal,
         valor,
-        fuente: `Anglo American · SMA · ${fila.muestra}`,
-        puntoMuestreo: 'Río Mapocho en Los Almendros',
-        observaciones: `${relacionLimite}${fila.zip ? ` Informe/archivo: ${fila.zip}` : ''}`,
+        fuente: 'Expediente SMA, muestreo de Anglo American',
+        puntoMuestreo: ESTACIONES[fila.estacion].punto,
+        muestra: fila.muestra,
+        bajoDeteccion: fila.operador === '<',
+        url: /^https:\/\/snifa\.sma\.gob\.cl\//.test(fila.zip) ? fila.zip : null,
       };
     });
 
