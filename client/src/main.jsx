@@ -8,7 +8,6 @@ import './estilos.css';
 import { NavegacionVisor, NoticiasMapocho } from './noticias.jsx';
 import rioMapochoGeoJSON from './rio-mapocho.geojson?raw';
 import subcuencasMapocho from './subcuencas-mapocho.json';
-import cuencaMaipoGeoJSON from './cuenca-maipo.geojson?raw';
 import { GEOMETRIA_OSM } from '../../server/geometria-osm.js';
 import bocatomasMapocho from './bocatomas-mapocho.json';
 
@@ -94,8 +93,6 @@ function Punto({ position, color, titulo, detalle }) {
 
 const rioMapocho = JSON.parse(rioMapochoGeoJSON);
 
-const cuencaMaipo = JSON.parse(cuencaMaipoGeoJSON);
-
 const formatoLongitud = new Intl.NumberFormat('es-CL', { maximumFractionDigits: 2 });
 const subcuencasPorCodigo = new Map(subcuencasMapocho.features.map(({ properties }) =>
   [properties.COD_SUBC, properties.nombre]
@@ -127,11 +124,6 @@ function agregarDetalleCauce(entidad, capa) {
   capa.bindPopup(detalle);
 }
 
-function agregarDetalleCuenca(entidad, capa) {
-  const { COD_CUEN, AREAKM2 } = entidad.properties;
-  capa.bindTooltip(`Cuenca del río Maipo · Código ${COD_CUEN} · ${formatoLongitud.format(AREAKM2)} km²`);
-}
-
 const FLUJO = {
   medido: '#af263f',
   potencial: '#b55a10',
@@ -148,29 +140,6 @@ const estiloFlujo = { weight: 5, smoothFactor: 0.3 };
 function CapasMapa() {
   return (
     <LayersControl position="topright">
-      <LayersControl.Overlay name="Límite de la cuenca del Maipo">
-        <GeoJSON
-          data={cuencaMaipo}
-          pane="cuenca-maipo"
-          onEachFeature={agregarDetalleCuenca}
-          attribution="Cuenca del Maipo · GeoJSON aportado"
-          style={{ color: '#715791', weight: 2.5, fill: false }}
-        />
-      </LayersControl.Overlay>
-      <LayersControl.Overlay checked name="Subcuencas del Mapocho (DGA)">
-        <GeoJSON
-          data={subcuencasMapocho}
-          pane="subcuencas"
-          interactive={false}
-          attribution='<a href="https://www.arcgis.com/home/item.html?id=bfa1bb1135ef40478563232431cad838">Subcuencas DGA / MOP</a>'
-          style={entidad => ({
-            color: entidad.properties.COD_SUBC === '0572' ? '#a8c9f3' : '#b5dec5',
-            weight: 2,
-            fillOpacity: 0.14,
-            dashArray: '6 4',
-          })}
-        />
-      </LayersControl.Overlay>
       <LayersControl.Overlay checked name="Cauce del río Mapocho (GeoJSON)">
         <GeoJSON
           data={rioMapocho}
@@ -596,9 +565,6 @@ function App() {
                   <span><i className="estado-tramo" style={{ background: ESTADOS.amarillo.color }} />Antecedentes incompletos o mediciones insuficientes</span>
                   <span><i className="estado-tramo" style={{ background: ESTADOS.verde.color }} />Sin excedencia en mediciones disponibles</span>
                   <span><i className="estado-tramo" style={{ background: ESTADOS.gris.color }} />Sin medición disponible</span>
-                  <span><i className="limite-subcuenca alto" />Mapocho Alto (DGA)</span>
-                  <span><i className="limite-subcuenca bajo" />Mapocho Bajo (DGA)</span>
-                  <span><i className="limite-cuenca-maipo" />Cuenca del Maipo</span>
                   <span><i className="punto-bocatoma" />Bocatoma</span>
                 </div>
               </details>
@@ -608,9 +574,7 @@ function App() {
           <MapContainer center={[-33.50, -71.01]} zoom={9} minZoom={7} zoomSnap={0.25} maxBounds={ZONA_MAPA} maxBoundsViscosity={1} className="mapa" zoomControl={true}>
             <ScaleControl position="bottomleft" imperial={false} maxWidth={120} />
             <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" maxZoom={19} bounds={ZONA_MAPA} noWrap keepBuffer={1} className="capa-mapa-limpio" attribution="© contribuidores de OpenStreetMap" />
-            <Pane name="cuenca-maipo" style={{ zIndex: 360 }} />
             <Pane name="bocatomas-mapocho" style={{ zIndex: 410 }} />
-            <Pane name="subcuencas" style={{ zIndex: 350 }} />
             <Pane name="cauce-mapocho" style={{ zIndex: 390 }} />
             <Pane name="flujo-rio" style={{ zIndex: 395 }} />
             <CapasMapa />
