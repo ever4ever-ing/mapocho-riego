@@ -28,6 +28,8 @@ export function evaluar(tramos, mediciones, id, origen = 'san-francisco') {
 
 export const normalizarLugar = valor => valor.trim().normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
+const GRAVEDAD = ['rojo', 'naranjo', 'amarillo', 'verde', 'gris'];
+
 export function evaluarTerritorio(tramos, consulta) {
   const lugar = normalizarLugar(consulta);
   const vinculados = tramos.filter(tramo => !tramo.contexto && tramo.comunas.some(comuna => normalizarLugar(comuna) === lugar));
@@ -36,8 +38,8 @@ export function evaluarTerritorio(tramos, consulta) {
     return {
       consulta: consulta.trim(),
       resultado: 'sin_vinculo_conocido',
-      titulo: 'Zona sin alerta en la red conocida',
-      detalle: 'No identificamos un vínculo entre esta comuna y los tramos con alerta o riesgo. Aun así, confirma el origen exacto del agua antes de decidir sobre un lote.',
+      titulo: 'Sin conexión conocida con el río',
+      detalle: 'Ningún cauce afectado de esta red cruza o riega la comuna. No equivale a agua segura: confirma el origen exacto del riego.',
       tramos: [],
       recomendacion: 'Verifica el canal, pozo o fuente exacta de riego y conserva la trazabilidad del cultivo.',
       confianza: 'moderada para ubicación',
@@ -51,13 +53,13 @@ export function evaluarTerritorio(tramos, consulta) {
     resultado: incidentes.length ? 'incidente_verificado' : medidos.length ? 'implicacion_posible_medicion' : 'implicacion_posible',
     titulo: incidentes.length
       ? 'Incidente ambiental oficial en la cuenca'
-      : medidos.length ? 'Implicación posible con una excedencia medida' : 'Tramos asociados a la comuna',
+      : medidos.length ? 'Zona comprometida: metales sobre el límite de riego' : 'Zona en riesgo: conectada al río contaminado',
     detalle: incidentes.length
       ? 'La comuna figura en un tramo con un incidente ambiental fiscalizado. Esto no equivale, por sí solo, a una excedencia medida ni a contaminación confirmada de una cosecha.'
       : medidos.length
-        ? `La comuna figura en ${medidos.length} tramo${medidos.length === 1 ? '' : 's'} con una excedencia medida aguas arriba o en el propio tramo.`
-        : 'La comuna figura en los tramos listados. Revisa el estado de evidencia de cada tramo y confirma la fuente de riego y el lote con el productor.',
-    tramos: vinculados.map(({ id, nombre, tipo, estado }) => ({ id, nombre, tipo, estado })),
+        ? `${medidos.map(tramo => tramo.nombre).join(' y ')}: metales sobre el límite de riego en la última medición.`
+        : 'Un cauce conectado al río contaminado cruza o riega la comuna. No supera el límite o aún no tiene medición propia.',
+    tramos: [...vinculados].sort((a, b) => GRAVEDAD.indexOf(a.estado) - GRAVEDAD.indexOf(b.estado)).map(({ id, nombre, tipo, estado }) => ({ id, nombre, tipo, estado })),
     recomendacion: 'Solicita el origen exacto del agua y análisis verificables del lote. No se debe inferir la condición del alimento solo por la comuna.',
     confianza: 'baja',
   };

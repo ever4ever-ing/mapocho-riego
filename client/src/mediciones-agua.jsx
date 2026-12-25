@@ -27,7 +27,8 @@ export function ActualizacionesAgua({ autorizado }) {
 
   async function enviar(evento) {
     evento.preventDefault();
-    const datos = Object.fromEntries(new FormData(evento.currentTarget));
+    const formulario = evento.currentTarget;
+    const datos = Object.fromEntries(new FormData(formulario));
     datos.valor = Number(datos.valor);
     setEnviando(true);
     setMensaje('');
@@ -41,7 +42,7 @@ export function ActualizacionesAgua({ autorizado }) {
       const resultado = await respuesta.json();
       if (!respuesta.ok) throw new Error(resultado.error || 'No se pudo guardar la medición.');
       setMensaje('Medición guardada y publicada en el mapa.');
-      evento.currentTarget.reset();
+      formulario.reset();
       await cargar();
     } catch (err) {
       setError(err.message);
@@ -114,7 +115,7 @@ export function ActualizacionesAgua({ autorizado }) {
               <li key={medicion.id}>
                 <div>
                   <strong>{medicion.metal}: {medicion.valor} mg/L</strong>
-                  <span>{tramos.find(tramo => tramo.id === medicion.tramo)?.nombre || medicion.tramo} · {medicion.fecha}</span>
+                  <span>{tramos.find(tramo => tramo.id === medicion.tramo)?.nombre || medicion.tramo} • {medicion.fecha}</span>
                   {medicion.puntoMuestreo && <small>Punto: {medicion.puntoMuestreo}</small>}
                   <small>Fuente: {medicion.fuente}</small>
                 </div>

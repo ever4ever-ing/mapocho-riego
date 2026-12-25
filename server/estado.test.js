@@ -4,7 +4,7 @@ import { tramos, mediciones } from './datos.js';
 import { evaluar, evaluarTerritorio, recorrido, ubicarRiesgo } from './estado.js';
 
 test('excedencia pinta rojo', () => assert.equal(evaluar(tramos, mediciones, 'mapocho-alto'), 'rojo'));
-test('aguas abajo sin muestra es naranjo', () => assert.equal(evaluar(tramos, mediciones, 'mallarauco'), 'naranjo'));
+test('aguas abajo sin muestra es naranjo', () => assert.equal(evaluar(tramos, mediciones, 'mapocho-bajo'), 'naranjo'));
 test('la ruta modelada llega hasta la desembocadura', () => {
   assert.equal(recorrido(tramos, 'maipo-bajo').at(-1), 'san-francisco');
   assert.equal(evaluar(tramos, mediciones, 'maipo-bajo'), 'naranjo');
@@ -24,7 +24,8 @@ test('consulta territorial reconoce acentos y puede indicar riesgo posible', () 
 test('consulta territorial desconocida no declara seguridad', () => {
   const resultado = evaluarTerritorio(tramos, 'Tiltil');
   assert.equal(resultado.resultado, 'sin_vinculo_conocido');
-  assert.match(resultado.titulo, /sin alerta/i);
+  assert.match(resultado.titulo, /sin conexión conocida/i);
+  assert.match(resultado.detalle, /no equivale a agua segura/i);
   assert.match(resultado.detalle, /confirma el origen exacto/i);
   assert.equal(resultado.tramos.length, 0);
 });
@@ -76,4 +77,24 @@ test('incidente Andina se modela separado del evento Mapocho', () => {
   const territorio = evaluarTerritorio(tramos.map(t => ({ ...t, estado: evaluar(tramos, mediciones, t.id) })), 'Los Andes');
   assert.equal(territorio.resultado, 'incidente_verificado');
   assert.match(territorio.detalle, /no equivale.*excedencia medida/i);
+});
+
+test('las mediciones oficiales de canales definen su estado', () => {
+  assert.equal(evaluar(tramos, mediciones, 'las-mercedes'), 'rojo');
+  assert.equal(evaluar(tramos, mediciones, 'san-francisco'), 'rojo');
+  assert.equal(evaluar(tramos, mediciones, 'mallarauco'), 'amarillo');
+});
+
+test('toda comuna que el Mapocho bordea o riega recibe aviso', () => {
+  const mapa = tramos.map(t => ({ ...t, estado: evaluar(tramos, mediciones, t.id) }));
+  for (const comuna of ['Lo Barnechea', 'Vitacura', 'Las Condes', 'La Reina', 'Huechuraba', 'Providencia', 'Recoleta',
+    'Independencia', 'Santiago', 'Renca', 'Quinta Normal', 'Cerro Navia', 'Pudahuel', 'Maipú', 'Padre Hurtado',
+    'Peñaflor', 'Talagante', 'El Monte', 'Curacaví', 'María Pinto', 'Melipilla']) {
+    assert.notEqual(evaluarTerritorio(mapa, comuna).resultado, 'sin_vinculo_conocido', comuna);
+  }
+});
+
+test('la consulta ordena primero el tramo más grave', () => {
+  const mapa = tramos.map(t => ({ ...t, estado: evaluar(tramos, mediciones, t.id) }));
+  assert.equal(evaluarTerritorio(mapa, 'Padre Hurtado').tramos[0].estado, 'rojo');
 });
