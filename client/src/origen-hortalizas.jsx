@@ -305,13 +305,15 @@ export function CultivosVerificados({ administracion = false }) {
                 <div className="origen-resumen">
                   <div>
                     <h2>{registro.vendedor}</h2>
-                    <p className="origen-listado-ubicacion">
-                      {[registro.comuna, registro.region].filter(Boolean).join(' · ')}
-                    </p>
+                    {administracion && (
+                      <p className="origen-listado-ubicacion">
+                        {[registro.comuna, registro.region].filter(Boolean).join(' · ')}
+                      </p>
+                    )}
                     <InstagramEmpresa empresa={registro} />
                   </div>
                   <p className="origen-hortalizas">
-                    {!administracion && <strong>Hortalizas</strong>}
+                    {!administracion && registro.hortalizas !== 'Hortalizas por confirmar' && <strong>Hortalizas</strong>}
                     {registro.hortalizas}
                   </p>
                   {administracion && editando !== registro.id && (
@@ -321,33 +323,35 @@ export function CultivosVerificados({ administracion = false }) {
                     }}>Editar ficha</button>
                   )}
                 </div>
-                {!administracion && (
-                  <div className="riego-y-mapa">
-                    <AvisoFuenteAgua fuenteAgua={registro.fuenteAgua} />
-                    {(registro.comuna || registro.region)
-                      ? <MapaComunaCultivo key={JSON.stringify([registro.comuna, registro.region])} comuna={registro.comuna} region={registro.region} />
-                      : <p className="mapa-cultivo">Ubicación de cultivo por confirmar.</p>}
-                  </div>
-                )}
                 {administracion && editando === registro.id && (
                   <EditarFicha registro={registro} guardar={guardarFicha} cancelar={() => setEditando(null)} />
                 )}
-                {registro.id && (
+                {(!administracion || registro.id) && (
                   <details>
                     <summary>Ver ficha de origen</summary>
-                    <dl className="origen-ficha">
-                      {[
-                        ['Nombre del predio o sector de cultivo', registro.predio],
-                        ['Comuna de cultivo', registro.comuna],
-                        ['Región de cultivo', registro.region],
-                        ['Correo electrónico', registro.correo],
-                      ].map(([etiqueta, valor]) => (
-                        <div key={etiqueta}>
-                          <dt>{etiqueta}</dt>
-                          <dd>{valor ?? 'Sin antecedentes confirmados'}</dd>
-                        </div>
-                      ))}
-                    </dl>
+                    {!administracion && (
+                      <div className="riego-y-mapa">
+                        <AvisoFuenteAgua fuenteAgua={registro.fuenteAgua} />
+                        {(registro.comuna || registro.region)
+                          ? <MapaComunaCultivo key={JSON.stringify([registro.comuna, registro.region])} comuna={registro.comuna} region={registro.region} />
+                          : <p className="mapa-cultivo">Ubicación de cultivo por confirmar.</p>}
+                      </div>
+                    )}
+                    {registro.id && (
+                      <dl className="origen-ficha">
+                        {[
+                          ['Nombre del predio o sector de cultivo', registro.predio],
+                          ['Comuna de cultivo', registro.comuna],
+                          ['Región de cultivo', registro.region],
+                          ['Correo electrónico', registro.correo],
+                        ].map(([etiqueta, valor]) => (
+                          <div key={etiqueta}>
+                            <dt>{etiqueta}</dt>
+                            <dd>{valor ?? 'Sin antecedentes confirmados'}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    )}
                   </details>
                 )}
               </li>
