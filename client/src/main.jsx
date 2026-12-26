@@ -84,8 +84,11 @@ function PaginaAporte() {
           <h1>Aporte voluntario</h1>
           <p>Si deseas apoyar este proyecto, puedes realizar una transferencia con los siguientes datos:</p>
           <dl className="datos-aporte">
-            <div><dt>Banco</dt><dd>BancoEstado</dd></div>
-            <div><dt>Cuenta RUT</dt><dd>19479129-1</dd></div>
+            <div><dt>Titular</dt><dd>Ever Alvarado</dd></div>
+            <div><dt>RUT</dt><dd>19479129-1</dd></div>
+            <div><dt>Banco</dt><dd>Banco Santander</dd></div>
+            <div><dt>Tipo de cuenta</dt><dd>Cuenta corriente</dd></div>
+            <div><dt>Número de cuenta</dt><dd>82917608</dd></div>
           </dl>
           <p className="nota-aporte">Confirma los datos del destinatario con @deverlabs antes de transferir.</p>
           <a className="boton-volver" href="/">Volver al mapa</a>
