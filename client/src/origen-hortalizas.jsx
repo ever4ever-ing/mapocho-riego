@@ -341,7 +341,7 @@ export function CatalogoOrigen() {
   return (
     <section className="catalogo-origen" aria-labelledby="titulo-catalogo-origen">
       <header>
-        <h2 id="titulo-catalogo-origen">¿De dónde vienen?</h2>
+        <h1 id="titulo-catalogo-origen">¿De dónde vienen?</h1>
         <p>Origen de nuestras frutas y verduras, informado por los productores</p>
       </header>
       <div className="catalogo-origen-controles">

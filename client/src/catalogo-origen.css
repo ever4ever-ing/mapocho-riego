@@ -11,7 +11,7 @@
   color: var(--catalogo-tinta);
 }
 
-.catalogo-origen h2 {
+.catalogo-origen h1 {
   margin: 0;
   font-size: clamp(2rem, 5vw, 3.5rem);
   line-height: 1.1;
