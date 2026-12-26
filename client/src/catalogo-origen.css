@@ -85,3 +85,33 @@
     grid-template-columns: 1fr;
   }
 }
+
+.aviso-fuente-agua {
+  margin-block: 0.35rem;
+  padding: 0.3rem 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.35;
+  border-inline-start: 3px solid #9b671c;
+  border-radius: 4px;
+  background: #fff4db;
+  color: #573b13;
+}
+
+.riego-y-mapa {
+  display: contents;
+}
+
+@media (min-width: 600px) {
+  .riego-y-mapa {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    margin-block-start: 4px;
+  }
+
+  .riego-y-mapa .aviso-fuente-agua {
+    flex: 1 1 17rem;
+    margin: 0;
+  }
+}
