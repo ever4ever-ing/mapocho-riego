@@ -579,7 +579,7 @@ function App() {
   const [datos, setDatos] = useState(null);
   const [error, setError] = useState(false);
   const [id, setId] = useState(null);
-  const [detalleAbierto, setDetalleAbierto] = useState(true);
+  const [detalleAbierto, setDetalleAbierto] = useState(false);
   const [seleccion, setSeleccion] = useState(0);
   const [consulta, setConsulta] = useState('');
   const [territorio, setTerritorio] = useState(null);
@@ -659,7 +659,6 @@ function App() {
   function enfocarTramo(tramo) {
     limpiarCultivo();
     setId(tramo);
-    setDetalleAbierto(true);
     setTerritorio(null);
     setSeleccion(n => n + 1);
   }
@@ -717,7 +716,6 @@ function App() {
     } finally {
       if (evaluacion.tramos[0]) {
         setId(evaluacion.tramos[0].id);
-        setDetalleAbierto(true);
       }
       setConsultando(false);
     }
