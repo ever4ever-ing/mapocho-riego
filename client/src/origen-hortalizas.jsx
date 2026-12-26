@@ -163,6 +163,7 @@ function normalizarBusqueda(texto) {
 
 export function CultivosVerificados({ administracion = false }) {
   const [busqueda, setBusqueda] = useState('');
+  const [regionFiltro, setRegionFiltro] = useState('');
   const [registros, setRegistros] = useState(null);
   const [error, setError] = useState(false);
   const [autorizado, setAutorizado] = useState(false);
@@ -205,16 +206,17 @@ export function CultivosVerificados({ administracion = false }) {
     return () => controlador.abort();
   }, [administracion, autorizado]);
 
-  const terminos = normalizarBusqueda(busqueda).trim().split(/\s+/).filter(Boolean);
-  const resultados = !administracion && terminos.length > 0
-    ? registros?.filter(({ vendedor, hortalizas, predio, comuna, region, instagram }) => {
-        const texto = normalizarBusqueda([vendedor, hortalizas, predio, comuna, region, instagram].join(' '));
-        return terminos.every(termino => texto.includes(termino));
-      })
-    : registros;
+  const terminos = normalizarBusqueda(busqueda).split(/\s+/).map(termino => termino.replace(/^@/, '')).filter(Boolean);
+  const regiones = [...new Set(registros?.map(registro => registro.region).filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b, 'es'));
+  const resultados = administracion ? registros : registros?.filter(registro => {
+    const { vendedor, hortalizas, predio, comuna, region, instagram } = registro;
+    const texto = normalizarBusqueda([vendedor, hortalizas, predio, comuna, region, instagram].join(' '));
+    return (!regionFiltro || region === regionFiltro) && terminos.every(termino => texto.includes(termino));
+  });
 
   return (
-    <section className="origen-contenido origen-directorio" aria-labelledby="verificados-titulo">
+    <section className={administracion ? "origen-contenido origen-directorio" : "origen-contenido origen-directorio catalogo-vendedores"} aria-labelledby="verificados-titulo">
       <div className={administracion ? "origen-intro" : "origen-intro origen-intro-vendedores"}>
         <h1 id="verificados-titulo">{administracion ? 'Administración de empresas' : 'Directorio de vendedores'}</h1>
       </div>
@@ -227,15 +229,34 @@ export function CultivosVerificados({ administracion = false }) {
         {registros?.length === 0 && <p role="status">Aún no hay vendedores en el directorio.</p>}
         {!administracion && registros?.length > 0 && (
           <div className="origen-busqueda">
-            <label>
-              Buscar por empresa, Instagram, hortaliza o lugar de cultivo
-              <input type="search" value={busqueda} onChange={evento => setBusqueda(evento.target.value)} />
-            </label>
-            <p role="status">
-              {resultados.length === 0
-                ? 'No se encontraron coincidencias.'
-                : resultados.length === 1 ? '1 resultado' : `${resultados.length} resultados`}
-            </p>
+            <div className="catalogo-filtros">
+              <label>
+                Buscar en el catálogo
+                <input type="search" placeholder="Empresa, @usuario, hortaliza o comuna"
+                  value={busqueda} onChange={evento => setBusqueda(evento.target.value)} />
+              </label>
+              {regiones.length > 0 && (
+                <label>
+                  Región de cultivo
+                  <select value={regionFiltro} onChange={evento => setRegionFiltro(evento.target.value)}>
+                    <option value="">Todas las regiones</option>
+                    {regiones.map(region => <option key={region}>{region}</option>)}
+                  </select>
+                </label>
+              )}
+            </div>
+            <div className="catalogo-resultados">
+              <p role="status">
+                {resultados.length === 0 ? 'No hay empresas que coincidan con tu búsqueda.'
+                  : resultados.length === 1 ? '1 empresa' : `${resultados.length} empresas`}
+              </p>
+              {(busqueda || regionFiltro) && (
+                <button type="button" className="origen-editar" onClick={() => {
+                  setBusqueda('');
+                  setRegionFiltro('');
+                }}>Limpiar filtros</button>
+              )}
+            </div>
           </div>
         )}
         {resultados?.length > 0 && (
@@ -254,7 +275,10 @@ export function CultivosVerificados({ administracion = false }) {
                       </a>
                     )}
                   </div>
-                  <p className="origen-hortalizas">{registro.hortalizas}</p>
+                  <p className="origen-hortalizas">
+                    {!administracion && <strong>Hortalizas</strong>}
+                    {registro.hortalizas}
+                  </p>
                   {administracion && editando !== registro.id && (
                     <button type="button" className="origen-editar" aria-label={`Editar ficha de ${registro.vendedor}`} onClick={() => {
                       setGuardado(false);
@@ -262,7 +286,7 @@ export function CultivosVerificados({ administracion = false }) {
                     }}>Editar ficha</button>
                   )}
                 </div>
-                {!administracion && (registro.comuna && registro.region
+                {!administracion && ((registro.comuna || registro.region)
                   ? <MapaComunaCultivo key={JSON.stringify([registro.comuna, registro.region])} comuna={registro.comuna} region={registro.region} />
                   : <p className="mapa-cultivo">Ubicación de cultivo por confirmar.</p>
                 )}
