@@ -41,7 +41,7 @@ export function InstagramEmpresa({ empresa }) {
         Instagram · @{usuario}
       </a>
       {id && <span className="origen-instagram-clics" aria-live="polite">
-        <span aria-hidden="true">♡</span> {formatoClics.format(clics)} {clics === 1 ? 'clic' : 'clics'} desde el catálogo
+        <span aria-hidden="true">♡</span> {formatoClics.format(clics)} {clics === 1 ? 'visita generada' : 'visitas generadas'}
       </span>}
     </div>
   );
