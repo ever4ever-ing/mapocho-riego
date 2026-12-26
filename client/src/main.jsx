@@ -579,7 +579,7 @@ function App() {
   const [datos, setDatos] = useState(null);
   const [error, setError] = useState(false);
   const [id, setId] = useState(null);
-  const [detalleAbierto, setDetalleAbierto] = useState(true);
+  const [detalleAbierto, setDetalleAbierto] = useState(false);
   const [seleccion, setSeleccion] = useState(0);
   const [consulta, setConsulta] = useState('');
   const [territorio, setTerritorio] = useState(null);
@@ -659,7 +659,6 @@ function App() {
   function enfocarTramo(tramo) {
     limpiarCultivo();
     setId(tramo);
-    setDetalleAbierto(true);
     setTerritorio(null);
     setSeleccion(n => n + 1);
   }
@@ -717,7 +716,6 @@ function App() {
     } finally {
       if (evaluacion.tramos[0]) {
         setId(evaluacion.tramos[0].id);
-        setDetalleAbierto(true);
       }
       setConsultando(false);
     }
@@ -812,6 +810,13 @@ function App() {
               <strong>Una señal alentadora.</strong>{' '}
               Las regiones de cultivo informadas quedan fuera de la zona del Mapocho que muestra este mapa.
               La fuente de riego de cada predio sigue por confirmar.
+            </p>
+          )}
+          {consultaCultivo?.lugar === 'La Cruz, Valparaíso' && (
+            <p className="mapa-aviso-origen">
+              <strong>Una señal alentadora.</strong>{' '}
+              La ficha de Pura Hoja indica que el agua para sus lechugas hidropónicas proviene de pozos profundos.
+              El análisis del agua sigue pendiente.
             </p>
           )}
           {mensajeCultivo && <p role="status">{mensajeCultivo}</p>}
