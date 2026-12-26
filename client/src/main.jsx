@@ -1,4 +1,4 @@
-import { CatalogoOrigen, CultivosVerificados, FormularioOrigen, MapaComunaCultivo } from './origen-hortalizas.jsx';
+import { AvisoFuenteAgua, CatalogoOrigen, CultivosVerificados, FormularioOrigen, MapaComunaCultivo } from './origen-hortalizas.jsx';
 import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { latLngBounds } from 'leaflet';
@@ -563,6 +563,7 @@ function ResultadosEmpresas({ empresas, onUbicar }) {
               <strong>{vendedor}</strong>
               {instagram && <small>@{instagram.replace(/^@/, '')}</small>}
               <p>{zona ? `Zona de cultivo registrada: ${zona}` : 'Ubicación de cultivo por confirmar. La ficha no indica sector, comuna ni región.'}</p>
+              <AvisoFuenteAgua fuenteAgua={empresa.fuenteAgua} />
               {(comuna || region) && <MapaComunaCultivo comuna={comuna} region={region} onUbicar={onUbicar} />}
             </li>
           );

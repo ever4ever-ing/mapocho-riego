@@ -7,6 +7,16 @@ import { ActualizacionesAgua } from './mediciones-agua.jsx';
 import { useEffect, useState } from 'react';
 import { regionesChile } from '../../compartido/territorio-chile.js';
 
+export function AvisoFuenteAgua({ fuenteAgua }) {
+  return (
+    <p className="aviso-fuente-agua">
+      <strong>Seguridad del cultivo por verificar.</strong>{' '}
+      {fuenteAgua ? `Riego informado: ${fuenteAgua}.` : 'Fuente de riego sin confirmar.'}{' '}
+      Pide un análisis reciente del agua.
+    </p>
+  );
+}
+
 export function MapaComunaCultivo({ comuna, region, onUbicar }) {
   const lugar = [comuna, region].filter(Boolean).join(', ');
   const etiqueta = `Ver ${comuna ? 'comuna' : 'región'} en el mapa`;
@@ -276,6 +286,7 @@ export function CultivosVerificados({ administracion = false }) {
                     }}>Editar ficha</button>
                   )}
                 </div>
+                {!administracion && <AvisoFuenteAgua fuenteAgua={registro.fuenteAgua} />}
                 {!administracion && ((registro.comuna || registro.region)
                   ? <MapaComunaCultivo key={JSON.stringify([registro.comuna, registro.region])} comuna={registro.comuna} region={registro.region} />
                   : <p className="mapa-cultivo">Ubicación de cultivo por confirmar.</p>
