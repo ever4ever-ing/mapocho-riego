@@ -1,5 +1,6 @@
 import catalogoOrigen from "./catalogo-origen.txt?raw";
 import "./catalogo-origen.css";
+import "./administracion.css";
 import { RevisionSolicitudes } from "./revision-solicitudes.jsx";
 import { CircleMarker, MapContainer, Popup, TileLayer } from 'react-leaflet';
 import { AccesoEmpresas, EditarFicha } from './edicion-empresa.jsx';
@@ -165,6 +166,8 @@ function normalizarBusqueda(texto) {
 }
 
 export function CultivosVerificados({ administracion = false }) {
+  const [seccion, setSeccion] = useState('solicitudes');
+  const [revision, setRevision] = useState(0);
   const [busqueda, setBusqueda] = useState('');
   const [regionFiltro, setRegionFiltro] = useState('');
   const [registros, setRegistros] = useState(null);
@@ -175,7 +178,10 @@ export function CultivosVerificados({ administracion = false }) {
 
   function cambiarAcceso(permitido) {
     setAutorizado(permitido);
-    if (!permitido) setEditando(null);
+    if (!permitido) {
+      setEditando(null);
+      setSeccion('solicitudes');
+    }
   }
 
   function guardarFicha(ficha) {
@@ -205,23 +211,27 @@ export function CultivosVerificados({ administracion = false }) {
       }
     }
 
+    setError(false);
     cargar();
     return () => controlador.abort();
-  }, [administracion, autorizado]);
+  }, [administracion, autorizado, revision]);
 
   const terminos = normalizarBusqueda(busqueda).split(/\s+/).map(termino => termino.replace(/^@/, '')).filter(Boolean);
   const regiones = [...new Set(registros?.map(registro => registro.region).filter(Boolean))]
     .sort((a, b) => a.localeCompare(b, 'es'));
-  const resultados = administracion ? registros : registros?.filter(registro => {
+  const resultados = registros?.filter(registro => {
     const { vendedor, hortalizas, predio, comuna, region, instagram } = registro;
     const texto = normalizarBusqueda([vendedor, hortalizas, predio, comuna, region, instagram].join(' '));
     return (!regionFiltro || region === regionFiltro) && terminos.every(termino => texto.includes(termino));
   });
 
   return (
-    <section className={administracion ? "origen-contenido origen-directorio" : "origen-contenido origen-directorio catalogo-vendedores"} aria-labelledby="verificados-titulo">
+    <section className={administracion ? "origen-contenido origen-directorio panel-admin" : "origen-contenido origen-directorio catalogo-vendedores"} aria-labelledby="verificados-titulo">
       <div className={administracion ? "origen-intro" : "origen-intro origen-intro-vendedores"}>
-        <h1 id="verificados-titulo">{administracion ? 'Administración de empresas' : 'Directorio de vendedores'}</h1>
+        <h1 id="verificados-titulo">{administracion ? 'Administración' : 'Directorio de vendedores'}</h1>
+        {administracion && (
+          <p>{autorizado ? 'Gestiona vendedores y datos de calidad del agua.' : 'Inicia sesión para acceder al panel de Verdura Segura.'}</p>
+        )}
         {!administracion && (
           <div className="directorio-acciones">
             <a className="enlace-aporte" href="/registrate">Regístrate como vendedor</a>
@@ -230,14 +240,34 @@ export function CultivosVerificados({ administracion = false }) {
         )}
       </div>
       {administracion && <AccesoEmpresas autorizado={autorizado} cambiarAcceso={cambiarAcceso} />}
-      {administracion && autorizado && <RevisionSolicitudes />}
-      {administracion && <ActualizacionesAgua autorizado={autorizado} />}
-      {(!administracion || autorizado) && <div className="origen-formulario origen-resultados">
+      {administracion && autorizado && (
+        <>
+          <nav className="panel-admin-nav" aria-label="Secciones de administración">
+            {[
+              ['solicitudes', 'Solicitudes pendientes'],
+              ['empresas', 'Vendedores publicados'],
+              ['agua', 'Calidad del agua'],
+            ].map(([id, etiqueta]) => (
+              <button key={id} type="button" aria-pressed={seccion === id}
+                aria-controls={`admin-${id}`} onClick={() => setSeccion(id)}>{etiqueta}</button>
+            ))}
+          </nav>
+          <div id="admin-solicitudes" hidden={seccion !== 'solicitudes'}>
+            <RevisionSolicitudes alAprobar={() => setRevision(actual => actual + 1)} />
+          </div>
+          <div id="admin-agua" hidden={seccion !== 'agua'}>
+            <ActualizacionesAgua autorizado={autorizado} />
+          </div>
+        </>
+      )}
+      {(!administracion || autorizado) && <div className="origen-formulario origen-resultados"
+        id={administracion ? 'admin-empresas' : undefined} hidden={administracion && seccion !== 'empresas'}>
+        {administracion && <h2 className="panel-admin-listado-titulo">Vendedores publicados</h2>}
         {guardado && <p role="status">Ficha guardada.</p>}
         {error && <p role="alert">No se pudo cargar el listado. Recarga la página para intentarlo de nuevo.</p>}
         {!error && registros === null && <p role="status">Cargando listado…</p>}
         {registros?.length === 0 && <p role="status">Aún no hay vendedores en el directorio.</p>}
-        {!administracion && registros?.length > 0 && (
+        {registros?.length > 0 && (
           <div className="origen-busqueda">
             <div className="catalogo-filtros">
               <label>
