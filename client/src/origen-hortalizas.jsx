@@ -1,3 +1,5 @@
+import catalogoOrigen from "./catalogo-origen.txt?raw";
+import "./catalogo-origen.css";
 import { RevisionSolicitudes } from "./revision-solicitudes.jsx";
 import { CircleMarker, MapContainer, Popup, TileLayer } from 'react-leaflet';
 import { AccesoEmpresas, EditarFicha } from './edicion-empresa.jsx';
@@ -318,6 +320,55 @@ export function CultivosVerificados({ administracion = false }) {
           </ul>
         )}
       </div>}
+    </section>
+  );
+}
+
+const productosOrigen = catalogoOrigen.trim().split(/\r?\n/).map(linea => {
+  const [producto, origen] = linea.split('|');
+  const [, tipo = 'local'] = origen.split(' · ');
+  return { producto, origen, tipo, texto: normalizarBusqueda(`${producto} ${origen}`) };
+});
+
+export function CatalogoOrigen() {
+  const [busqueda, setBusqueda] = useState('');
+  const [tipo, setTipo] = useState('');
+  const terminos = normalizarBusqueda(busqueda.trim()).split(/\s+/);
+  const resultados = productosOrigen.filter(producto =>
+    (!tipo || producto.tipo === tipo) && terminos.every(termino => producto.texto.includes(termino))
+  );
+
+  return (
+    <section className="catalogo-origen" aria-labelledby="titulo-catalogo-origen">
+      <header>
+        <h2 id="titulo-catalogo-origen">¿De dónde vienen?</h2>
+        <p>Origen de nuestras frutas y verduras, informado por los productores</p>
+      </header>
+      <div className="catalogo-origen-controles">
+        <label>
+          Buscar por producto o región
+          <input type="search" value={busqueda} onChange={evento => setBusqueda(evento.target.value)} />
+        </label>
+        <label>
+          Tipo de origen
+          <select value={tipo} onChange={evento => setTipo(evento.target.value)}>
+            <option value="">Todos</option>
+            <option value="riego con agua de pozo">Riego con agua de pozo</option>
+            <option value="importado">Importado</option>
+            <option value="local">Región/Comuna</option>
+          </select>
+        </label>
+      </div>
+      <p role="status">{resultados.length ? `${resultados.length} de ${productosOrigen.length} productos` : 'No se encontraron productos con estos filtros.'}</p>
+      <table aria-labelledby="titulo-catalogo-origen">
+        <thead><tr><th scope="col">Producto</th><th scope="col">Origen</th></tr></thead>
+        <tbody>
+          {resultados.map(({ producto, origen }) => (
+            <tr key={producto}><th scope="row">{producto}</th><td>{origen}</td></tr>
+          ))}
+        </tbody>
+      </table>
+      <footer>Información al 24 de diciembre de 2026 · El origen puede cambiar según la temporada · <a href="https://frest.cl">frest.cl</a></footer>
     </section>
   );
 }

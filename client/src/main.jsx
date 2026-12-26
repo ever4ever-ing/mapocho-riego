@@ -1,4 +1,4 @@
-import { CultivosVerificados, FormularioOrigen, MapaComunaCultivo } from './origen-hortalizas.jsx';
+import { CatalogoOrigen, CultivosVerificados, FormularioOrigen, MapaComunaCultivo } from './origen-hortalizas.jsx';
 import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { latLngBounds } from 'leaflet';
@@ -801,7 +801,7 @@ function PaginaVisor({ pagina, children }) {
 const ruta = window.location.pathname.replace(/\/$/, '');
 const paginas = { '/aporte': <PaginaAporte />, '/noticias': <PaginaVisor pagina="noticias"><NoticiasMapocho /></PaginaVisor>,
   '/registrate': <PaginaVisor pagina="origen"><FormularioOrigen /></PaginaVisor>,
-  '/cultivos-verificados': <PaginaVisor pagina="directorio"><CultivosVerificados /></PaginaVisor>,
+  '/cultivos-verificados': <PaginaVisor pagina="directorio"><CatalogoOrigen /><CultivosVerificados /></PaginaVisor>,
   '/admin': <PaginaVisor><CultivosVerificados administracion /></PaginaVisor> };
 if (ruta === '/noticias') document.title = 'Noticias de la causa Mapocho | Verdura Segura';
 if (ruta === '/registrate') document.title = 'Regístrate | Verdura Segura';
