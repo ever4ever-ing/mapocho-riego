@@ -814,6 +814,13 @@ function App() {
               La fuente de riego de cada predio sigue por confirmar.
             </p>
           )}
+          {consultaCultivo?.lugar === 'La Cruz, Valparaíso' && (
+            <p className="mapa-aviso-origen">
+              <strong>Una señal alentadora.</strong>{' '}
+              La ficha de Pura Hoja indica que el agua para sus lechugas hidropónicas proviene de pozos profundos.
+              El análisis del agua sigue pendiente.
+            </p>
+          )}
           {mensajeCultivo && <p role="status">{mensajeCultivo}</p>}
           <div className="lienzo-mapa">
           <MapContainer center={[-33.50, -71.01]} zoom={9} minZoom={7} zoomSnap={0.25} maxBounds={ZONA_MAPA} maxBoundsViscosity={1} className="mapa" zoomControl={true}>
