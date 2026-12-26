@@ -807,6 +807,13 @@ function App() {
               </details>
             </div>
           </div>
+          {consultaCultivo?.lugar === 'Maule, Ñuble y Biobío' && (
+            <p className="mapa-aviso-origen">
+              <strong>Una señal alentadora.</strong>{' '}
+              Las regiones de cultivo informadas quedan fuera de la zona del Mapocho que muestra este mapa.
+              La fuente de riego de cada predio sigue por confirmar.
+            </p>
+          )}
           {mensajeCultivo && <p role="status">{mensajeCultivo}</p>}
           <div className="lienzo-mapa">
           <MapContainer center={[-33.50, -71.01]} zoom={9} minZoom={7} zoomSnap={0.25} maxBounds={ZONA_MAPA} maxBoundsViscosity={1} className="mapa" zoomControl={true}>

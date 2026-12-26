@@ -116,6 +116,13 @@ main {
 
 .contenido-mapa { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; background: #dce6e4; }
 .mapa-barra { position: relative; z-index: 700; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 12px; padding: 4px 16px; background: #fcfefd; border-bottom: 1px solid var(--borde); }
+.mapa-aviso-origen {
+  margin: 0;
+  padding: 8px 16px;
+  background: #eaf5ed;
+  color: #204a34;
+  border-bottom: 1px solid var(--borde);
+}
 .mapa-barra h2 { margin: 0; font: 700 15px 'Manrope', sans-serif; }
 .mapa-acciones { display: flex; align-items: center; gap: 12px; }
 .enlace-listado { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; border: 0; border-radius: 6px; background: #edf3f1; color: var(--verde); font-size: 12px; font-weight: 700; cursor: pointer; }
