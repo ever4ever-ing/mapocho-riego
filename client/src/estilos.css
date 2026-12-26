@@ -564,6 +564,18 @@ main {
     linear-gradient(105deg, rgb(12 28 22 / 94%), rgb(12 28 22 / 55%)),
     #152e25 url('./frutas-hortalizas-ingreso.webp') center / cover no-repeat;
 }
+.directorio-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.directorio-acciones .enlace-catalogo {
+  border: 1px solid rgb(255 255 255 / 60%);
+  background: transparent;
+}
+.directorio-acciones .enlace-catalogo:hover {
+  background: rgb(255 255 255 / 15%);
+}
 .catalogo-vendedores .origen-resultados {
   background: transparent;
   border: 0;
