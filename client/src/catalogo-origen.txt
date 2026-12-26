@@ -1,0 +1,60 @@
+Acelga, 500 gramos|Región de Coquimbo
+Albahaca, 100 gramos|Lampa, RM · riego con agua de pozo
+Apio, unidad|Región de Coquimbo
+Apio juliana, 300 gramos|Buin, RM · riego con agua de pozo
+Apio media luna, 500 gramos|Buin, RM · riego con agua de pozo
+Arándanos, 300 gramos|Ovalle, Coquimbo
+Berenjena, unidad|Limache, Valparaíso
+Berros, 150 gramos|Calera de Tango, RM · riego con agua de pozo
+Betarraga, 5 unidades|Región de Coquimbo
+Brócoli, unidad|Región de Coquimbo
+Cebolla, 1 kilo|Región de O'Higgins
+Cebolla morada, 1 kilo|Región de O'Higgins
+Cebollín, 3 unidades|Lampa, RM · riego con agua de pozo
+Champiñón, 200 gramos|Región de Valparaíso
+Cilantro, 120 gramos|Lampa, RM · riego con agua de pozo
+Damasco, 500 gramos|Rancagua, O'Higgins
+Dientes de dragón, 250 gramos|Calera de Tango, RM · riego con agua de pozo
+Durazno plátano, 1 kilo|Rancagua, O'Higgins
+Endibia, 250 gramos|Calera de Tango, RM · riego con agua de pozo
+Ensalada toscana roble y zanahoria, 200 gramos|Buin, RM · riego con agua de pozo
+Espinaca, 500 gramos|Coquimbo y Lampa
+Frambuesas, 70 gramos|La Serena, Coquimbo
+Frutillas, 300 gramos|Melipilla y Paredones
+Lechuga costina, unidad|Región de Coquimbo
+Lechuga escarola, unidad|Región de Coquimbo
+Lechuga española, unidad|Lampa, RM · riego con agua de pozo
+Lechuga francesa, unidad|Lampa, RM · riego con agua de pozo
+Lechuga lollo bionda, unidad|Cartagena, Valparaíso
+Lechuga marina, unidad|Lampa, RM · riego con agua de pozo
+Lechuga roble, unidad|Lampa, RM · riego con agua de pozo
+Mix asiático, 150 gramos|Cartagena, Valparaíso
+Mix de hojas italiano, 200 gramos|Lampa, RM · riego con agua de pozo
+Mix de lechugas hidropónicas, 250 gramos|Cartagena, Valparaíso
+Mix repollo y zanahoria, 300 gramos|Buin, RM · riego con agua de pozo
+Mora, 70 gramos|La Serena, Coquimbo
+Pak choi, 250 gramos|Calera de Tango, RM · riego con agua de pozo
+Papas, 1 kilo|Región del Maule
+Papas nativas, 650 gramos|Chiloé, Los Lagos
+Perejil, 120 gramos|Lampa, RM · riego con agua de pozo
+Pimiento amarillo, unidad|Limache, Valparaíso
+Pimiento rojo, unidad|Limache, Valparaíso
+Pimiento verde, unidad|Limache, Valparaíso
+Piña, unidad|Ecuador · importado
+Plátano, 1 kilo|Ecuador · importado
+Repollo crespo, unidad|Región de Coquimbo
+Repollo morado, unidad|Región de Coquimbo
+Repollo morado picado, 300 gramos|Buin, RM · riego con agua de pozo
+Repollo picado, 300 gramos|Buin, RM · riego con agua de pozo
+Rúcula, 200 gramos|Calera de Tango, RM · riego con agua de pozo
+Tomate, 1 kilo|Pichidegua y Limache
+Tomate cherry, 500 gramos|Calera de Tango, RM · riego con agua de pozo
+Tomate cherry romanita, 340 gramos|Hijuelas, Valparaíso
+Tomate mix cherry, 500 gramos|Hijuelas, Valparaíso
+Uva bicolor sin pepa, 1 kilo|Ovalle, Coquimbo
+Uva blanca sin pepa, 1 kilo|Ovalle, Coquimbo
+Uva roja sin pepa, 1 kilo|Ovalle, Coquimbo
+Zanahoria, 1 kilo|Región de Coquimbo
+Zapallo, trozo|Las Cabras, O'Higgins
+Zapallo italiano, unidad|Limache, Valparaíso
+Zapallo italiano redondo, unidad|Limache, Valparaíso

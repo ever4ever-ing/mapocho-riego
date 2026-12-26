@@ -86,3 +86,13 @@
   from = "/admin/"
   to = "/index.html"
   status = 200
+
+[[redirects]]
+  from = "/de-donde-vienen"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/de-donde-vienen/"
+  to = "/index.html"
+  status = 200

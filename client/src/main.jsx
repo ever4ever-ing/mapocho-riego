@@ -1,4 +1,4 @@
-import { CultivosVerificados, FormularioOrigen, MapaComunaCultivo } from './origen-hortalizas.jsx';
+import { CatalogoOrigen, CultivosVerificados, FormularioOrigen, MapaComunaCultivo } from './origen-hortalizas.jsx';
 import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { latLngBounds } from 'leaflet';
@@ -802,6 +802,7 @@ const ruta = window.location.pathname.replace(/\/$/, '');
 const paginas = { '/aporte': <PaginaAporte />, '/noticias': <PaginaVisor pagina="noticias"><NoticiasMapocho /></PaginaVisor>,
   '/registrate': <PaginaVisor pagina="origen"><FormularioOrigen /></PaginaVisor>,
   '/cultivos-verificados': <PaginaVisor pagina="directorio"><CultivosVerificados /></PaginaVisor>,
+  '/de-donde-vienen': <PaginaVisor pagina="catalogo"><CatalogoOrigen /></PaginaVisor>,
   '/admin': <PaginaVisor><CultivosVerificados administracion /></PaginaVisor> };
 if (ruta === '/noticias') document.title = 'Noticias de la causa Mapocho | Verdura Segura';
 if (ruta === '/registrate') document.title = 'Regístrate | Verdura Segura';
@@ -810,4 +811,5 @@ if (ruta === '' && /(?:^#|&)(?:confirmation_token|recovery_token|invite_token)=/
 }
 if (ruta === '/admin') document.title = 'Administración de empresas | Verdura Segura';
 if (ruta === '/cultivos-verificados') document.title = 'Directorio de vendedores | Verdura Segura';
+if (ruta === '/de-donde-vienen') document.title = '¿De dónde vienen? | Verdura Segura';
 createRoot(document.getElementById('root')).render(paginas[ruta] ?? <App />);
