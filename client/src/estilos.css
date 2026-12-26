@@ -631,8 +631,7 @@ main {
   color: var(--verde);
   font-size: .8rem;
 }
-.catalogo-vendedores .origen-listado summary,
-.catalogo-vendedores .origen-listado button {
+.catalogo-vendedores .origen-listado summary {
   min-height: 36px;
   align-content: center;
 }
@@ -673,13 +672,32 @@ main {
 .origen-edicion fieldset { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .origen-edicion label:has(textarea), .origen-edicion .origen-acciones { grid-column: 1 / -1; }
 .origen-acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.origen-editar,
 .origen-formulario .origen-editar,
-.origen-sesion button,
-.origen-acciones button[type="button"] {
-  padding: 7px 12px;
+.origen-formulario .origen-sesion button,
+.origen-formulario .origen-acciones button[type="button"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 12px;
   background: #e7f1ec;
   color: var(--verde);
-  border: 1px solid var(--borde);
+  border: 1px solid #a9c7bf;
+  border-radius: 9px;
+  font-size: .875rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.origen-editar:hover,
+.origen-formulario .origen-editar:hover,
+.origen-formulario .origen-sesion button:hover,
+.origen-formulario .origen-acciones button[type="button"]:hover {
+  background: #d6e9e0;
+  border-color: var(--verde);
 }
 .origen-formulario button:hover { filter: brightness(.94); }
 
