@@ -10,8 +10,7 @@ export function NavegacionVisor({ pagina }) {
     <nav className="pestanas-visor" aria-label="Secciones del visor">
       <a href="/" aria-current={pagina === 'mapa' ? 'page' : undefined}>Mapa</a>
       <a href="/noticias" aria-current={pagina === 'noticias' ? 'page' : undefined}>Noticias</a>
-      <a href="/cultivos-verificados" aria-current={pagina === 'directorio' ? 'page' : pagina === 'origen' ? 'location' : undefined}>Dónde comprar</a>
-      <a href="/de-donde-vienen" aria-current={pagina === 'catalogo' ? 'page' : undefined}>¿De dónde vienen?</a>
+      <a href="/cultivos-verificados" aria-current={pagina === 'directorio' ? 'page' : ['origen', 'catalogo'].includes(pagina) ? 'location' : undefined}>Dónde comprar</a>
     </nav>
   );
 }

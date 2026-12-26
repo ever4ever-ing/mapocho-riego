@@ -222,7 +222,12 @@ export function CultivosVerificados({ administracion = false }) {
     <section className={administracion ? "origen-contenido origen-directorio" : "origen-contenido origen-directorio catalogo-vendedores"} aria-labelledby="verificados-titulo">
       <div className={administracion ? "origen-intro" : "origen-intro origen-intro-vendedores"}>
         <h1 id="verificados-titulo">{administracion ? 'Administración de empresas' : 'Directorio de vendedores'}</h1>
-        {!administracion && <a className="enlace-aporte" href="/registrate">Regístrate como vendedor</a>}
+        {!administracion && (
+          <div className="directorio-acciones">
+            <a className="enlace-aporte" href="/registrate">Regístrate como vendedor</a>
+            <a className="enlace-aporte enlace-catalogo" href="/de-donde-vienen">¿De dónde vienen?</a>
+          </div>
+        )}
       </div>
       {administracion && <AccesoEmpresas autorizado={autorizado} cambiarAcceso={cambiarAcceso} />}
       {administracion && autorizado && <RevisionSolicitudes />}
