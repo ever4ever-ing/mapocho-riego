@@ -6,6 +6,7 @@ import { CircleMarker, GeoJSON, LayerGroup, LayersControl, MapContainer, Pane, P
 import 'leaflet/dist/leaflet.css';
 import './estilos.css';
 import { NavegacionVisor, NoticiasMapocho } from './noticias.jsx';
+import { MuroDenuncias } from './denuncias.jsx';
 import cuencaMaipoGeoJSON from './cuenca-maipo.geojson?raw';
 import rioMapochoGeoJSON from './rio-mapocho.geojson?raw';
 import subcuencasMapocho from './subcuencas-mapocho.json';
@@ -858,11 +859,13 @@ function PaginaVisor({ pagina, children }) {
 
 const ruta = window.location.pathname.replace(/\/$/, '');
 const paginas = { '/aporte': <PaginaAporte />, '/noticias': <PaginaVisor pagina="noticias"><NoticiasMapocho /></PaginaVisor>,
+  '/denuncias': <PaginaVisor pagina="denuncias"><MuroDenuncias /></PaginaVisor>,
   '/registrate': <PaginaVisor pagina="origen"><FormularioOrigen /></PaginaVisor>,
   '/cultivos-verificados': <PaginaVisor pagina="directorio"><CultivosVerificados /></PaginaVisor>,
   '/de-donde-vienen': <PaginaVisor pagina="catalogo"><CatalogoOrigen /></PaginaVisor>,
   '/admin': <PaginaVisor><CultivosVerificados administracion /></PaginaVisor> };
 if (ruta === '/noticias') document.title = 'Noticias de la causa Mapocho | Verdura Segura';
+if (ruta === '/denuncias') document.title = 'Denuncias | Verdura Segura';
 if (ruta === '/registrate') document.title = 'Regístrate | Verdura Segura';
 if (ruta === '' && /(?:^#|&)(?:confirmation_token|recovery_token|invite_token)=/.test(window.location.hash)) {
   window.location.replace('/admin' + window.location.hash);

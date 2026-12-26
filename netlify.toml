@@ -96,3 +96,13 @@
   from = "/de-donde-vienen/"
   to = "/index.html"
   status = 200
+
+[[redirects]]
+  from = "/denuncias"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/denuncias/"
+  to = "/index.html"
+  status = 200
