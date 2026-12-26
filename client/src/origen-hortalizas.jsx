@@ -4,7 +4,9 @@ import { ActualizacionesAgua } from './mediciones-agua.jsx';
 import { useEffect, useState } from 'react';
 import { regionesChile } from '../../compartido/territorio-chile.js';
 
-function MapaComunaCultivo({ comuna, region }) {
+export function MapaComunaCultivo({ comuna, region }) {
+  const lugar = [comuna, region].filter(Boolean).join(', ');
+  const tipo = comuna ? 'comuna' : 'región';
   const [abierto, setAbierto] = useState(false);
   const [ubicacion, setUbicacion] = useState(null);
   const [mensaje, setMensaje] = useState('');
@@ -12,10 +14,10 @@ function MapaComunaCultivo({ comuna, region }) {
   useEffect(() => {
     if (!abierto) return;
     const controlador = new AbortController();
-    const params = new URLSearchParams({ q: `${comuna}, ${region}` });
+    const params = new URLSearchParams({ q: lugar });
 
     async function ubicar() {
-      setMensaje('Buscando la comuna…');
+      setMensaje(`Buscando la ${tipo}…`);
       setUbicacion(null);
       try {
         const respuesta = await fetch(`/api/consulta-territorial?${params}`, { signal: controlador.signal });
@@ -23,7 +25,7 @@ function MapaComunaCultivo({ comuna, region }) {
         const datos = await respuesta.json();
         if (controlador.signal.aborted) return;
         setUbicacion(datos.ubicacion ?? null);
-        setMensaje(datos.ubicacion ? '' : 'No se encontró la comuna en el mapa.');
+        setMensaje(datos.ubicacion ? '' : `No se encontró la ${tipo} en el mapa.`);
       } catch {
         if (!controlador.signal.aborted) setMensaje('No se pudo cargar la ubicación. Cierra el mapa y vuelve a abrirlo para reintentar.');
       }
@@ -31,23 +33,23 @@ function MapaComunaCultivo({ comuna, region }) {
 
     ubicar();
     return () => controlador.abort();
-  }, [abierto, comuna, region]);
+  }, [abierto, lugar, tipo]);
 
   return (
     <div className="mapa-cultivo">
       <button type="button" className="origen-editar" aria-expanded={abierto} onClick={() => setAbierto(!abierto)}>
-        {abierto ? 'Cerrar mapa' : 'Ver comuna en el mapa'}
+        {abierto ? 'Cerrar mapa' : `Ver ${tipo} en el mapa`}
       </button>
       {abierto && (
         <>
           {mensaje && <p role="status">{mensaje}</p>}
           {ubicacion && (
             <>
-              <p>Ubicación aproximada en {comuna}, {region}. El punto representa la comuna de cultivo.</p>
-              <MapContainer center={ubicacion.pos} zoom={11} scrollWheelZoom={false} className="mapa-cultivo-lienzo">
+              <p>Ubicación aproximada en {lugar}. El punto representa la {tipo} de cultivo.</p>
+              <MapContainer center={ubicacion.pos} zoom={comuna ? 11 : 7} scrollWheelZoom={false} className="mapa-cultivo-lienzo">
                 <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" maxZoom={19} attribution="© contribuidores de OpenStreetMap" />
                 <CircleMarker center={ubicacion.pos} radius={9} pathOptions={{ color: '#fff', weight: 3, fillColor: '#267447', fillOpacity: 1 }}>
-                  <Popup>{comuna}, {region}</Popup>
+                  <Popup>{lugar}</Popup>
                 </CircleMarker>
               </MapContainer>
             </>

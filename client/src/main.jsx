@@ -1,4 +1,4 @@
-import { CultivosVerificados, FormularioOrigen } from './origen-hortalizas.jsx';
+import { CultivosVerificados, FormularioOrigen, MapaComunaCultivo } from './origen-hortalizas.jsx';
 import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { latLngBounds } from 'leaflet';
@@ -522,6 +522,27 @@ function ResultadoTerritorial({ resultado, onTramo }) {
   );
 }
 
+function ResultadosEmpresas({ empresas }) {
+  return (
+    <section className="ubicacion-consulta" aria-label="Empresas encontradas" aria-live="polite">
+      <ul className="resultados-empresas">
+        {empresas.map((empresa, indice) => {
+          const { vendedor, instagram, predio, comuna, region } = empresa;
+          const zona = [predio, comuna, region].filter(Boolean).join(' · ');
+          return (
+            <li key={empresa.id ?? indice}>
+              <strong>{vendedor}</strong>
+              {instagram && <small>@{instagram.replace(/^@/, '')}</small>}
+              <p>{zona ? `Zona de cultivo registrada: ${zona}` : 'Ubicación de cultivo por confirmar. La ficha no indica sector, comuna ni región.'}</p>
+              {(comuna || region) && <MapaComunaCultivo comuna={comuna} region={region} />}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
 function App() {
   const [datos, setDatos] = useState(null);
   const [error, setError] = useState(false);
@@ -529,6 +550,7 @@ function App() {
   const [seleccion, setSeleccion] = useState(0);
   const [consulta, setConsulta] = useState('');
   const [territorio, setTerritorio] = useState(null);
+  const [empresas, setEmpresas] = useState([]);
   const [consultando, setConsultando] = useState(false);
   const [errorConsulta, setErrorConsulta] = useState('');
   useEffect(() => {
@@ -569,13 +591,34 @@ function App() {
     }
   }
 
-  async function consultarTerritorio(comuna) {
-    const clave = normalizarLugar(comuna);
+  async function consultarMapa(texto) {
+    setEmpresas([]);
+    setTerritorio(null);
+    setErrorConsulta('');
+    const clave = normalizarLugar(texto);
+    if (!clave) {
+      setErrorConsulta('Ingresa una comuna, empresa o usuario de Instagram.');
+      return;
+    }
     const valor = COMUNAS.get(clave) ?? datos.tramos.flatMap(tramo => tramo.comunas).find(nombre => normalizarLugar(nombre) === clave);
-    // Un nombre mal escrito no puede terminar en un falso "sin vínculo".
     if (!valor) {
-      setTerritorio(null);
-      setErrorConsulta(clave ? 'No encontramos esa comuna. Revisa el nombre.' : 'Ingresa una comuna.');
+      setConsultando(true);
+      try {
+        const respuesta = await fetch('/origenes-verificados');
+        if (!respuesta.ok) throw new Error();
+        const directorio = await respuesta.json();
+        const usuario = clave.replace(/^@/, '');
+        const coincidencias = directorio.filter(({ vendedor, instagram }) =>
+          (!clave.startsWith('@') && normalizarLugar(vendedor).includes(clave)) ||
+          (instagram && normalizarLugar(instagram).replace(/^@/, '') === usuario)
+        );
+        setEmpresas(coincidencias);
+        if (!coincidencias.length) setErrorConsulta('No encontramos una comuna ni una empresa con ese nombre o usuario de Instagram.');
+      } catch {
+        setErrorConsulta('No pudimos consultar el directorio de empresas. Vuelve a intentarlo.');
+      } finally {
+        setConsultando(false);
+      }
       return;
     }
     // El nivel se calcula con las mediciones en pantalla; el servidor agrega la ubicación.
@@ -624,14 +667,15 @@ function App() {
       <CabeceraPrincipal pagina="mapa" />
 
       <section className="consulta-principal" aria-labelledby="etiqueta-consulta">
-        <form className="consulta-territorial" onSubmit={evento => { evento.preventDefault(); consultarTerritorio(consulta); }}>
-          <label id="etiqueta-consulta" htmlFor="consulta-comuna">Consulta de antecedentes de riego</label>
+        <form className="consulta-territorial" onSubmit={evento => { evento.preventDefault(); if (!consultando) consultarMapa(consulta); }}>
+          <label id="etiqueta-consulta" htmlFor="consulta-comuna">Busca por comuna, empresa o Instagram</label>
           <div className="consulta-campo">
-            <input id="consulta-comuna" value={consulta} onChange={e => setConsulta(e.target.value)} placeholder="Ej. Peñaflor o Talagante" autoComplete="address-level2" maxLength="80" />
+            <input id="consulta-comuna" value={consulta} onChange={e => setConsulta(e.target.value)} placeholder="Ej. Peñaflor o @agricolaloscolonos" autoComplete="off" maxLength="80" />
             <button type="submit" disabled={consultando}>{consultando ? 'Consultando…' : 'Consultar'}</button>
           </div>
           {errorConsulta && <p className="error-consulta" role="alert">{errorConsulta}</p>}
         </form>
+        {empresas.length > 0 && <div className="respuesta-consulta"><ResultadosEmpresas empresas={empresas} /></div>}
         {territorio && <div className="respuesta-consulta" role="region" aria-label="Resultado de la consulta de riego">
           <ResultadoTerritorial resultado={territorio} onTramo={seleccionarTramo} />
         </div>}
