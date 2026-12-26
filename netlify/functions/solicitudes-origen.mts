@@ -1,3 +1,4 @@
+import { avisarRegistro } from '../lib/aviso-registro.mts';
 import { drizzle } from 'drizzle-orm/netlify-db';
 import { solicitudesOrigen } from '../../db/schema.ts';
 import { regionesChile } from '../../compartido/territorio-chile.js';
@@ -13,7 +14,7 @@ const limites = {
 
 export const config = { path: '/solicitudes-origen' };
 
-export default async function recibirSolicitud(request: Request) {
+export default async function recibirSolicitud(request: Request, context: { waitUntil: (tarea: Promise<void>) => void }) {
   if (request.method !== 'POST') {
     return new Response(null, { status: 405, headers: { Allow: 'POST' } });
   }
@@ -62,6 +63,13 @@ export default async function recibirSolicitud(request: Request) {
     const [solicitud] = await db.insert(solicitudesOrigen)
       .values({ ...campos, instagram: instagram.replace(/^@/, '') || null })
       .returning({ folio: solicitudesOrigen.folio });
+    const origen = new URL(request.url);
+    const sitio = /^deploy-preview-\d+--mapochoriego\.netlify\.app$/.test(origen.hostname)
+      ? origen.origin
+      : 'https://verdurasegura.cl';
+    context.waitUntil(avisarRegistro(solicitud.folio, campos.vendedor, sitio).catch(() => {
+      console.error('No se pudo enviar el aviso de registro.');
+    }));
     return Response.json(solicitud, { status: 201, headers: { 'Cache-Control': 'no-store' } });
   } catch {
     console.error('No se pudo guardar la solicitud de origen.');
