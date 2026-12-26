@@ -1,4 +1,4 @@
-import { doublePrecision, integer, pgTable, text, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
+import { date, doublePrecision, inet, integer, pgTable, text, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
 
 export const solicitudesOrigen = pgTable('solicitudes_origen', {
   folio: uuid().defaultRandom().primaryKey(),
@@ -57,4 +57,10 @@ export const denuncias = pgTable('denuncias', {
   sucursal: varchar({ length: 150 }),
   comentario: varchar({ length: 1500 }).notNull(),
   publicadaEn: timestamp('publicada_en', { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const cuposDenuncias = pgTable('cupos_denuncias', {
+  ip: inet().primaryKey(),
+  dia: date().notNull(),
+  cantidad: integer().notNull(),
 });

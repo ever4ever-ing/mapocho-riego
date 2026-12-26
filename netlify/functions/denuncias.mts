@@ -1,6 +1,7 @@
-import { desc, lt } from 'drizzle-orm';
+import { isIP } from 'node:net';
+import { desc, lt, sql } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/netlify-db';
-import { denuncias } from '../../db/schema.ts';
+import { cuposDenuncias, denuncias } from '../../db/schema.ts';
 
 export const config = { path: '/datos-denuncias' };
 
@@ -14,7 +15,7 @@ function campo(valor: unknown, maximo: number) {
   return texto.length <= maximo && !texto.includes('\u0000') ? texto : null;
 }
 
-export default async function muro(request: Request) {
+export default async function muro(request: Request, context: { ip: string }) {
   const url = new URL(request.url);
   try {
     if (request.method === 'GET') {
@@ -59,8 +60,32 @@ export default async function muro(request: Request) {
       return responder({ error: 'Revisa la empresa, el producto, el supermercado y el comentario.' }, 400);
     }
 
-    const [publicacion] = await drizzle().insert(denuncias)
-      .values({ empresa, producto, supermercado, sucursal: sucursal || null, comentario }).returning();
+    const ip = context.ip?.replace(/^::ffff:(?=\d)/i, '');
+    if (!ip || !isIP(ip)) {
+      return responder({ error: 'No pudimos verificar tu conexión. Inténtalo de nuevo.' }, 503);
+    }
+
+    // El cupo y la publicación se guardan en la misma sentencia.
+    const { rows: [publicacion] } = await drizzle().execute(sql`
+      WITH cupo AS (
+        INSERT INTO ${cuposDenuncias} (ip, dia, cantidad)
+        VALUES (${ip}::inet, (statement_timestamp() AT TIME ZONE 'America/Santiago')::date, 1)
+        ON CONFLICT (ip) DO UPDATE SET
+          dia = EXCLUDED.dia,
+          cantidad = CASE WHEN cupos_denuncias.dia = EXCLUDED.dia
+                          THEN cupos_denuncias.cantidad + 1 ELSE 1 END
+        WHERE cupos_denuncias.dia < EXCLUDED.dia
+           OR (cupos_denuncias.dia = EXCLUDED.dia AND cupos_denuncias.cantidad < 3)
+        RETURNING 1
+      )
+      INSERT INTO ${denuncias} (empresa, producto, supermercado, sucursal, comentario)
+      SELECT ${empresa}, ${producto}, ${supermercado}, ${sucursal || null}, ${comentario}
+      FROM cupo
+      RETURNING id, empresa, producto, supermercado, sucursal, comentario, publicada_en AS "publicadaEn"
+    `);
+    if (!publicacion) {
+      return responder({ error: 'Ya se alcanzó el límite de 3 publicaciones diarias para esta IP. Puedes volver a publicar mañana (hora de Santiago).' }, 429);
+    }
     return responder(publicacion, 201);
   } catch {
     return responder({ error: 'El muro no está disponible en este momento. Inténtalo de nuevo.' }, 503);
