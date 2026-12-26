@@ -1,4 +1,4 @@
-import { AvisoFuenteAgua, CatalogoOrigen, CultivosVerificados, FormularioOrigen, MapaComunaCultivo } from './origen-hortalizas.jsx';
+import { AvisoFuenteAgua, CatalogoOrigen, CultivosVerificados, FormularioOrigen, InstagramEmpresa, MapaComunaCultivo } from './origen-hortalizas.jsx';
 import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { latLngBounds } from 'leaflet';
@@ -556,12 +556,12 @@ function ResultadosEmpresas({ empresas, onUbicar }) {
     <section className="ubicacion-consulta" aria-label="Empresas encontradas" aria-live="polite">
       <ul className="resultados-empresas">
         {empresas.map((empresa, indice) => {
-          const { vendedor, instagram, predio, comuna, region } = empresa;
+          const { vendedor, predio, comuna, region } = empresa;
           const zona = [predio, comuna, region].filter(Boolean).join(' · ');
           return (
             <li key={empresa.id ?? indice}>
               <strong>{vendedor}</strong>
-              {instagram && <small>@{instagram.replace(/^@/, '')}</small>}
+              <InstagramEmpresa empresa={empresa} />
               <p>{zona ? `Zona de cultivo registrada: ${zona}` : 'Ubicación de cultivo por confirmar. La ficha no indica sector, comuna ni región.'}</p>
               <div className="riego-y-mapa">
                 <AvisoFuenteAgua fuenteAgua={empresa.fuenteAgua} />

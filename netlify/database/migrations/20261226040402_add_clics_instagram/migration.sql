@@ -1,0 +1,1 @@
+ALTER TABLE "empresas_horticolas" ADD COLUMN "clics_instagram" integer DEFAULT 0 NOT NULL;

@@ -7,6 +7,46 @@ import { ActualizacionesAgua } from './mediciones-agua.jsx';
 import { useEffect, useState } from 'react';
 import { regionesChile } from '../../compartido/territorio-chile.js';
 
+const formatoClics = new Intl.NumberFormat('es-CL');
+
+export function InstagramEmpresa({ empresa }) {
+  const { id, instagram, clicsInstagram } = empresa;
+  const [clicsConfirmados, setClicsConfirmados] = useState(0);
+  if (!/^@?[a-z0-9._]{1,30}$/i.test(instagram ?? '')) return null;
+
+  const usuario = instagram.replace(/^@/, '');
+  const clics = Math.max(clicsInstagram ?? 0, clicsConfirmados);
+
+  async function registrarClic(evento) {
+    if (!id || evento.defaultPrevented || (evento.type === 'auxclick' && evento.button !== 1)) return;
+
+    try {
+      const respuesta = await fetch(`/clic-instagram/${encodeURIComponent(id)}`, {
+        method: 'POST',
+        keepalive: true,
+      });
+      if (respuesta.ok) {
+        const { clicsInstagram: total } = await respuesta.json();
+        setClicsConfirmados(actual => Math.max(actual, total));
+      }
+    } catch {
+      // El enlace conserva su navegación aunque falle el registro.
+    }
+  }
+
+  return (
+    <div className="origen-instagram-fila">
+      <a className="origen-instagram" href={`https://www.instagram.com/${usuario}/`}
+        target="_blank" rel="noopener noreferrer" onClick={registrarClic} onAuxClick={registrarClic}>
+        Instagram · @{usuario}
+      </a>
+      {id && <span className="origen-instagram-clics" aria-live="polite">
+        <span aria-hidden="true">♡</span> {formatoClics.format(clics)} {clics === 1 ? 'visita generada' : 'visitas generadas'}
+      </span>}
+    </div>
+  );
+}
+
 export function AvisoFuenteAgua({ fuenteAgua }) {
   return (
     <p className="aviso-fuente-agua">
@@ -269,11 +309,7 @@ export function CultivosVerificados({ administracion = false }) {
                     <p className="origen-listado-ubicacion">
                       {[registro.comuna, registro.region].filter(Boolean).join(' · ')}
                     </p>
-                    {/^@?[a-z0-9._]{1,30}$/i.test(registro.instagram ?? '') && (
-                      <a className="origen-instagram" href={`https://www.instagram.com/${registro.instagram.replace(/^@/, '')}/`}>
-                        Instagram · @{registro.instagram.replace(/^@/, '')}
-                      </a>
-                    )}
+                    <InstagramEmpresa empresa={registro} />
                   </div>
                   <p className="origen-hortalizas">
                     {!administracion && <strong>Hortalizas</strong>}

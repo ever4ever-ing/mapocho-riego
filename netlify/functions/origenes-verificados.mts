@@ -24,6 +24,7 @@ export default async function listarOrigenes(request: Request) {
         region: sql<string | null>`nullif(coalesce(${empresa.region}, ${empresa.regionesDeclaradas}), '')`,
         correo: empresa.correo,
         instagram: empresa.instagram,
+        clicsInstagram: empresa.clicsInstagram,
         fuenteAgua: sql<string | null>`nullif(nullif(btrim(${empresa.fuenteAgua}), ''), 'Sin antecedentes confirmados')`,
       }).from(empresa).orderBy(asc(empresa.vendedor)),
       db.selectDistinct({ vendedor, hortalizas, comuna, region })
