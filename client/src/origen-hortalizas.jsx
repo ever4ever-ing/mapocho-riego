@@ -230,7 +230,7 @@ export function CultivosVerificados({ administracion = false }) {
       <div className={administracion ? "origen-intro" : "origen-intro origen-intro-vendedores"}>
         <h1 id="verificados-titulo">{administracion ? 'Administración' : 'Directorio de vendedores'}</h1>
         {administracion && (
-          <p>{autorizado ? 'Gestiona vendedores y datos de calidad del agua.' : 'Inicia sesión para acceder al panel de Verdura Segura.'}</p>
+          <p>{autorizado ? 'Gestiona solicitudes de origen y vendedores publicados.' : 'Inicia sesión para acceder al panel de Verdura Segura.'}</p>
         )}
         {!administracion && (
           <div className="directorio-acciones">
@@ -246,7 +246,6 @@ export function CultivosVerificados({ administracion = false }) {
             {[
               ['solicitudes', 'Solicitudes pendientes'],
               ['empresas', 'Vendedores publicados'],
-              ['agua', 'Calidad del agua'],
             ].map(([id, etiqueta]) => (
               <button key={id} type="button" aria-pressed={seccion === id}
                 aria-controls={`admin-${id}`} onClick={() => setSeccion(id)}>{etiqueta}</button>
@@ -254,9 +253,6 @@ export function CultivosVerificados({ administracion = false }) {
           </nav>
           <div id="admin-solicitudes" hidden={seccion !== 'solicitudes'}>
             <RevisionSolicitudes alAprobar={() => setRevision(actual => actual + 1)} />
-          </div>
-          <div id="admin-agua" hidden={seccion !== 'agua'}>
-            <ActualizacionesAgua autorizado={autorizado} />
           </div>
         </>
       )}
@@ -356,6 +352,12 @@ export function CultivosVerificados({ administracion = false }) {
           </ul>
         )}
       </div>}
+      {administracion && autorizado && (
+        <details className="panel-admin-herramientas">
+          <summary>Mediciones de agua</summary>
+          <ActualizacionesAgua autorizado={autorizado} />
+        </details>
+      )}
     </section>
   );
 }
