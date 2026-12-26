@@ -95,7 +95,7 @@ function PaginaAporte() {
   );
 }
 
-function Enfocar({ tramo, territorio, seleccion }) {
+function Enfocar({ tramo, territorio, cultivo, seleccion }) {
   const map = useMap();
   useEffect(() => {
     const observer = new ResizeObserver(() => map.invalidateSize({ pan: false }));
@@ -105,14 +105,16 @@ function Enfocar({ tramo, territorio, seleccion }) {
 
   useEffect(() => {
     map.invalidateSize({ pan: false });
-    if (territorio?.ubicacion && territorio?.distanciaRiesgo) {
+    if (cultivo) {
+      map.setView(cultivo.pos, 10);
+    } else if (territorio?.ubicacion && territorio?.distanciaRiesgo) {
       map.fitBounds([territorio.ubicacion.pos, territorio.distanciaRiesgo.punto], { padding: [80, 80], maxZoom: 11, animate: true });
     } else if (tramo && seleccion > 0) {
       map.fitBounds(tramo.linea, { padding: [48, 48], maxZoom: 12, animate: true });
     } else if (seleccion === 0) {
       map.fitBounds(limitesFlujo, { padding: [20, 20], animate: false });
     }
-  }, [tramo, territorio, seleccion, map]);
+  }, [tramo, territorio, cultivo, seleccion, map]);
   return null;
 }
 
@@ -546,7 +548,7 @@ function ResultadoTerritorial({ resultado, onTramo }) {
   );
 }
 
-function ResultadosEmpresas({ empresas }) {
+function ResultadosEmpresas({ empresas, onUbicar }) {
   return (
     <section className="ubicacion-consulta" aria-label="Empresas encontradas" aria-live="polite">
       <ul className="resultados-empresas">
@@ -558,7 +560,7 @@ function ResultadosEmpresas({ empresas }) {
               <strong>{vendedor}</strong>
               {instagram && <small>@{instagram.replace(/^@/, '')}</small>}
               <p>{zona ? `Zona de cultivo registrada: ${zona}` : 'Ubicación de cultivo por confirmar. La ficha no indica sector, comuna ni región.'}</p>
-              {(comuna || region) && <MapaComunaCultivo comuna={comuna} region={region} />}
+              {(comuna || region) && <MapaComunaCultivo comuna={comuna} region={region} onUbicar={onUbicar} />}
             </li>
           );
         })}
@@ -603,7 +605,53 @@ function App() {
       .catch(() => setError(true));
   }, []);
 
+  const [cultivo, setCultivo] = useState(null);
+  const [mensajeCultivo, setMensajeCultivo] = useState('');
+  const [consultaCultivo, setConsultaCultivo] = useState(() => {
+    const lugar = new URLSearchParams(window.location.search).get('cultivo')?.trim().slice(0, 80);
+    return lugar ? { lugar } : null;
+  });
+
+  useEffect(() => {
+    if (!datos || !consultaCultivo) return;
+    const { lugar: lugarCultivo } = consultaCultivo;
+    const controlador = new AbortController();
+    const mapa = document.getElementById('mapa');
+    mapa?.focus({ preventScroll: true });
+    mapa?.scrollIntoView({ block: 'start' });
+
+    async function ubicarCultivo() {
+      setMensajeCultivo(`Buscando ${lugarCultivo}…`);
+      try {
+        const respuesta = await fetch(`/api/consulta-territorial?q=${encodeURIComponent(lugarCultivo)}`, {
+          signal: controlador.signal,
+        });
+        if (!respuesta.ok) throw new Error();
+        const { ubicacion } = await respuesta.json();
+        if (controlador.signal.aborted) return;
+        if (!ubicacion?.pos || !ZONA_MAPA.contains(ubicacion.pos)) {
+          setMensajeCultivo(ubicacion?.pos ? `${lugarCultivo} queda fuera del área del visor.` : `No se encontró ${lugarCultivo}.`);
+          return;
+        }
+        setCultivo({ pos: ubicacion.pos, nombre: lugarCultivo });
+        setMensajeCultivo(`Ubicación aproximada de cultivo en ${lugarCultivo}.`);
+      } catch {
+        if (!controlador.signal.aborted) setMensajeCultivo('No se pudo ubicar el cultivo en el mapa.');
+      }
+    }
+
+    ubicarCultivo();
+    return () => controlador.abort();
+  }, [datos, consultaCultivo]);
+
+  function limpiarCultivo() {
+    setConsultaCultivo(null);
+    setCultivo(null);
+    setMensajeCultivo('');
+  }
+
   function enfocarTramo(tramo) {
+    limpiarCultivo();
     setId(tramo);
     setDetalleAbierto(true);
     setTerritorio(null);
@@ -618,6 +666,7 @@ function App() {
   }
 
   async function consultarMapa(texto) {
+    limpiarCultivo();
     setEmpresas([]);
     setTerritorio(null);
     setErrorConsulta('');
@@ -704,7 +753,11 @@ function App() {
           </div>
           {errorConsulta && <p className="error-consulta" role="alert">{errorConsulta}</p>}
         </form>
-        {empresas.length > 0 && <div className="respuesta-consulta"><ResultadosEmpresas empresas={empresas} /></div>}
+        {empresas.length > 0 && <div className="respuesta-consulta"><ResultadosEmpresas empresas={empresas} onUbicar={lugar => {
+          setTerritorio(null);
+          setCultivo(null);
+          setConsultaCultivo({ lugar });
+        }} /></div>}
         {territorio && <div className="respuesta-consulta" role="region" aria-label="Resultado de la consulta de riego">
           <ResultadoTerritorial resultado={territorio} onTramo={seleccionarTramo} />
         </div>}
@@ -748,6 +801,7 @@ function App() {
               </details>
             </div>
           </div>
+          {mensajeCultivo && <p role="status">{mensajeCultivo}</p>}
           <div className="lienzo-mapa">
           <MapContainer center={[-33.50, -71.01]} zoom={9} minZoom={7} zoomSnap={0.25} maxBounds={ZONA_MAPA} maxBoundsViscosity={1} className="mapa" zoomControl={true}>
             <ScaleControl position="bottomleft" imperial={false} maxWidth={120} />
@@ -760,7 +814,8 @@ function App() {
             {territorio?.ubicacion && (
               <Punto position={territorio.ubicacion.pos} color="#157d88" titulo={territorio.ubicacion.nombre} detalle={territorio.distanciaRiesgo ? `${numero(territorio.distanciaRiesgo.km)} km al trazado de riesgo más cercano` : 'Zona consultada'} />
             )}
-            <Enfocar tramo={sel} territorio={territorio} seleccion={seleccion} />
+            {cultivo && <Punto position={cultivo.pos} color="#267447" titulo={cultivo.nombre} detalle="Ubicación aproximada de cultivo" />}
+            <Enfocar tramo={sel} territorio={territorio} cultivo={cultivo} seleccion={seleccion} />
           </MapContainer>
           <span className="mapa-norte" aria-label="Norte hacia arriba">↑ N</span>
           </div>

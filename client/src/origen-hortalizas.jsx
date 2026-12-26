@@ -2,65 +2,19 @@ import catalogoOrigen from "./catalogo-origen.txt?raw";
 import "./catalogo-origen.css";
 import "./administracion.css";
 import { RevisionSolicitudes } from "./revision-solicitudes.jsx";
-import { CircleMarker, MapContainer, Popup, TileLayer } from 'react-leaflet';
 import { AccesoEmpresas, EditarFicha } from './edicion-empresa.jsx';
 import { ActualizacionesAgua } from './mediciones-agua.jsx';
 import { useEffect, useState } from 'react';
 import { regionesChile } from '../../compartido/territorio-chile.js';
 
-export function MapaComunaCultivo({ comuna, region }) {
+export function MapaComunaCultivo({ comuna, region, onUbicar }) {
   const lugar = [comuna, region].filter(Boolean).join(', ');
-  const tipo = comuna ? 'comuna' : 'región';
-  const [abierto, setAbierto] = useState(false);
-  const [ubicacion, setUbicacion] = useState(null);
-  const [mensaje, setMensaje] = useState('');
+  const etiqueta = `Ver ${comuna ? 'comuna' : 'región'} en el mapa`;
 
-  useEffect(() => {
-    if (!abierto) return;
-    const controlador = new AbortController();
-    const params = new URLSearchParams({ q: lugar });
-
-    async function ubicar() {
-      setMensaje(`Buscando la ${tipo}…`);
-      setUbicacion(null);
-      try {
-        const respuesta = await fetch(`/api/consulta-territorial?${params}`, { signal: controlador.signal });
-        if (!respuesta.ok) throw new Error();
-        const datos = await respuesta.json();
-        if (controlador.signal.aborted) return;
-        setUbicacion(datos.ubicacion ?? null);
-        setMensaje(datos.ubicacion ? '' : `No se encontró la ${tipo} en el mapa.`);
-      } catch {
-        if (!controlador.signal.aborted) setMensaje('No se pudo cargar la ubicación. Cierra el mapa y vuelve a abrirlo para reintentar.');
-      }
-    }
-
-    ubicar();
-    return () => controlador.abort();
-  }, [abierto, lugar, tipo]);
-
-  return (
-    <div className="mapa-cultivo">
-      <button type="button" className="origen-editar" aria-expanded={abierto} onClick={() => setAbierto(!abierto)}>
-        {abierto ? 'Cerrar mapa' : `Ver ${tipo} en el mapa`}
-      </button>
-      {abierto && (
-        <>
-          {mensaje && <p role="status">{mensaje}</p>}
-          {ubicacion && (
-            <>
-              <p>Ubicación aproximada en {lugar}. El punto representa la {tipo} de cultivo.</p>
-              <MapContainer center={ubicacion.pos} zoom={comuna ? 11 : 7} scrollWheelZoom={false} className="mapa-cultivo-lienzo">
-                <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" maxZoom={19} attribution="© contribuidores de OpenStreetMap" />
-                <CircleMarker center={ubicacion.pos} radius={9} pathOptions={{ color: '#fff', weight: 3, fillColor: '#267447', fillOpacity: 1 }}>
-                  <Popup>{lugar}</Popup>
-                </CircleMarker>
-              </MapContainer>
-            </>
-          )}
-        </>
-      )}
-    </div>
+  return onUbicar ? (
+    <button type="button" className="origen-editar" onClick={() => onUbicar(lugar)}>{etiqueta}</button>
+  ) : (
+    <a className="origen-editar" href={`/?cultivo=${encodeURIComponent(lugar)}#mapa`}>{etiqueta}</a>
   );
 }
 

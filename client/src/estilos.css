@@ -896,13 +896,6 @@ main {
   margin-block: 0.75rem;
 }
 
-.mapa-cultivo-lienzo {
-  height: 270px;
-  border: 1px solid #d5e3d8;
-  border-radius: 12px;
-  isolation: isolate;
-}
-
 .mapa-norte {
   position: absolute;
   z-index: 450;
