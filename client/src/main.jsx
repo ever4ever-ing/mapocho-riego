@@ -176,92 +176,89 @@ const colorCuenca = '#58894f';
 
 function CapasMapa({ tramos }) {
   return (
-    <LayersControl position="topright">
-      <LayersControl.BaseLayer checked name="Satélite atenuado">
-        <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}" maxNativeZoom={17} maxZoom={19} bounds={ZONA_MAPA} noWrap className="capa-satelite" attribution="Esri World Imagery · Esri, Maxar, Earthstar Geographics y comunidad SIG" />
-      </LayersControl.BaseLayer>
-      <LayersControl.BaseLayer name="Calles y localidades">
-        <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" maxZoom={19} bounds={ZONA_MAPA} noWrap className="capa-mapa-limpio" attribution="© contribuidores de OpenStreetMap" />
-      </LayersControl.BaseLayer>
-      <LayersControl.Overlay checked name="Cuenca del Maipo">
-        <GeoJSON data={cuencaMaipo} pane="limite-cuenca" interactive={false}
-          style={{ color: colorCuenca, weight: 2, fillOpacity: 0.1 }} />
-      </LayersControl.Overlay>
-      <LayersControl.Overlay checked name="Canales de riego">
-        <LayerGroup>
-          {tramos.filter(tramo => tramo.tipo === 'canal' && tramo.linea?.length > 1).map(tramo => (
-            <Polyline key={tramo.id} positions={tramo.linea} pane="canales-riego"
-              pathOptions={{ color: colorCanales, weight: 3 }} attribution="Canales · OpenStreetMap">
-              <Tooltip>{tramo.nombre}</Tooltip>
-            </Polyline>
-          ))}
-        </LayerGroup>
-      </LayersControl.Overlay>
-      <LayersControl.Overlay checked name="Cauce del río Mapocho (GeoJSON)">
-        <GeoJSON
-          data={rioMapocho}
-          pane="cauce-mapocho"
-          onEachFeature={agregarDetalleCauce}
-          attribution="Cauce del Mapocho · GeoJSON aportado"
-          style={{ color: '#00778b', weight: 4, opacity: 0.85, smoothFactor: 0.3, className: 'cauce-mapocho' }}
-        />
-      </LayersControl.Overlay>
-      <LayersControl.Overlay checked name="Flujo del Mapocho al Pacífico">
-        <LayerGroup>
-          <Polyline
-            positions={[...GEOMETRIA_OSM.mapochoAlto, ...flujoAguasAbajo.slice(1)]}
-            pane="flujo-rio"
-            interactive={false}
-            pathOptions={{ ...estiloFlujo, color: '#fff8ed', weight: 9 }}
-            attribution="Trazado del flujo · OpenStreetMap"
+    <>
+    <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" maxZoom={19} bounds={ZONA_MAPA} noWrap className="capa-mapa-limpio" attribution="© contribuidores de OpenStreetMap" />
+      <LayersControl position="topright">
+        <LayersControl.Overlay checked name="Cuenca del Maipo">
+          <GeoJSON data={cuencaMaipo} pane="limite-cuenca" interactive={false}
+            style={{ color: colorCuenca, weight: 2, fillOpacity: 0.1 }} />
+        </LayersControl.Overlay>
+        <LayersControl.Overlay checked name="Canales de riego">
+          <LayerGroup>
+            {tramos.filter(tramo => tramo.tipo === 'canal' && tramo.linea?.length > 1).map(tramo => (
+              <Polyline key={tramo.id} positions={tramo.linea} pane="canales-riego"
+                pathOptions={{ color: colorCanales, weight: 3 }} attribution="Canales · OpenStreetMap">
+                <Tooltip>{tramo.nombre}</Tooltip>
+              </Polyline>
+            ))}
+          </LayerGroup>
+        </LayersControl.Overlay>
+        <LayersControl.Overlay checked name="Cauce del río Mapocho (GeoJSON)">
+          <GeoJSON
+            data={rioMapocho}
+            pane="cauce-mapocho"
+            onEachFeature={agregarDetalleCauce}
+            attribution="Cauce del Mapocho · GeoJSON aportado"
+            style={{ color: '#00778b', weight: 4, opacity: 0.85, smoothFactor: 0.3, className: 'cauce-mapocho' }}
           />
-          <Polyline positions={flujoAguasAbajo} pane="flujo-rio" pathOptions={{ ...estiloFlujo, color: FLUJO.potencial, className: 'tramo-flujo' }}>
-            <Popup className="popup-informacion popup-potencial">
-              <div className="popup-titulo">
-                <span className="popup-indicador" aria-hidden="true" />
-                <strong>Conexión hidrológica modelada</strong>
-              </div>
-              <div className="popup-ruta">Mapocho <span>→</span> Maipo <span>→</span> Pacífico</div>
-              <p>Sin medición específica en este recorrido.</p>
-            </Popup>
-          </Polyline>
-          <Polyline positions={GEOMETRIA_OSM.mapochoAlto} pane="flujo-rio" pathOptions={{ ...estiloFlujo, color: FLUJO.medido, className: 'tramo-flujo' }}>
-            <Popup className="popup-informacion popup-medicion">
-              <div className="popup-titulo">
-                <span className="popup-indicador" aria-hidden="true" />
-                <strong>Metales sobre el límite de riego</strong>
-              </div>
-              <div className="popup-ruta">Lo Barnechea · Mediciones de agua</div>
-              <p>Revisa fechas y valores en el detalle del tramo.</p>
-            </Popup>
-          </Polyline>
-        </LayerGroup>
-      </LayersControl.Overlay>
-      <LayersControl.Overlay name="Bocatomas del Mapocho">
-        <LayerGroup>
-          {bocatomasMapocho.map(bocatoma => (
-            <CircleMarker
-              key={bocatoma.nombre}
-              center={[bocatoma.latitud, bocatoma.longitud]}
-              pane="bocatomas-mapocho"
-              radius={6}
-              pathOptions={{ color: '#fff', weight: 2, fillColor: '#954b25', fillOpacity: 1 }}
-              attribution="Bocatomas del Mapocho · CSV aportado"
-            >
-              <Tooltip>{bocatoma.nombre}</Tooltip>
-              <Popup>
-                <strong>{bocatoma.nombre}</strong>
-                <div>Estado operativo actual: sin dato</div>
-                <div>Sección {bocatoma.seccion}</div>
-                <div>Canales registrados: {bocatoma.canales}</div>
-                <div>Longitud registrada: {formatoLongitud.format(bocatoma.km)} km</div>
-                <div>Comunas: {bocatoma.comunas || 'Sin información'}</div>
+        </LayersControl.Overlay>
+        <LayersControl.Overlay checked name="Flujo del Mapocho al Pacífico">
+          <LayerGroup>
+            <Polyline
+              positions={[...GEOMETRIA_OSM.mapochoAlto, ...flujoAguasAbajo.slice(1)]}
+              pane="flujo-rio"
+              interactive={false}
+              pathOptions={{ ...estiloFlujo, color: '#fff8ed', weight: 9 }}
+              attribution="Trazado del flujo · OpenStreetMap"
+            />
+            <Polyline positions={flujoAguasAbajo} pane="flujo-rio" pathOptions={{ ...estiloFlujo, color: FLUJO.potencial, className: 'tramo-flujo' }}>
+              <Popup className="popup-informacion popup-potencial">
+                <div className="popup-titulo">
+                  <span className="popup-indicador" aria-hidden="true" />
+                  <strong>Conexión hidrológica modelada</strong>
+                </div>
+                <div className="popup-ruta">Mapocho <span>→</span> Maipo <span>→</span> Pacífico</div>
+                <p>Sin medición específica en este recorrido.</p>
               </Popup>
-            </CircleMarker>
-          ))}
-        </LayerGroup>
-      </LayersControl.Overlay>
-    </LayersControl>
+            </Polyline>
+            <Polyline positions={GEOMETRIA_OSM.mapochoAlto} pane="flujo-rio" pathOptions={{ ...estiloFlujo, color: FLUJO.medido, className: 'tramo-flujo' }}>
+              <Popup className="popup-informacion popup-medicion">
+                <div className="popup-titulo">
+                  <span className="popup-indicador" aria-hidden="true" />
+                  <strong>Metales sobre el límite de riego</strong>
+                </div>
+                <div className="popup-ruta">Lo Barnechea · Mediciones de agua</div>
+                <p>Revisa fechas y valores en el detalle del tramo.</p>
+              </Popup>
+            </Polyline>
+          </LayerGroup>
+        </LayersControl.Overlay>
+        <LayersControl.Overlay name="Bocatomas del Mapocho">
+          <LayerGroup>
+            {bocatomasMapocho.map(bocatoma => (
+              <CircleMarker
+                key={bocatoma.nombre}
+                center={[bocatoma.latitud, bocatoma.longitud]}
+                pane="bocatomas-mapocho"
+                radius={6}
+                pathOptions={{ color: '#fff', weight: 2, fillColor: '#954b25', fillOpacity: 1 }}
+                attribution="Bocatomas del Mapocho · CSV aportado"
+              >
+                <Tooltip>{bocatoma.nombre}</Tooltip>
+                <Popup>
+                  <strong>{bocatoma.nombre}</strong>
+                  <div>Estado operativo actual: sin dato</div>
+                  <div>Sección {bocatoma.seccion}</div>
+                  <div>Canales registrados: {bocatoma.canales}</div>
+                  <div>Longitud registrada: {formatoLongitud.format(bocatoma.km)} km</div>
+                  <div>Comunas: {bocatoma.comunas || 'Sin información'}</div>
+                </Popup>
+              </CircleMarker>
+            ))}
+          </LayerGroup>
+        </LayersControl.Overlay>
+      </LayersControl>
+    </>
   );
 }
 
