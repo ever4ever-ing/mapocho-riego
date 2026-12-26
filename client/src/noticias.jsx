@@ -11,6 +11,7 @@ export function NavegacionVisor({ pagina }) {
       <a href="/" aria-current={pagina === 'mapa' ? 'page' : undefined}>Mapa</a>
       <a href="/noticias" aria-current={pagina === 'noticias' ? 'page' : undefined}>Noticias</a>
       <a href="/cultivos-verificados" aria-current={pagina === 'directorio' ? 'page' : ['origen', 'catalogo'].includes(pagina) ? 'location' : undefined}>Dónde comprar</a>
+      <a href="/denuncias" aria-current={pagina === "denuncias" ? "page" : undefined}>Denuncias</a>
     </nav>
   );
 }

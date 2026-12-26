@@ -48,3 +48,13 @@ export const medicionesAgua = pgTable('mediciones_agua', {
   observaciones: text(),
   registradaEn: timestamp('registrada_en', { withTimezone: true }).defaultNow().notNull(),
 });
+
+export const denuncias = pgTable('denuncias', {
+  id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  empresa: varchar({ length: 150 }).notNull(),
+  producto: varchar({ length: 150 }).notNull(),
+  supermercado: varchar({ length: 150 }).notNull(),
+  sucursal: varchar({ length: 150 }),
+  comentario: varchar({ length: 1500 }).notNull(),
+  publicadaEn: timestamp('publicada_en', { withTimezone: true }).defaultNow().notNull(),
+});
