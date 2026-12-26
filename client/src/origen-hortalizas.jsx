@@ -1,3 +1,4 @@
+import { RevisionSolicitudes } from "./revision-solicitudes.jsx";
 import { CircleMarker, MapContainer, Popup, TileLayer } from 'react-leaflet';
 import { AccesoEmpresas, EditarFicha } from './edicion-empresa.jsx';
 import { ActualizacionesAgua } from './mediciones-agua.jsx';
@@ -221,6 +222,7 @@ export function CultivosVerificados({ administracion = false }) {
         <h1 id="verificados-titulo">{administracion ? 'Administración de empresas' : 'Directorio de vendedores'}</h1>
       </div>
       {administracion && <AccesoEmpresas autorizado={autorizado} cambiarAcceso={cambiarAcceso} />}
+      {administracion && autorizado && <RevisionSolicitudes />}
       {administracion && <ActualizacionesAgua autorizado={autorizado} />}
       {(!administracion || autorizado) && <div className="origen-formulario origen-resultados">
         {guardado && <p role="status">Ficha guardada.</p>}

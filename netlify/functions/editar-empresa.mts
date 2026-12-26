@@ -3,8 +3,8 @@ import { eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/netlify-db';
 import { empresasHorticolas } from '../../db/schema.ts';
 
-const idAdministrador = '45414981-5994-40c8-a95d-0c3f40873460';
-const correoAdministrador = 'everardo.alh@gmail.com';
+import { esAdministrador } from '../lib/administrador.mts';
+
 const limites = {
   vendedor: 150,
   correo: 254,
@@ -29,7 +29,7 @@ export default async function editarEmpresa(request: Request, context: { params:
   const usuario = await getUser();
   if (!usuario) return responder({ error: 'Inicia sesión para editar.' }, 401);
 
-  if (usuario.id !== idAdministrador || usuario.email?.toLowerCase() !== correoAdministrador) {
+  if (!esAdministrador(usuario)) {
     return responder({ error: 'Esta cuenta no tiene permiso para editar.' }, 403);
   }
 

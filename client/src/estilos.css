@@ -894,3 +894,73 @@ p.aviso-mapa { margin: 0; }
   border-radius: 12px;
   isolation: isolate;
 }
+
+.capa-satelite {
+  filter: saturate(.46) contrast(.8) brightness(.88);
+}
+
+.mapa-norte {
+  position: absolute;
+  z-index: 450;
+  left: 12px;
+  bottom: 34px;
+  padding: 3px 7px;
+  border-radius: 4px;
+  background: #fff;
+  color: #183a40;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.panel-muestreos {
+  padding: 16px;
+  border-top: 1px solid #d5e2e1;
+  background: #fff;
+  color: #183a40;
+}
+
+.panel-muestreos-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.panel-muestreos-cabecera h3 {
+  margin: 0;
+}
+
+.panel-muestreos-cabecera label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: .85rem;
+}
+
+.ficha-muestreo {
+  border-top: 1px solid #d5e2e1;
+}
+
+.ficha-muestreo summary {
+  padding: 10px 0;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.ficha-muestreo .mediciones {
+  margin-bottom: 12px;
+}
+
+.informe-agua th small {
+  display: block;
+  font-weight: 400;
+}
+
+@media (min-width: 901px) and (min-height: 571px) {
+  .panel-muestreos {
+    max-height: 32%;
+    overflow: auto;
+  }
+}

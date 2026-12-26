@@ -6,6 +6,7 @@ import { CircleMarker, GeoJSON, LayerGroup, LayersControl, MapContainer, Pane, P
 import 'leaflet/dist/leaflet.css';
 import './estilos.css';
 import { NavegacionVisor, NoticiasMapocho } from './noticias.jsx';
+import cuencaMaipoGeoJSON from './cuenca-maipo.geojson?raw';
 import rioMapochoGeoJSON from './rio-mapocho.geojson?raw';
 import subcuencasMapocho from './subcuencas-mapocho.json';
 import { GEOMETRIA_OSM } from '../../server/geometria-osm.js';
@@ -169,9 +170,33 @@ const flujoAguasAbajo = [
 const limitesFlujo = latLngBounds([...GEOMETRIA_OSM.mapochoAlto, ...flujoAguasAbajo]);
 const estiloFlujo = { weight: 5, smoothFactor: 0.3 };
 
-function CapasMapa() {
+const cuencaMaipo = JSON.parse(cuencaMaipoGeoJSON);
+const colorCanales = '#b72f8a';
+const colorCuenca = '#58894f';
+
+function CapasMapa({ tramos }) {
   return (
     <LayersControl position="topright">
+      <LayersControl.BaseLayer checked name="Satélite atenuado">
+        <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}" maxNativeZoom={17} maxZoom={19} bounds={ZONA_MAPA} noWrap className="capa-satelite" attribution="Esri World Imagery · Esri, Maxar, Earthstar Geographics y comunidad SIG" />
+      </LayersControl.BaseLayer>
+      <LayersControl.BaseLayer name="Calles y localidades">
+        <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" maxZoom={19} bounds={ZONA_MAPA} noWrap className="capa-mapa-limpio" attribution="© contribuidores de OpenStreetMap" />
+      </LayersControl.BaseLayer>
+      <LayersControl.Overlay checked name="Cuenca del Maipo">
+        <GeoJSON data={cuencaMaipo} pane="limite-cuenca" interactive={false}
+          style={{ color: colorCuenca, weight: 2, fillOpacity: 0.1 }} />
+      </LayersControl.Overlay>
+      <LayersControl.Overlay checked name="Canales de riego">
+        <LayerGroup>
+          {tramos.filter(tramo => tramo.tipo === 'canal' && tramo.linea?.length > 1).map(tramo => (
+            <Polyline key={tramo.id} positions={tramo.linea} pane="canales-riego"
+              pathOptions={{ color: colorCanales, weight: 3 }} attribution="Canales · OpenStreetMap">
+              <Tooltip>{tramo.nombre}</Tooltip>
+            </Polyline>
+          ))}
+        </LayerGroup>
+      </LayersControl.Overlay>
       <LayersControl.Overlay checked name="Cauce del río Mapocho (GeoJSON)">
         <GeoJSON
           data={rioMapocho}
@@ -226,6 +251,7 @@ function CapasMapa() {
               <Tooltip>{bocatoma.nombre}</Tooltip>
               <Popup>
                 <strong>{bocatoma.nombre}</strong>
+                <div>Estado operativo actual: sin dato</div>
                 <div>Sección {bocatoma.seccion}</div>
                 <div>Canales registrados: {bocatoma.canales}</div>
                 <div>Longitud registrada: {formatoLongitud.format(bocatoma.km)} km</div>
@@ -331,7 +357,7 @@ const numeroRelacion = new Intl.NumberFormat('es-CL', { maximumFractionDigits: 4
 function MedicionesTramo({ mediciones, limites }) {
   const grupos = new Map();
   for (const medicion of mediciones) {
-    const clave = JSON.stringify([medicion.fecha, medicion.fuente]);
+    const clave = JSON.stringify([medicion.fecha, medicion.fuente, medicion.puntoMuestreo, medicion.hora, medicion.url]);
     const grupo = grupos.get(clave) ?? [];
     grupo.push(medicion);
     grupos.set(clave, grupo);
@@ -341,26 +367,27 @@ function MedicionesTramo({ mediciones, limites }) {
       <div className="subtitulo"><h3>Medición de agua</h3></div>
       <p className="mediciones-nota">Límites de riego según la NCh 1333.</p>
       {Array.from(grupos, ([clave, resultados]) => {
-        const [dia, fuente] = JSON.parse(clave);
+        const [dia, fuente, punto, hora] = JSON.parse(clave);
         return (
           <article className="informe-agua" key={clave}>
             <header>
               <h4>{resultados[0].url ? <a style={{ color: 'inherit' }} href={resultados[0].url} target="_blank" rel="noreferrer">{fuente}</a> : fuente || 'Fuente sin identificar'}</h4>
-              <span>{fecha(dia)}</span>
+              <span>{fecha(dia)} · Hora: {hora || 'sin dato'}</span>
             </header>
+            <p className="mediciones-nota">Punto de muestreo: {punto || 'sin dato'}</p>
             <table>
-              <thead><tr><th scope="col">Metal</th><th scope="col">Medido</th><th scope="col">Límite</th></tr></thead>
+              <thead><tr><th scope="col">Analito</th><th scope="col">Medido</th><th scope="col">Límite</th></tr></thead>
               <tbody>
                 {resultados.map((m, indice) => {
                   const limite = limites[m.metal];
-                  const relacion = limite > 0 ? m.valor / limite : null;
+                  const relacion = limite > 0 && !m.bajoDeteccion && m.matriz === 'agua' ? m.valor / limite : null;
                   const excede = relacion > 1;
                   return (
                     <tr key={`${m.metal}-${indice}`}>
-                      <th scope="row">{m.metal}</th>
+                      <th scope="row">{m.metal}<small>Fracción: {m.fraccion || 'sin dato'}</small></th>
                       <td><strong>{m.bajoDeteccion && '<'}{numeroMedicion.format(m.valor)}</strong><small>mg/L</small></td>
                       <td>
-                        {relacion === null ? 'Sin referencia' : (
+                        {relacion === null ? (m.bajoDeteccion ? 'Bajo detección' : 'Sin referencia aplicable') : (
                           <>
                             {numeroMedicion.format(limite)} <small>mg/L</small>
                             <span className={excede ? 'comparacion-agua excedencia-agua' : 'comparacion-agua'}>
@@ -377,6 +404,38 @@ function MedicionesTramo({ mediciones, limites }) {
           </article>
         );
       })}
+    </section>
+  );
+}
+
+function PanelMuestreos({ tramos, limites }) {
+  const [dia, setDia] = useState('');
+  const fechas = [...new Set(tramos.flatMap(tramo => tramo.mediciones
+    .filter(m => m.matriz === 'agua' && m.fecha >= '2026-11-25')
+    .map(m => m.fecha)))].sort().reverse();
+  const fechaActiva = fechas.includes(dia) ? dia : fechas[0];
+  const muestras = tramos.map(tramo => ({
+    tramo,
+    mediciones: tramo.mediciones.filter(m => m.matriz === 'agua' && m.fecha === fechaActiva),
+  })).filter(({ mediciones }) => mediciones.length > 0);
+
+  return (
+    <section className="panel-muestreos" aria-labelledby="titulo-muestreos">
+      <div className="panel-muestreos-cabecera">
+        <h3 id="titulo-muestreos">Muestreos de agua</h3>
+        {fechaActiva && <label>Fecha de muestreo
+          <select value={fechaActiva} onChange={evento => setDia(evento.target.value)}>
+            {fechas.map(dia => <option key={dia} value={dia}>{fecha(dia)}</option>)}
+          </select>
+        </label>}
+      </div>
+      <p className="mediciones-nota">Desde el 25 de noviembre de 2026 · Último muestreo disponible: {fechas[0] ? fecha(fechas[0]) : 'sin dato'}</p>
+      {muestras.map(({ tramo, mediciones }) => (
+        <details key={tramo.id} className="ficha-muestreo">
+          <summary>{tramo.nombre}</summary>
+          <MedicionesTramo mediciones={mediciones} limites={limites} />
+        </details>
+      ))}
     </section>
   );
 }
@@ -684,12 +743,15 @@ function App() {
       <div className="espacio-mapa">
         <section className="contenido-mapa" id="mapa" tabIndex={-1} aria-labelledby="titulo-mapa">
           <div className="mapa-barra">
-            <h2 id="titulo-mapa">Cuenca del Mapocho</h2>
+            <h2 id="titulo-mapa">Mapocho y Maipo hacia el Pacífico</h2>
             <div className="mapa-acciones">
               {sel && <a className="enlace-listado" href="#detalle-tramo">Detalle</a>}
               <details className="leyenda-desplegable">
                 <summary>Leyenda</summary>
                 <div className="leyenda-mapa">
+                  <span><i style={{ borderTopColor: '#00778b' }} />Cauce del Mapocho</span>
+                  <span><i style={{ borderTopColor: colorCanales }} />Canales de riego</span>
+                  <span><i style={{ borderTopColor: colorCuenca }} />Límite de la cuenca del Maipo</span>
                   <span><i style={{ borderTopColor: FLUJO.medido }} />Metales sobre el límite de riego en Lo Barnechea</span>
                   <span><i style={{ borderTopColor: FLUJO.potencial }} />Conexión potencial aguas abajo, sin muestra específica</span>
                   <span><i className="estado-tramo" style={{ background: ESTADOS.rojo.color }} />Excedencia registrada en una medición</span>
@@ -705,18 +767,21 @@ function App() {
           <div className="lienzo-mapa">
           <MapContainer center={[-33.50, -71.01]} zoom={9} minZoom={7} zoomSnap={0.25} maxBounds={ZONA_MAPA} maxBoundsViscosity={1} className="mapa" zoomControl={true}>
             <ScaleControl position="bottomleft" imperial={false} maxWidth={120} />
-            <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" maxZoom={19} bounds={ZONA_MAPA} noWrap keepBuffer={1} className="capa-mapa-limpio" attribution="© contribuidores de OpenStreetMap" />
+            <Pane name="limite-cuenca" style={{ zIndex: 380 }} />
+            <Pane name="canales-riego" style={{ zIndex: 400 }} />
             <Pane name="bocatomas-mapocho" style={{ zIndex: 410 }} />
             <Pane name="cauce-mapocho" style={{ zIndex: 390 }} />
             <Pane name="flujo-rio" style={{ zIndex: 395 }} />
-            <CapasMapa />
+            <CapasMapa tramos={datos.tramos} />
             {territorio?.ubicacion && (
               <Punto position={territorio.ubicacion.pos} color="#157d88" titulo={territorio.ubicacion.nombre} detalle={territorio.distanciaRiesgo ? `${numero(territorio.distanciaRiesgo.km)} km al trazado de riesgo más cercano` : 'Zona consultada'} />
             )}
             <Enfocar tramo={sel} territorio={territorio} seleccion={seleccion} />
           </MapContainer>
+          <span className="mapa-norte" aria-label="Norte hacia arriba">↑ N</span>
           </div>
           <p className="aviso-mapa"><span>El flujo sigue el Mapocho y el Maipo hasta el Pacífico. {datos.incompleto && <strong>No pudimos actualizar todas las mediciones; puede haber otras más nuevas. </strong>}El rojo indica mediciones sobre el límite de riego en Lo Barnechea. El naranjo representa una conexión potencial aguas abajo sin medición específica. Puedes ocultar el flujo para consultar los tramos del cauce azul del GeoJSON.</span></p>
+          <PanelMuestreos tramos={datos.tramos} limites={datos.limites} />
         </section>
         <Detalle tramo={sel} limites={datos.limites} onCerrar={() => setId(null)} />
       </div>
