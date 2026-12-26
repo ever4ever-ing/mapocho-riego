@@ -408,43 +408,11 @@ function MedicionesTramo({ mediciones, limites }) {
   );
 }
 
-function PanelMuestreos({ tramos, limites }) {
-  const [dia, setDia] = useState('');
-  const fechas = [...new Set(tramos.flatMap(tramo => tramo.mediciones
-    .filter(m => m.matriz === 'agua' && m.fecha >= '2026-11-25')
-    .map(m => m.fecha)))].sort().reverse();
-  const fechaActiva = fechas.includes(dia) ? dia : fechas[0];
-  const muestras = tramos.map(tramo => ({
-    tramo,
-    mediciones: tramo.mediciones.filter(m => m.matriz === 'agua' && m.fecha === fechaActiva),
-  })).filter(({ mediciones }) => mediciones.length > 0);
-
-  return (
-    <section className="panel-muestreos" aria-labelledby="titulo-muestreos">
-      <div className="panel-muestreos-cabecera">
-        <h3 id="titulo-muestreos">Muestreos de agua</h3>
-        {fechaActiva && <label>Fecha de muestreo
-          <select value={fechaActiva} onChange={evento => setDia(evento.target.value)}>
-            {fechas.map(dia => <option key={dia} value={dia}>{fecha(dia)}</option>)}
-          </select>
-        </label>}
-      </div>
-      <p className="mediciones-nota">Desde el 25 de noviembre de 2026 · Último muestreo disponible: {fechas[0] ? fecha(fechas[0]) : 'sin dato'}</p>
-      {muestras.map(({ tramo, mediciones }) => (
-        <details key={tramo.id} className="ficha-muestreo">
-          <summary>{tramo.nombre}</summary>
-          <MedicionesTramo mediciones={mediciones} limites={limites} />
-        </details>
-      ))}
-    </section>
-  );
-}
-
-function Detalle({ tramo, limites, onCerrar }) {
+function Detalle({ tramo, limites, abierto, onCerrar }) {
   if (!tramo) return null;
   const estado = estadoTramo(tramo);
   return (
-    <section className="detalle" id="detalle-tramo" aria-labelledby="titulo-tramo">
+    <section className="detalle" id="detalle-tramo" hidden={!abierto} tabIndex={-1} aria-labelledby="titulo-tramo">
       <div className="detalle-cabecera">
         <div>
           <span className="tipo">{tramo.tipo === 'canal' ? 'Canal de riego' : tramo.tipo === 'estero' ? 'Estero tributario' : 'Curso natural'}</span>
@@ -606,6 +574,7 @@ function App() {
   const [datos, setDatos] = useState(null);
   const [error, setError] = useState(false);
   const [id, setId] = useState(null);
+  const [detalleAbierto, setDetalleAbierto] = useState(true);
   const [seleccion, setSeleccion] = useState(0);
   const [consulta, setConsulta] = useState('');
   const [territorio, setTerritorio] = useState(null);
@@ -630,7 +599,7 @@ function App() {
           mediciones: mediciones.filter(medicion => medicion.tramo === tramo.id),
           estado: evaluar(resultado.tramos, mediciones, tramo.id),
         }));
-        const datosActualizados = { ...resultado, tramos, incompleto: !medicionesAdministrativas || !medicionesExternas };
+        const datosActualizados = { ...resultado, tramos };
         setDatos(datosActualizados);
         setId(tramos.find(tramo => tramo.id === 'mapocho-alto' && tramo.estado === 'rojo')?.id || tramos.find(tramo => tramo.estado === 'rojo')?.id || tramos[0]?.id);
       })
@@ -639,6 +608,7 @@ function App() {
 
   function enfocarTramo(tramo) {
     setId(tramo);
+    setDetalleAbierto(true);
     setTerritorio(null);
     setSeleccion(n => n + 1);
   }
@@ -693,7 +663,10 @@ function App() {
     } catch {
       setTerritorio({ ...evaluacion, errorUbicacion: 'No pudimos ubicar la comuna en el mapa.' });
     } finally {
-      if (evaluacion.tramos[0]) setId(evaluacion.tramos[0].id);
+      if (evaluacion.tramos[0]) {
+        setId(evaluacion.tramos[0].id);
+        setDetalleAbierto(true);
+      }
       setConsultando(false);
     }
   }
@@ -722,7 +695,7 @@ function App() {
   const sel = datos.tramos.find(t => t.id === id);
 
   return (
-    <main className={sel ? "visor con-detalle" : "visor"}>
+    <main className="visor">
       <CabeceraPrincipal pagina="mapa" />
 
       <section className="consulta-principal" aria-labelledby="etiqueta-consulta">
@@ -745,7 +718,21 @@ function App() {
           <div className="mapa-barra">
             <h2 id="titulo-mapa">Mapocho y Maipo hacia el Pacífico</h2>
             <div className="mapa-acciones">
-              {sel && <a className="enlace-listado" href="#detalle-tramo">Detalle</a>}
+              {sel && (
+                <button
+                  id="abrir-detalle"
+                  className="enlace-listado"
+                  type="button"
+                  aria-controls="detalle-tramo"
+                  aria-expanded={detalleAbierto}
+                  onClick={() => {
+                    setDetalleAbierto(true);
+                    requestAnimationFrame(() => document.getElementById('detalle-tramo')?.focus());
+                  }}
+                >
+                  Detalle
+                </button>
+              )}
               <details className="leyenda-desplegable">
                 <summary>Leyenda</summary>
                 <div className="leyenda-mapa">
@@ -780,10 +767,11 @@ function App() {
           </MapContainer>
           <span className="mapa-norte" aria-label="Norte hacia arriba">↑ N</span>
           </div>
-          <p className="aviso-mapa"><span>El flujo sigue el Mapocho y el Maipo hasta el Pacífico. {datos.incompleto && <strong>No pudimos actualizar todas las mediciones; puede haber otras más nuevas. </strong>}El rojo indica mediciones sobre el límite de riego en Lo Barnechea. El naranjo representa una conexión potencial aguas abajo sin medición específica. Puedes ocultar el flujo para consultar los tramos del cauce azul del GeoJSON.</span></p>
-          <PanelMuestreos tramos={datos.tramos} limites={datos.limites} />
         </section>
-        <Detalle tramo={sel} limites={datos.limites} onCerrar={() => setId(null)} />
+        <Detalle tramo={sel} limites={datos.limites} abierto={detalleAbierto} onCerrar={() => {
+          setDetalleAbierto(false);
+          document.getElementById('abrir-detalle')?.focus();
+        }} />
       </div>
     </main>
   );
