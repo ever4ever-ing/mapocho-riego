@@ -51,8 +51,7 @@ export function AvisoFuenteAgua({ fuenteAgua }) {
   return (
     <p className="aviso-fuente-agua">
       <strong>Seguridad del cultivo por verificar.</strong>{' '}
-      {fuenteAgua ? `Riego informado: ${fuenteAgua}.` : 'Fuente de riego sin confirmar.'}{' '}
-      Pide un análisis reciente del agua.
+      {fuenteAgua ? `Riego informado: ${fuenteAgua}.` : 'Fuente de riego sin confirmar.'}
     </p>
   );
 }
