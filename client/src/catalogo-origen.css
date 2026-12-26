@@ -96,3 +96,22 @@
   background: #fff4db;
   color: #573b13;
 }
+
+.riego-y-mapa {
+  display: contents;
+}
+
+@media (min-width: 600px) {
+  .riego-y-mapa {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    margin-block-start: 4px;
+  }
+
+  .riego-y-mapa .aviso-fuente-agua {
+    flex: 1 1 17rem;
+    margin: 0;
+  }
+}

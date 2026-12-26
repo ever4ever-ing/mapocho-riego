@@ -563,8 +563,10 @@ function ResultadosEmpresas({ empresas, onUbicar }) {
               <strong>{vendedor}</strong>
               {instagram && <small>@{instagram.replace(/^@/, '')}</small>}
               <p>{zona ? `Zona de cultivo registrada: ${zona}` : 'Ubicación de cultivo por confirmar. La ficha no indica sector, comuna ni región.'}</p>
-              <AvisoFuenteAgua fuenteAgua={empresa.fuenteAgua} />
-              {(comuna || region) && <MapaComunaCultivo comuna={comuna} region={region} onUbicar={onUbicar} />}
+              <div className="riego-y-mapa">
+                <AvisoFuenteAgua fuenteAgua={empresa.fuenteAgua} />
+                {(comuna || region) && <MapaComunaCultivo comuna={comuna} region={region} onUbicar={onUbicar} />}
+              </div>
             </li>
           );
         })}

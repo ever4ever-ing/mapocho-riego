@@ -286,10 +286,13 @@ export function CultivosVerificados({ administracion = false }) {
                     }}>Editar ficha</button>
                   )}
                 </div>
-                {!administracion && <AvisoFuenteAgua fuenteAgua={registro.fuenteAgua} />}
-                {!administracion && ((registro.comuna || registro.region)
-                  ? <MapaComunaCultivo key={JSON.stringify([registro.comuna, registro.region])} comuna={registro.comuna} region={registro.region} />
-                  : <p className="mapa-cultivo">Ubicación de cultivo por confirmar.</p>
+                {!administracion && (
+                  <div className="riego-y-mapa">
+                    <AvisoFuenteAgua fuenteAgua={registro.fuenteAgua} />
+                    {(registro.comuna || registro.region)
+                      ? <MapaComunaCultivo key={JSON.stringify([registro.comuna, registro.region])} comuna={registro.comuna} region={registro.region} />
+                      : <p className="mapa-cultivo">Ubicación de cultivo por confirmar.</p>}
+                  </div>
                 )}
                 {administracion && editando === registro.id && (
                   <EditarFicha registro={registro} guardar={guardarFicha} cancelar={() => setEditando(null)} />
