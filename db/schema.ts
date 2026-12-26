@@ -1,4 +1,4 @@
-import { doublePrecision, pgTable, text, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
+import { doublePrecision, integer, pgTable, text, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
 
 export const solicitudesOrigen = pgTable('solicitudes_origen', {
   folio: uuid().defaultRandom().primaryKey(),
@@ -32,6 +32,7 @@ export const empresasHorticolas = pgTable('empresas_horticolas', {
   analisisHortalizas: text('analisis_hortalizas'),
   correo: text(),
   instagram: text(),
+  clicsInstagram: integer('clics_instagram').default(0).notNull(),
   observaciones: text(),
 });
 

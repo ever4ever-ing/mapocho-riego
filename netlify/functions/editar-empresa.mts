@@ -85,7 +85,7 @@ export default async function editarEmpresa(request: Request, context: { params:
     const [empresa] = await drizzle().update(empresasHorticolas)
       .set(ficha)
       .where(eq(empresasHorticolas.id, id))
-      .returning({ id: empresasHorticolas.id });
+      .returning({ id: empresasHorticolas.id, clicsInstagram: empresasHorticolas.clicsInstagram });
     if (!empresa) return responder({ error: 'No se encontró la empresa.' }, 404);
 
     return responder({ ...empresa, ...ficha, predio: ficha.predio || null, region: ficha.region || null });
